@@ -2,8 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
-Open task awaiting owner: T107.
+M9 T107 S36 [Three-way mirror audit](../proposals/mirror-review.md) P1 delivered for owner review. Public packages frozen. T107 open.
 
 Owner accepted and closed [S35](../history/M9-T107-S35-repository-acceptance.md) at c9e44405. Public packages remain frozen.
 
@@ -73,3 +72,24 @@ Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/
 - [Td S32](../history/M9-Td-S32-delivery-rules.md) completed at cca49e63.
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
+
+## M9 T107 S36 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner accepted S35 and approved S36 audit. |
+| Objective | Identify XP restorations, peer imports and remaining implementation or text divergence. |
+| Non-goals | No implementation, publication, outside writes or cross-repository dependencies. |
+| Reference Baseline | SoftPC abf3d293, NTVDM64 30a2351d7, XP SP1 a2f6d7c93. |
+| Candidate Proposal | [Three-way mirror audit](../proposals/mirror-review.md) |
+| Files And ABI Surface | Task records and audit evidence only. |
+| Applicable Rules | Task reading set and XP reachability L1-L5. |
+| Verification | Pinned blobs, official projection, coordinates, caller and evidence review, documentation checks. |
+| Expected Markers | Account for both trees and template pairs. Distinguish excluded branches and line control. |
+| Asset Needs | Local read-only sources. Coordinator owns build/s36 logs and exit codes, 20 minutes and 2 GiB, stop after 3 minutes without progress. |
+| Reporting Requirements | Counts, decision ledger, recommendations and evidence limits. |
+| Stop Conditions | Do not infer equivalence for unaligned or unverified changes. |
+| Exit Criteria | Deliver the three answers and reproducible evidence for owner review. |
+| Original Owner Request | 好 批准你开始执行s36审计镜像diff。对 本轮要做到 |
+| Similar-Issue Sweep | Physical mirror, generated inputs, common changes and one-sided paths. |

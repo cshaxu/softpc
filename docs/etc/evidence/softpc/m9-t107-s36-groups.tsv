@@ -1,0 +1,1140 @@
+path	scope	class	XP_first	XP_last	SoftPC_anchor:+added/-deleted	NTVDM64_anchor:+added/-deleted	decision
+base/bios/bios.c	unpaired	n	732	734	-	619:+0/-3	no counterpart
+base/bios/cntlbop.c	unpaired	n	86	88	-	73:+0/-3	no counterpart
+base/bios/rtc_bios.c	unpaired	n	7	10	-	6:+0/-4	no counterpart
+base/bios/rtc_bios.c	unpaired	n	64	67	-	39:+0/-4	no counterpart
+base/bios/rtc_bios.c	unpaired	n	138	140	-	113:+0/-3	no counterpart
+base/bios/rtc_bios.c	unpaired	n	149	152	-	122:+0/-4	no counterpart
+base/bios/virtual.c	unpaired	n	407	407	-	408:+1/-0	no counterpart
+base/ccpu386/localfm.c	unpaired	n	4	4	-	5:+2/-0	no counterpart
+base/ccpu386/ntstubs.c	unpaired	s	11	11	11:+1/-1	-	no counterpart
+base/ccpu386/ntstubs.c	unpaired	s	92	92	90:+1/-1	-	no counterpart
+base/ccpu386/ntstubs.c	unpaired	s	96	96	94:+1/-1	-	no counterpart
+base/ccpu386/ntstubs.c	unpaired	s	100	100	98:+1/-1	-	no counterpart
+base/debug/btrace.c	unpaired	n	28	30	-	19:+0/-3	no counterpart
+base/debug/dasm.c	unpaired	n	31	33	-	22:+0/-3	no counterpart
+base/inc/umb.h	unpaired	n	18	20	-	17:+0/-3	no counterpart
+base/inc/umb.h	unpaired	n	22	24	-	18:+0/-3	no counterpart
+base/support/get_env.c	unpaired	n	30	33	-	31:+0/-3	no counterpart
+base/support/main.c	unpaired	n	325	325	-	283:+5/-0	no counterpart
+base/support/terminat.c	unpaired	n	61	61	-	58:+2/-0	no counterpart
+base/system/cmos.c	unpaired	s	43	43	40:+1/-0	-	no counterpart
+base/system/cmos.c	unpaired	s	51	51	49:+1/-0	-	no counterpart
+base/system/cmos.c	unpaired	s	1041	1044	941:+1/-4	-	no counterpart
+base/system/cmos.c	unpaired	s	1213	1213	1070:+2/-0	-	no counterpart
+base/system/cmos.c	unpaired	s	1291	1291	1154:+36/-0	-	no counterpart
+base/system/cmosnt.c	unpaired	n	126	129	-	125:+0/-4	no counterpart
+base/system/cmosnt.c	unpaired	n	198	202	-	194:+0/-5	no counterpart
+base/system/cmosnt.c	unpaired	n	241	244	-	233:+0/-4	no counterpart
+base/system/cmosnt.c	unpaired	n	296	299	-	285:+0/-4	no counterpart
+base/system/cmosnt.c	unpaired	n	340	342	-	326:+0/-3	no counterpart
+base/system/cmosnt.c	unpaired	n	358	360	-	342:+0/-3	no counterpart
+base/system/cmosnt.c	unpaired	n	768	770	-	744:+0/-3	no counterpart
+base/system/cmosnt.c	unpaired	n	787	790	-	761:+0/-4	no counterpart
+base/system/cmosnt.c	unpaired	n	995	997	-	966:+0/-3	no counterpart
+base/system/cmosnt.c	unpaired	n	1047	1049	-	1016:+0/-3	no counterpart
+base/system/cmosnt.c	unpaired	n	1179	1181	-	1146:+0/-3	no counterpart
+base/system/cmosnt.c	unpaired	n	1189	1191	-	1154:+0/-3	no counterpart
+base/system/qevnt.c	unpaired	n	41	43	-	40:+0/-3	no counterpart
+base/system/qevnt.c	unpaired	n	189	191	-	184:+0/-3	no counterpart
+base/system/qevnt.c	unpaired	n	300	303	-	286:+0/-4	no counterpart
+base/system/qevnt.c	unpaired	n	447	450	-	432:+0/-3	no counterpart
+base/system/qevnt.c	unpaired	n	496	500	-	477:+0/-5	no counterpart
+base/system/quick_ev.c	unpaired	s	2	2	3:+1/-0	-	no counterpart
+base/system/quick_ev.c	unpaired	s	98	98	96:+1/-0	-	no counterpart
+base/system/quick_ev.c	unpaired	s	184	184	181:+1/-0	-	no counterpart
+base/system/quick_ev.c	unpaired	s	766	766	730:+1/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	859	859	823:+1/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	885	885	849:+1/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	972	973	931:+3/-2	-	no counterpart
+base/system/quick_ev.c	unpaired	s	993	993	953:+1/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1007	1007	968:+2/-0	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1012	1012	971:+4/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1023	1023	989:+1/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1027	1027	994:+185/-0	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1035	1036	1186:+1/-2	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1051	1051	1202:+2/-0	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1134	1134	1285:+0/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1147	1147	1299:+1/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1151	1151	1303:+1/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1154	1154	1306:+3/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1159	1159	1313:+1/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1176	1176	1331:+1/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1183	1183	1338:+1/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1190	1190	1345:+1/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1199	1200	1354:+10/-2	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1206	1206	1368:+0/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1208	1208	1370:+2/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1237	1237	1401:+1/-0	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1248	1248	1412:+7/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1264	1264	1434:+25/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1271	1271	1464:+0/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1273	1273	1466:+2/-1	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1294	1295	1487:+0/-2	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1298	1314	1489:+0/-17	-	no counterpart
+base/system/quick_ev.c	unpaired	s	1343	1343	1516:+12/-0	-	no counterpart
+host/src/config.c	unpaired	n	25	25	-	26:+1/-0	no counterpart
+host/src/config.c	unpaired	n	919	921	-	581:+0/-3	no counterpart
+host/src/config.c	unpaired	n	1241	1325	-	848:+0/-3	no counterpart
+host/src/config.c	unpaired	n	1511	1513	-	913:+0/-3	no counterpart
+host/src/copy_fnc.c	unpaired	n	169	172	-	149:+0/-4	no counterpart
+host/src/nt_bop.c	unpaired	n	72	72	-	73:+1/-0	no counterpart
+host/src/nt_bop.c	unpaired	n	105	105	-	107:+1/-1	no counterpart
+host/src/nt_bop.c	unpaired	n	173	174	-	175:+2/-2	no counterpart
+host/src/nt_bop.c	unpaired	n	180	180	-	183:+4/-0	no counterpart
+host/src/nt_bop.c	unpaired	n	203	203	-	210:+1/-1	no counterpart
+host/src/nt_bop.c	unpaired	n	257	257	-	264:+1/-1	no counterpart
+host/src/nt_bop.c	unpaired	n	466	466	-	442:+1/-1	no counterpart
+host/src/nt_bop.c	unpaired	n	583	583	-	559:+1/-1	no counterpart
+host/src/nt_bop.c	unpaired	n	607	607	-	584:+1/-1	no counterpart
+host/src/nt_bop.c	unpaired	n	893	893	-	847:+1/-1	no counterpart
+host/src/nt_bop.c	unpaired	n	912	912	-	866:+1/-1	no counterpart
+host/src/nt_com.c	unpaired	n	1322	1324	-	1283:+0/-3	no counterpart
+host/src/nt_com.c	unpaired	n	1446	1448	-	1405:+0/-3	no counterpart
+host/src/nt_det.c	unpaired	n	83	85	-	79:+0/-3	no counterpart
+host/src/nt_det.c	unpaired	n	133	136	-	120:+0/-4	no counterpart
+host/src/nt_emm.c	unpaired	n	59	59	-	60:+1/-0	no counterpart
+host/src/nt_emm.c	unpaired	n	158	158	-	151:+1/-1	no counterpart
+host/src/nt_emm.c	unpaired	n	172	172	-	166:+2/-0	no counterpart
+host/src/nt_emm.c	unpaired	n	173	173	-	169:+1/-0	no counterpart
+host/src/nt_emm.c	unpaired	n	214	214	-	210:+1/-1	no counterpart
+host/src/nt_emm.c	unpaired	n	218	218	-	215:+2/-0	no counterpart
+host/src/nt_eoi.c	unpaired	n	108	110	-	106:+0/-3	no counterpart
+host/src/nt_eoi.c	unpaired	n	126	128	-	122:+0/-3	no counterpart
+host/src/nt_eoi.c	unpaired	n	145	148	-	139:+0/-4	no counterpart
+host/src/nt_eoi.c	unpaired	n	169	171	-	160:+0/-3	no counterpart
+host/src/nt_eoi.c	unpaired	n	185	187	-	174:+0/-3	no counterpart
+host/src/nt_eoi.c	unpaired	n	307	309	-	277:+0/-3	no counterpart
+host/src/nt_eoi.c	unpaired	n	329	331	-	297:+0/-3	no counterpart
+host/src/nt_eoi.c	unpaired	n	350	352	-	315:+0/-3	no counterpart
+host/src/nt_eoi.c	unpaired	n	378	407	-	342:+0/-6	no counterpart
+host/src/nt_eoi.c	unpaired	n	418	421	-	357:+0/-4	no counterpart
+host/src/nt_eoi.c	unpaired	n	491	491	-	421:+2/-1	no counterpart
+host/src/nt_error.c	unpaired	n	0	0	-	1:+1/-0	no counterpart
+host/src/nt_error.c	unpaired	n	58	60	-	55:+0/-3	no counterpart
+host/src/nt_error.c	unpaired	n	136	140	-	133:+0/-5	no counterpart
+host/src/nt_error.c	unpaired	n	311	313	-	303:+0/-3	no counterpart
+host/src/nt_error.c	unpaired	n	394	396	-	384:+0/-3	no counterpart
+host/src/nt_error.c	unpaired	n	636	640	-	624:+0/-5	no counterpart
+host/src/nt_error.c	unpaired	n	685	685	-	670:+1/-1	no counterpart
+host/src/nt_error.c	unpaired	n	697	697	-	682:+1/-1	no counterpart
+host/src/nt_error.c	unpaired	n	721	725	-	705:+0/-5	no counterpart
+host/src/nt_error.c	unpaired	n	853	855	-	833:+0/-3	no counterpart
+host/src/nt_error.c	unpaired	n	1017	1019	-	995:+0/-3	no counterpart
+host/src/nt_error.c	unpaired	n	1186	1186	-	1163:+1/-1	no counterpart
+host/src/nt_error.c	unpaired	n	1228	1249	-	1208:+0/-9	no counterpart
+host/src/nt_fdisk.c	unpaired	n	38	38	-	39:+2/-0	no counterpart
+host/src/nt_fdisk.c	unpaired	n	223	225	-	224:+0/-3	no counterpart
+host/src/nt_fdisk.c	unpaired	n	248	250	-	247:+0/-3	no counterpart
+host/src/nt_fdisk.c	unpaired	n	285	285	-	284:+3/-0	no counterpart
+host/src/nt_fdisk.c	unpaired	n	477	479	-	427:+0/-3	no counterpart
+host/src/nt_fdisk.c	unpaired	n	537	539	-	485:+0/-3	no counterpart
+host/src/nt_fdisk.c	unpaired	n	562	564	-	508:+0/-3	no counterpart
+host/src/nt_fdisk.c	unpaired	n	582	584	-	526:+0/-3	no counterpart
+host/src/nt_fdisk.c	unpaired	n	589	589	-	533:+3/-0	no counterpart
+host/src/nt_hosts.c	unpaired	n	241	241	-	242:+1/-0	no counterpart
+host/src/nt_lpt.c	unpaired	n	54	56	-	53:+0/-3	no counterpart
+host/src/nt_mem.c	unpaired	n	41	41	-	42:+1/-0	no counterpart
+host/src/nt_mem.c	unpaired	n	212	215	-	212:+1/-4	no counterpart
+host/src/nt_mem.c	unpaired	n	228	231	-	225:+1/-4	no counterpart
+host/src/nt_mem.c	unpaired	n	234	234	-	228:+1/-1	no counterpart
+host/src/nt_mem.c	unpaired	n	248	248	-	242:+1/-1	no counterpart
+host/src/nt_mem.c	unpaired	n	288	288	-	283:+1/-1	no counterpart
+host/src/nt_mem.c	unpaired	n	884	884	-	873:+1/-1	no counterpart
+host/src/nt_mouse.c	unpaired	n	32	32	-	33:+3/-0	no counterpart
+host/src/nt_mouse.c	unpaired	n	93	95	-	85:+0/-3	no counterpart
+host/src/nt_mouse.c	unpaired	n	343	343	-	334:+6/-0	no counterpart
+host/src/nt_mouse.c	unpaired	n	436	436	-	374:+2/-1	no counterpart
+host/src/nt_mouse.c	unpaired	n	569	569	-	427:+8/-0	no counterpart
+host/src/nt_mouse.c	unpaired	n	582	582	-	445:+1/-0	no counterpart
+host/src/nt_mouse.c	unpaired	n	2322	2324	-	1796:+0/-3	no counterpart
+host/src/nt_mouse.c	unpaired	n	2605	2607	-	1941:+0/-3	no counterpart
+host/src/nt_mouse.c	unpaired	n	2667	2669	-	2001:+0/-3	no counterpart
+host/src/nt_mouse.c	unpaired	n	2719	2719	-	2053:+34/-0	no counterpart
+host/src/nt_nls.c	unpaired	n	47	49	-	46:+0/-3	no counterpart
+host/src/nt_ntfun.c	unpaired	n	395	397	-	378:+0/-3	no counterpart
+host/src/nt_pif.c	unpaired	n	91	92	-	90:+3/-2	no counterpart
+host/src/nt_pif.c	unpaired	n	103	103	-	104:+2/-1	no counterpart
+host/src/nt_pif.c	unpaired	n	177	177	-	180:+1/-1	no counterpart
+host/src/nt_pif.c	unpaired	n	189	189	-	192:+1/-1	no counterpart
+host/src/nt_pif.c	unpaired	n	341	341	-	346:+2/-0	no counterpart
+host/src/nt_pif.c	unpaired	n	513	515	-	503:+0/-3	no counterpart
+host/src/nt_reset.c	unpaired	n	50	50	-	51:+1/-0	no counterpart
+host/src/nt_reset.c	unpaired	n	377	377	-	325:+1/-0	no counterpart
+host/src/nt_reset.c	unpaired	n	388	390	-	332:+0/-3	no counterpart
+host/src/nt_reset.c	unpaired	n	397	400	-	342:+0/-4	no counterpart
+host/src/nt_reset.c	unpaired	n	428	430	-	370:+0/-3	no counterpart
+host/src/nt_reset.c	unpaired	n	446	450	-	386:+0/-5	no counterpart
+host/src/nt_rez.c	unpaired	n	21	23	-	20:+0/-3	no counterpart
+host/src/nt_rez.c	unpaired	n	68	68	-	67:+3/-0	no counterpart
+host/src/nt_rez.c	unpaired	n	97	99	-	98:+0/-3	no counterpart
+host/src/nt_rflop.c	unpaired	n	33	33	-	34:+1/-0	no counterpart
+host/src/nt_rflop.c	unpaired	n	56	56	-	59:+2/-0	no counterpart
+host/src/nt_rflop.c	unpaired	n	286	288	-	264:+0/-3	no counterpart
+host/src/nt_rflop.c	unpaired	n	531	534	-	410:+0/-4	no counterpart
+host/src/nt_rflop.c	unpaired	n	672	672	-	550:+3/-0	no counterpart
+host/src/nt_rflop.c	unpaired	n	811	811	-	692:+3/-0	no counterpart
+host/src/nt_rflop.c	unpaired	n	854	856	-	736:+0/-3	no counterpart
+host/src/nt_rflop.c	unpaired	n	960	960	-	841:+3/-0	no counterpart
+host/src/nt_rflop.c	unpaired	n	1043	1043	-	926:+1/-1	no counterpart
+host/src/nt_rflop.c	unpaired	n	1045	1045	-	928:+1/-1	no counterpart
+host/src/nt_timer.c	unpaired	n	243	251	-	240:+0/-6	no counterpart
+host/src/nt_timer.c	unpaired	n	342	347	-	335:+0/-6	no counterpart
+host/src/nt_timer.c	unpaired	n	360	362	-	348:+0/-3	no counterpart
+host/src/nt_timer.c	unpaired	n	390	392	-	376:+0/-3	no counterpart
+host/src/nt_timer.c	unpaired	n	437	442	-	420:+0/-3	no counterpart
+host/src/nt_timer.c	unpaired	n	525	527	-	499:+0/-3	no counterpart
+host/src/nt_timer.c	unpaired	n	577	584	-	549:+0/-8	no counterpart
+host/src/nt_timer.c	unpaired	n	956	958	-	859:+0/-3	no counterpart
+host/src/nt_timer.c	unpaired	n	978	980	-	879:+0/-3	no counterpart
+host/src/nt_umb.c	unpaired	n	332	334	-	257:+0/-3	no counterpart
+host/src/nt_umb.c	unpaired	n	531	533	-	361:+0/-3	no counterpart
+host/src/nt_umb.c	unpaired	n	709	711	-	465:+0/-3	no counterpart
+host/src/nt_unix.c	unpaired	n	43	43	-	43:+1/-1	no counterpart
+host/src/nt_unix.c	unpaired	n	160	162	-	159:+0/-3	no counterpart
+host/src/nt_unix.c	unpaired	n	176	178	-	173:+0/-3	no counterpart
+host/src/nt_unix.c	unpaired	n	228	230	-	222:+0/-3	no counterpart
+host/src/nt_unix.c	unpaired	n	232	234	-	225:+0/-3	no counterpart
+host/src/nt_unix.c	unpaired	n	295	298	-	286:+0/-4	no counterpart
+host/src/nt_unix.c	unpaired	n	315	343	-	307:+0/-3	no counterpart
+host/src/nt_unix.c	unpaired	n	424	426	-	388:+0/-3	no counterpart
+host/src/nt_vdd.c	unpaired	n	190	192	-	179:+0/-3	no counterpart
+host/src/nt_vdd.c	unpaired	n	392	394	-	361:+0/-3	no counterpart
+host/src/nt_vdd.c	unpaired	n	668	670	-	597:+0/-3	no counterpart
+host/src/nt_vdd.c	unpaired	n	771	775	-	698:+0/-5	no counterpart
+host/src/nt_vdd.c	unpaired	n	838	841	-	761:+0/-4	no counterpart
+host/src/nt_yoda.c	unpaired	n	3	5	-	2:+0/-3	no counterpart
+host/src/sim32.c	unpaired	n	35	35	-	36:+4/-0	no counterpart
+host/src/sim32.c	unpaired	n	63	65	-	67:+0/-3	no counterpart
+host/src/sim32.c	unpaired	n	129	131	-	130:+0/-3	no counterpart
+host/src/sim32.c	unpaired	n	212	212	-	213:+1/-1	no counterpart
+host/src/sim32.c	unpaired	n	221	221	-	223:+2/-0	no counterpart
+host/src/sim32.c	unpaired	n	226	226	-	231:+3/-0	no counterpart
+host/src/sim32.c	unpaired	n	353	353	-	361:+1/-1	no counterpart
+host/src/sim32.c	unpaired	n	364	364	-	372:+1/-1	no counterpart
+host/src/sim32.c	unpaired	n	378	378	-	386:+1/-1	no counterpart
+host/src/sim32.c	unpaired	n	389	389	-	397:+1/-1	no counterpart
+host/src/sim32.c	unpaired	n	394	394	-	402:+1/-1	no counterpart
+host/src/sim32.c	unpaired	n	405	405	-	413:+1/-1	no counterpart
+host/src/sim32.c	unpaired	n	587	587	-	498:+2/-1	no counterpart
+host/src/stubs.c	unpaired	n	3	3	-	4:+1/-0	no counterpart
+host/src/stubs.c	unpaired	n	249	253	-	42:+0/-5	no counterpart
+host/src/stubs.c	unpaired	n	368	368	-	153:+2/-0	no counterpart
+obj.vdm/ntvdm.c	unpaired	n	14	16	-	14:+1/-3	no counterpart
+obj.vdm/ntvdm.c	unpaired	n	34	34	-	34:+1/-1	no counterpart
+obj.vdm/ntvdm.c	unpaired	n	44	46	-	43:+0/-3	no counterpart
+obj.vdm/ntvdm.c	unpaired	n	66	71	-	63:+0/-6	no counterpart
+obj.vdm/ntvdm.c	unpaired	n	77	77	-	70:+1/-1	no counterpart
+obj.vdm/ntvdm.c	unpaired	n	124	128	-	116:+0/-5	no counterpart
+obj.vdm/ntvdm.c	unpaired	n	145	147	-	132:+0/-3	no counterpart
+obj.vdm/ntvdm.c	unpaired	n	219	222	-	204:+0/-4	no counterpart
+obj.vdm/ntvdm.c	unpaired	n	239	242	-	221:+0/-4	no counterpart
+obj.vdm/ntvdm.c	unpaired	n	249	249	-	229:+1/-1	no counterpart
+obj.vdm/ntvdm.c	unpaired	n	281	283	-	259:+0/-3	no counterpart
+obj.vdm/ntvdm.c	unpaired	n	335	337	-	309:+0/-3	no counterpart
+base/bios/reset.c	other-arm	s	910	911	606:+0/-2	-	excluded
+base/bios/tape_io.c	other-arm	n	96	96	-	82:+1/-1	excluded
+base/ccpu386/c_main.c	other-arm	n	770	770	-	748:+5/-1	excluded
+base/ccpu386/c_main.c	other-arm	n	4839	4839	-	4657:+3/-1	excluded
+base/ccpu386/c_xcptn.c	gap	n	252	252	-	251:+1/-0	excluded
+base/ccpu386/c_xcptn.c	gap	n	254	254	-	255:+1/-0	excluded
+base/ccpu386/c_xcptn.c	gap	n	312	312	-	316:+1/-0	excluded
+base/ccpu386/c_xcptn.c	gap	n	314	314	-	320:+1/-0	excluded
+base/ccpu386/c_xcptn.c	gap	n	373	373	-	382:+1/-0	excluded
+base/ccpu386/c_xcptn.c	gap	n	375	375	-	386:+1/-0	excluded
+base/ccpu386/c_xcptn.c	gap	n	437	437	-	451:+1/-0	excluded
+base/ccpu386/c_xcptn.c	gap	n	440	440	-	456:+1/-0	excluded
+base/ccpu386/c_xcptn.c	gap	n	583	583	-	602:+1/-0	excluded
+base/ccpu386/c_xcptn.c	gap	n	586	586	-	607:+1/-0	excluded
+base/inc/ica.h	other-arm	n	128	131	-	127:+0/-4	excluded
+base/keymouse/keyba.c	gap	s	3174	3174	2363:+1/-0	-	excluded
+base/keymouse/keyba.c	gap	n	140	140	-	140:+2/-0	excluded
+base/keymouse/keyba.c	gap	n	1108	1108	-	845:+1/-0	excluded
+base/keymouse/keyba.c	gap	n	1221	1221	-	961:+6/-0	excluded
+base/keymouse/keyba.c	gap	n	1269	1269	-	1013:+1/-0	excluded
+base/keymouse/keyba.c	other-arm	n	2376	2378	-	2024:+0/-3	excluded
+base/keymouse/keyba.c	other-arm	n	2395	2395	-	2043:+1/-1	excluded
+base/keymouse/keyba.c	other-arm	n	2439	2441	-	2086:+0/-3	excluded
+base/keymouse/keyba.c	other-arm	n	2460	2460	-	2105:+0/-1	excluded
+base/keymouse/keyba.c	gap	n	2461	2461	-	2108:+1/-0	excluded
+base/keymouse/keyba.c	other-arm	n	2463	2465	-	2110:+6/-3	excluded
+base/keymouse/keyba.c	other-arm	n	2470	2473	-	2120:+0/-4	excluded
+base/keymouse/keyba.c	gap	n	2475	2475	-	2124:+2/-0	excluded
+base/keymouse/keyba.c	other-arm	n	2849	2850	-	2362:+1/-2	excluded
+base/keymouse/keyba.c	gap	n	2882	2882	-	2398:+2/-0	excluded
+base/keymouse/keyba.c	gap	n	3147	3147	-	2603:+7/-0	excluded
+base/keymouse/keybd_io.c	other-arm	n	2022	2022	-	1522:+2/-1	excluded
+base/keymouse/keybd_io.c	other-arm	n	2025	2025	-	1527:+1/-1	excluded
+base/keymouse/keybd_io.c	other-arm	n	2103	2104	-	1605:+2/-2	excluded
+base/keymouse/keybd_io.c	other-arm	n	2178	2180	-	1657:+0/-3	excluded
+base/system/ica.c	gap	s	280	280	209:+6/-0	-	excluded
+base/system/ica.c	other-arm	s	283	283	218:+1/-1	-	excluded
+base/system/ica.c	other-arm	s	493	493	420:+1/-1	-	excluded
+base/system/ica.c	other-arm	n	223	227	-	211:+0/-5	excluded
+base/system/timer.c	other-arm	s	412	412	401:+1/-1	-	excluded
+base/system/timer.c	gap	s	1809	1809	1704:+5/-0	-	excluded
+base/system/timer.c	other-arm	s	2232	2232	1922:+1/-1	-	excluded
+base/system/timer.c	other-arm	s	2319	2320	1970:+2/-2	-	excluded
+base/system/timer.c	other-arm	s	2335	2336	1986:+4/-2	-	excluded
+base/system/timer.c	gap	s	2527	2527	2047:+7/-0	-	excluded
+base/system/timer.c	gap	s	2565	2565	2090:+6/-0	-	excluded
+base/system/timer.c	other-arm	n	2139	2141	-	1845:+0/-3	excluded
+base/video/gfx_updt.c	other-arm	n	5881	5881	-	4428:+1/-1	excluded
+base/video/gfx_updt.c	other-arm	n	5888	5888	-	4435:+1/-1	excluded
+base/video/gfx_updt.c	other-arm	n	5905	5905	-	4452:+1/-1	excluded
+base/video/gfx_updt.c	other-arm	n	5908	5908	-	4455:+1/-1	excluded
+base/video/gfx_updt.c	other-arm	n	5930	5930	-	4477:+1/-1	excluded
+base/video/gfx_updt.c	other-arm	n	5936	5936	-	4483:+1/-1	excluded
+base/video/gfx_updt.c	other-arm	n	5956	5956	-	4503:+1/-1	excluded
+base/video/video.c	other-arm	n	4107	4109	-	3835:+0/-3	excluded
+base/video/video.c	other-arm	n	4141	4143	-	3867:+0/-3	excluded
+host/inc/cfpu_def.h	other-arm	n	128	130	-	116:+3/-3	excluded
+host/inc/cfpu_def.h	other-arm	n	132	132	-	120:+1/-1	excluded
+host/inc/host_cpu.h	other-arm	n	129	129	-	36:+0/-1	excluded
+host/inc/host_cpu.h	gap	n	130	130	-	39:+1/-0	excluded
+host/inc/host_cpu.h	other-arm	n	316	318	-	199:+0/-3	excluded
+host/inc/host_cpu.h	other-arm	n	320	320	-	206:+1/-1	excluded
+host/inc/host_cpu.h	other-arm	n	383	385	-	260:+0/-3	excluded
+host/src/nt_keycd.c	disconnected	s	828	995	479:+0/-168	-	excluded
+host/src/nt_sb.c	disconnected	s	278	486	379:+0/-209	-	excluded
+host/src/nt_sb.c	disconnected	s	836	935	705:+0/-100	-	excluded
+host/src/nt_sbdsp.c	disconnected	s	2555	2920	2449:+0/-349	-	excluded
+host/src/nt_sbfm.c	disconnected	s	263	362	221:+0/-100	-	excluded
+host/src/nt_sound.c	disconnected	s	124	167	114:+0/-41	-	excluded
+base/bios/reset.c	joint	peer	545	670	-	368:+0/-3	blank only
+base/bios/slave_bs.c	joint	same	110	110	106:+1/-1	106:+1/-1	aligned edits
+base/ccpu386/c_addr.c	joint	peer	627	630	-	628:+0/-3	blank only
+base/ccpu386/c_bsic.c	joint	peer	369.5	369.5	-	370:+10/-0	no import established
+base/ccpu386/c_bsic.h	joint	same	99.5	99.5	100:+1/-0	100:+1/-0	aligned edits
+base/ccpu386/c_debug.c	joint	same	73.5	73.5	74:+1/-0	74:+1/-0	aligned edits
+base/ccpu386/c_debug.c	joint	same	270.5	270.5	273:+1/-0	273:+1/-0	aligned edits
+base/ccpu386/c_debug.c	joint	same	343.5	343.5	348:+1/-0	348:+1/-0	aligned edits
+base/ccpu386/c_debug.h	joint	same	17.5	17.5	18:+1/-0	18:+1/-0	aligned edits
+base/ccpu386/c_intr.c	joint	same	416	416	406:+1/-1	406:+1/-1	aligned edits
+base/ccpu386/c_main.c	joint	same	37.5	37.5	39:+1/-0	38:+1/-0	aligned edits
+base/ccpu386/c_main.c	joint	same	39.5	39.5	43:+1/-0	42:+1/-0	aligned edits
+base/ccpu386/c_main.c	joint	both	51.5	51.5	57:+6/-0	56:+7/-0	review by subsystem
+base/ccpu386/c_main.c	joint	both	225	229	238:+1/-1	234:+1/-2	review by subsystem
+base/ccpu386/c_main.c	joint	peer	253.5	253.5	-	259:+11/-0	no import established
+base/ccpu386/c_main.c	joint	soft	316	316	306:+1/-1	-	retain pending proof
+base/ccpu386/c_main.c	joint	both	467.5	467.5	456:+7/-0	464:+7/-0	review by subsystem
+base/ccpu386/c_main.c	joint	same	501.5	501.5	478:+1/-0	486:+1/-0	aligned edits
+base/ccpu386/c_main.c	joint	peer	545.5	545.5	-	506:+15/-0	no import established
+base/ccpu386/c_main.c	joint	peer	546.5	546.5	-	522:+6/-0	no import established
+base/ccpu386/c_main.c	joint	same	584.5	584.5	537:+7/-0	567:+7/-0	aligned edits
+base/ccpu386/c_main.c	joint	soft	753.5	753.5	704:+1/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	soft	786.5	786.5	733:+8/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	soft	790.5	790.5	745:+5/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	soft	959.5	959.5	920:+1/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	same	1334	1335	1294:+1/-2	1313:+1/-2	aligned edits
+base/ccpu386/c_main.c	joint	same	1714	1714	1673:+0/-1	1691:+0/-1	aligned edits
+base/ccpu386/c_main.c	joint	same	1715.5	1715.5	1675:+1/-0	1694:+1/-0	aligned edits
+base/ccpu386/c_main.c	joint	same	1735	1735	1694:+0/-1	1714:+0/-1	aligned edits
+base/ccpu386/c_main.c	joint	same	1736.5	1736.5	1696:+1/-0	1717:+1/-0	aligned edits
+base/ccpu386/c_main.c	joint	same	1745	1745	1704:+0/-1	1726:+0/-1	aligned edits
+base/ccpu386/c_main.c	joint	same	1746.5	1746.5	1706:+1/-0	1729:+1/-0	aligned edits
+base/ccpu386/c_main.c	joint	same	2316	2362	2280:+1/-2	2306:+1/-2	aligned edits
+base/ccpu386/c_main.c	joint	soft	2698.5	2698.5	2599:+1/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	soft	3512.5	3512.5	3384:+1/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	same	3691	3691	3560:+0/-1	3584:+0/-1	aligned edits
+base/ccpu386/c_main.c	joint	same	3694	3694	3563:+1/-1	3588:+1/-1	aligned edits
+base/ccpu386/c_main.c	joint	same	3698	3698	3567:+1/-1	3592:+1/-1	aligned edits
+base/ccpu386/c_main.c	joint	soft	3981.5	3981.5	3825:+2/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	soft	3985.5	3985.5	3831:+1/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	peer	3989.5	3989.5	-	3858:+2/-0	no import established
+base/ccpu386/c_main.c	joint	peer	3995	3995	-	3866:+1/-1	no import established
+base/ccpu386/c_main.c	joint	peer	3997	3997	-	3867:+0/-1	no import established
+base/ccpu386/c_main.c	joint	soft	4008.5	4008.5	3852:+1/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	both	4010.5	4010.5	3855:+2/-0	3879:+3/-0	review by subsystem
+base/ccpu386/c_main.c	joint	soft	4195.5	4195.5	4047:+1/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	soft	4324.5	4324.5	4170:+1/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	soft	4326	4326	4172:+1/-1	-	retain pending proof
+base/ccpu386/c_main.c	joint	peer	4328.5	4328.5	-	4202:+1/-0	no import established
+base/ccpu386/c_main.c	joint	peer	4338	4338	-	4210:+1/-1	no import established
+base/ccpu386/c_main.c	joint	peer	4340	4340	-	4212:+1/-1	no import established
+base/ccpu386/c_main.c	joint	peer	4350.5	4350.5	-	4223:+2/-0	no import established
+base/ccpu386/c_main.c	joint	peer	4356	4356	-	4231:+1/-1	no import established
+base/ccpu386/c_main.c	joint	peer	4358	4358	-	4232:+0/-1	no import established
+base/ccpu386/c_main.c	joint	soft	4361.5	4361.5	4209:+2/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	same	4382	4384	4231:+1/-3	4257:+1/-3	aligned edits
+base/ccpu386/c_main.c	joint	same	4393	4393	4240:+1/-1	4267:+1/-1	aligned edits
+base/ccpu386/c_main.c	joint	peer	4403	4403	-	4277:+1/-1	no import established
+base/ccpu386/c_main.c	joint	peer	4411.5	4411.5	-	4286:+2/-0	no import established
+base/ccpu386/c_main.c	joint	soft	4413	4413	4259:+0/-1	-	retain pending proof
+base/ccpu386/c_main.c	joint	peer	4414	4414	-	4290:+2/-1	no import established
+base/ccpu386/c_main.c	joint	soft	4414.5	4414.5	4261:+3/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	peer	4417	4417	-	4294:+2/-1	no import established
+base/ccpu386/c_main.c	joint	soft	4489.5	4489.5	4280:+4/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	peer	4491.5	4491.5	-	4313:+12/-0	no import established
+base/ccpu386/c_main.c	joint	peer	4710	4710	-	4520:+1/-1	no import established
+base/ccpu386/c_main.c	joint	peer	4713	4713	-	4523:+1/-1	no import established
+base/ccpu386/c_main.c	joint	peer	4716	4716	-	4526:+1/-1	no import established
+base/ccpu386/c_main.c	joint	peer	4719	4719	-	4529:+1/-1	no import established
+base/ccpu386/c_main.c	joint	peer	4725.5	4725.5	-	4536:+6/-0	no import established
+base/ccpu386/c_main.c	joint	soft	4727.5	4727.5	4500:+5/-0	-	retain pending proof
+base/ccpu386/c_main.c	joint	same	4782.5	4782.5	4562:+1/-0	4601:+1/-0	aligned edits
+base/ccpu386/c_main.c	joint	peer	4824	4826	-	4643:+0/-3	blank only
+base/ccpu386/c_main.c	joint	peer	4846.5	4846.5	-	4668:+3/-0	no import established
+base/ccpu386/c_main.c	joint	same	4854.5	4854.5	4637:+1/-0	4680:+1/-0	aligned edits
+base/ccpu386/c_oprnd.h	joint	peer	189	191	-	188:+0/-3	blank only
+base/ccpu386/c_oprnd.h	joint	same	201.5	201.5	202:+6/-0	200:+6/-0	aligned edits
+base/ccpu386/c_oprnd.h	joint	same	209	209	216:+1/-1	214:+1/-1	aligned edits
+base/ccpu386/c_oprnd.h	joint	same	224	224	231:+1/-1	229:+1/-1	aligned edits
+base/ccpu386/c_oprnd.h	joint	same	243	243	250:+1/-1	248:+1/-1	aligned edits
+base/ccpu386/c_oprnd.h	joint	same	265	265	272:+1/-1	270:+1/-1	aligned edits
+base/ccpu386/c_oprnd.h	joint	same	267	267	274:+1/-1	272:+1/-1	aligned edits
+base/ccpu386/c_oprnd.h	joint	same	270	270	277:+1/-1	275:+1/-1	aligned edits
+base/ccpu386/c_oprnd.h	joint	same	1085	1085	1092:+1/-1	1090:+1/-1	aligned edits
+base/ccpu386/c_oprnd.h	joint	same	1110	1110	1117:+1/-1	1115:+1/-1	aligned edits
+base/ccpu386/c_page.c	joint	soft	28.5	28.5	29:+1/-0	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	444.5	444.5	445:+2/-0	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	461.5	461.5	464:+1/-0	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	484	484	487:+1/-1	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	488	488	491:+1/-1	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	512	512	515:+1/-1	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	516	516	519:+1/-1	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	540	540	543:+1/-1	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	544	544	547:+1/-1	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	561.5	561.5	565:+2/-0	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	581.5	581.5	587:+1/-0	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	612.5	612.5	619:+1/-0	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	642.5	642.5	650:+1/-0	-	retain pending proof
+base/ccpu386/c_page.c	joint	soft	672.5	672.5	681:+1/-0	-	retain pending proof
+base/ccpu386/c_page.c	joint	peer	676	857	-	678:+0/-3	blank only
+base/ccpu386/c_reg.c	joint	peer	1414	1416	-	1404:+0/-3	blank only
+base/ccpu386/c_tlb.c	joint	soft	37.5	37.5	38:+1/-0	-	retain pending proof
+base/ccpu386/c_tlb.c	joint	soft	124.5	124.5	126:+26/-0	-	retain pending proof
+base/ccpu386/c_tsksw.c	joint	same	28.5	28.5	29:+1/-0	29:+1/-0	aligned edits
+base/ccpu386/c_tsksw.c	joint	same	500.5	500.5	503:+1/-0	503:+1/-0	aligned edits
+base/ccpu386/c_tsksw.c	joint	same	505.5	505.5	510:+1/-0	510:+1/-0	aligned edits
+base/ccpu386/c_xfer.c	joint	peer	44	46	-	43:+0/-3	blank only
+base/ccpu386/call.c	joint	same	200	203	196:+1/-4	197:+1/-4	aligned edits
+base/ccpu386/ccpusas4.c	joint	both	63.5	63.5	60:+3/-0	60:+5/-0	review by subsystem
+base/ccpu386/ccpusas4.c	joint	same	524	524	496:+1/-1	499:+1/-1	aligned edits
+base/ccpu386/ccpusas4.c	joint	both	609.5	609.5	582:+6/-0	585:+6/-0	review by subsystem
+base/ccpu386/ccpusas4.c	joint	same	615	615	594:+5/-1	597:+5/-1	aligned edits
+base/ccpu386/ccpusas4.c	joint	same	629.5	629.5	614:+6/-0	617:+6/-0	aligned edits
+base/ccpu386/ccpusas4.c	joint	same	854.5	854.5	846:+4/-0	849:+4/-0	aligned edits
+base/ccpu386/ccpusas4.c	joint	same	897.5	897.5	894:+5/-0	897:+5/-0	aligned edits
+base/ccpu386/ccpusas4.c	joint	soft	939.5	939.5	942:+38/-0	-	retain pending proof
+base/ccpu386/ccpusas4.c	joint	soft	944	954	985:+1/-11	-	retain pending proof
+base/ccpu386/ccpusas4.c	joint	soft	967	981	999:+1/-15	-	retain pending proof
+base/ccpu386/ccpusas4.c	joint	peer	1212	1214	-	1216:+0/-3	blank only
+base/ccpu386/ccpusas4.c	joint	peer	1312.5	1312.5	-	1314:+2/-0	no import established
+base/ccpu386/ccpusas4.c	joint	same	1580	1580	1597:+1/-1	1584:+1/-1	aligned edits
+base/ccpu386/ccpusas4.c	joint	soft	1598.5	1598.5	1616:+5/-0	-	retain pending proof
+base/ccpu386/ccpusas4.c	joint	peer	1617	1619	-	1620:+0/-3	blank only
+base/ccpu386/ccpusas4.c	joint	same	1645	1645	1668:+1/-1	1647:+1/-1	aligned edits
+base/ccpu386/ccpusas4.c	joint	peer	1673	1673	-	1675:+1/-1	no import established
+base/ccpu386/ccpusas4.c	joint	same	1679	1679	1702:+1/-1	1681:+1/-1	aligned edits
+base/ccpu386/ccpusas4.c	joint	same	1709	1709	1732:+1/-1	1711:+1/-1	aligned edits
+base/ccpu386/ccpusas4.c	joint	peer	1737	1737	-	1739:+1/-1	no import established
+base/ccpu386/ccpusas4.c	joint	same	1743	1743	1766:+1/-1	1745:+1/-1	aligned edits
+base/ccpu386/ccpusas4.c	joint	same	1774	1774	1797:+1/-1	1776:+1/-1	aligned edits
+base/ccpu386/ccpusas4.c	joint	soft	1791.5	1791.5	1815:+5/-0	-	retain pending proof
+base/ccpu386/ccpusas4.c	joint	same	1838	1838	1867:+1/-1	1840:+1/-1	aligned edits
+base/ccpu386/ccpusas4.c	joint	same	1902	1902	1931:+1/-1	1904:+1/-1	aligned edits
+base/ccpu386/ccpusas4.c	joint	peer	1959.5	1959.5	-	1962:+192/-0	no import established
+base/ccpu386/cpu4gen.h	joint	same	778	778	524:+1/-1	524:+1/-1	aligned edits
+base/ccpu386/cpu4gen.h	joint	same	791	791	532:+1/-1	532:+1/-1	aligned edits
+base/ccpu386/cpu4gen.h	joint	same	804	804	540:+1/-1	540:+1/-1	aligned edits
+base/ccpu386/cpu4gen.h	joint	same	817	817	548:+1/-1	548:+1/-1	aligned edits
+base/ccpu386/cpu4gen.h	joint	same	1714	1714	1100:+1/-1	1100:+1/-1	aligned edits
+base/ccpu386/cpu4gen.h	joint	same	1727	1727	1108:+1/-1	1108:+1/-1	aligned edits
+base/ccpu386/cpu4gen.h	joint	same	1740	1740	1116:+1/-1	1116:+1/-1	aligned edits
+base/ccpu386/cpu4gen.h	joint	same	1753	1753	1124:+1/-1	1124:+1/-1	aligned edits
+base/ccpu386/cpu4gen.h	joint	same	1766	1766	1132:+1/-1	1132:+1/-1	aligned edits
+base/ccpu386/cpu4gen.h	joint	same	1779	1779	1140:+1/-1	1140:+1/-1	aligned edits
+base/ccpu386/cpu4gen.h	joint	same	1792	1792	1148:+1/-1	1148:+1/-1	aligned edits
+base/ccpu386/cpu4gen.h	joint	same	1805	1805	1156:+1/-1	1156:+1/-1	aligned edits
+base/ccpu386/cpu4gen.h	joint	same	1818	1818	1164:+1/-1	1164:+1/-1	aligned edits
+base/ccpu386/fpu.c	joint	peer	1454	1456	-	1431:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	1481	1483	-	1456:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	1524	1526	-	1497:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	1809	1811	-	1769:+0/-3	blank only
+base/ccpu386/fpu.c	joint	both	1828	1828	1796:+2/-1	1787:+2/-1	review by subsystem
+base/ccpu386/fpu.c	joint	both	1839	1839	1809:+1/-1	1800:+1/-1	review by subsystem
+base/ccpu386/fpu.c	joint	both	1848	1848	1818:+1/-1	1809:+1/-1	review by subsystem
+base/ccpu386/fpu.c	joint	peer	1856	1858	-	1816:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	1898	1900	-	1855:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	1960	1962	-	1915:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	1973	1975	-	1926:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	1987	1989	-	1938:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	2022	2024	-	1971:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	2159	2161	-	2106:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	2284	2286	-	2229:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	2304	2306	-	2247:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	2574	2576	-	2515:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	2605	2607	-	2544:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	2655	2657	-	2592:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	2844	2846	-	2779:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	2863	2865	-	2796:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	3113	3115	-	3044:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	3132	3134	-	3061:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	3168	3170	-	3095:+0/-3	blank only
+base/ccpu386/fpu.c	joint	same	3252	3252	3221:+2/-1	3178:+2/-1	aligned edits
+base/ccpu386/fpu.c	joint	peer	3320	3322	-	3247:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	3347	3349	-	3272:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	3617	3619	-	3540:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	3646	3648	-	3567:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	3731	3733	-	3650:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	3863	3865	-	3780:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	4015	4018	-	3930:+0/-4	blank only
+base/ccpu386/fpu.c	joint	peer	4171	4173	-	4083:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	4267	4269	-	4177:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	4371	4374	-	4279:+0/-4	blank only
+base/ccpu386/fpu.c	joint	peer	4399	4401	-	4304:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	4441	4443	-	4344:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	4472	4474	-	4373:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	4594	4596	-	4493:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	4664	4666	-	4561:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	4764	4766	-	4659:+0/-3	blank only
+base/ccpu386/fpu.c	joint	both	4848.5	4848.5	4819:+1/-0	4743:+1/-0	review by subsystem
+base/ccpu386/fpu.c	joint	both	4850	4850	4822:+1/-1	4746:+1/-1	review by subsystem
+base/ccpu386/fpu.c	joint	both	4861	4861	4833:+1/-1	4757:+1/-1	review by subsystem
+base/ccpu386/fpu.c	joint	both	4870	4870	4842:+1/-1	4766:+1/-1	review by subsystem
+base/ccpu386/fpu.c	joint	peer	4885	4887	-	4780:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	5044	5046	-	4937:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	5260	5262	-	5151:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	5421	5423	-	5310:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	5519	5521	-	5406:+0/-3	blank only
+base/ccpu386/fpu.c	joint	peer	5662	5664	-	5547:+0/-3	blank only
+base/ccpu386/iret.c	joint	peer	31	33	-	30:+0/-3	blank only
+base/ccpu386/mov.c	joint	same	126.5	126.5	127:+2/-0	127:+2/-0	aligned edits
+base/ccpu386/ntthread.c	joint	peer	7.5	7.5	-	8:+1/-0	no import established
+base/ccpu386/ntthread.c	joint	peer	16.5	16.5	-	19:+1/-0	no import established
+base/ccpu386/ntthread.c	joint	peer	183.5	183.5	-	188:+1/-0	no import established
+base/ccpu386/ntthread.c	joint	peer	186.5	186.5	-	193:+20/-0	no import established
+base/ccpu386/ntthread.c	joint	peer	251.5	251.5	-	279:+4/-0	no import established
+base/ccpu386/ntthread.h	joint	peer	9.5	9.5	-	10:+3/-0	no import established
+base/ccpu386/zfrsrvd.c	joint	peer	27.5	27.5	-	28:+1/-0	no import established
+base/ccpu386/zfrsrvd.c	joint	soft	4826	4826	4826:+1/-1	-	retain pending proof
+base/ccpu386/zfrsrvd.c	joint	same	4865.5	4865.5	4866:+2/-0	4868:+2/-0	aligned edits
+base/ccpu386/zfrsrvd.c	joint	peer	4867	4867	-	4872:+2/-1	no import established
+base/comms/com.c	joint	soft	57.5	57.5	54:+1/-0	-	retain pending proof
+base/comms/com.c	joint	peer	677	679	-	488:+0/-3	blank only
+base/comms/com.c	joint	peer	3991	3993	-	2308:+0/-3	blank only
+base/comms/com.c	joint	soft	4526.5	4526.5	2138:+80/-0	-	retain pending proof
+base/comms/printer.c	joint	peer	28	30	-	27:+0/-3	blank only
+base/comms/printer.c	joint	soft	108.5	108.5	104:+1/-0	-	retain pending proof
+base/comms/printer.c	joint	soft	1008.5	1008.5	735:+30/-0	-	retain pending proof
+base/cvidc/ev_glue.c	joint	peer	749.5	749.5	-	750:+18/-0	no import established
+base/cvidc/ev_glue.c	joint	peer	764.5	764.5	-	784:+9/-0	no import established
+base/cvidc/ev_glue.c	joint	soft	765	765	764:+0/-1	-	retain pending proof
+base/cvidc/vglfunc.c	joint	soft	5.5	5.5	6:+2/-0	-	retain pending proof
+base/disks/diskbios.c	joint	soft	996	996	469:+1/-1	-	retain pending proof
+base/disks/diskbios.c	joint	same	1663	1664	877:+2/-2	886:+2/-2	aligned edits
+base/disks/diskbios.c	joint	soft	1731.5	1731.5	946:+5/-0	-	retain pending proof
+base/disks/diskbios.c	joint	soft	1764	1764	984:+1/-1	-	retain pending proof
+base/disks/fdisk.c	joint	soft	239.5	239.5	236:+1/-0	-	retain pending proof
+base/disks/fdisk.c	joint	soft	460.5	460.5	445:+1/-0	-	retain pending proof
+base/disks/fdisk.c	joint	soft	681	681	665:+0/-1	-	retain pending proof
+base/disks/fdisk.c	joint	soft	785	785	768:+0/-1	-	retain pending proof
+base/disks/fdisk.c	joint	soft	786.5	786.5	770:+1/-0	-	retain pending proof
+base/disks/fdisk.c	joint	soft	815	815	798:+0/-1	-	retain pending proof
+base/disks/fdisk.c	joint	soft	954	954	936:+0/-1	-	retain pending proof
+base/disks/fdisk.c	joint	peer	1204	1206	-	1186:+0/-3	blank only
+base/disks/fdisk.c	joint	both	1921	1925	1875:+65/-0	1872:+0/-5	review by subsystem
+base/disks/fla.c	joint	soft	79.5	79.5	76:+1/-0	-	retain pending proof
+base/disks/fla.c	joint	soft	107.5	107.5	105:+1/-0	-	retain pending proof
+base/disks/fla.c	joint	soft	234.5	234.5	224:+51/-0	-	retain pending proof
+base/disks/fla.c	joint	soft	354.5	354.5	396:+11/-0	-	retain pending proof
+base/disks/fla.c	joint	peer	468	470	-	451:+0/-3	blank only
+base/disks/fla.c	joint	soft	582.5	582.5	632:+1/-0	-	retain pending proof
+base/disks/fla.c	joint	soft	603.5	603.5	654:+1/-0	-	retain pending proof
+base/disks/fla.c	joint	soft	605	605	656:+3/-1	-	retain pending proof
+base/disks/fla.c	joint	soft	902.5	902.5	886:+7/-0	-	retain pending proof
+base/disks/fla.c	joint	soft	946	946	936:+1/-1	-	retain pending proof
+base/disks/fla.c	joint	soft	962	962	952:+1/-1	-	retain pending proof
+base/disks/fla.c	joint	soft	1063	1066	1052:+0/-4	-	retain pending proof
+base/disks/fla.c	joint	soft	1079	1081	1065:+1/-3	-	retain pending proof
+base/disks/fla.c	joint	soft	1103	1103	1087:+1/-1	-	retain pending proof
+base/disks/fla.c	joint	soft	1113	1114	1096:+0/-2	-	retain pending proof
+base/disks/fla.c	joint	soft	1123	1123	1105:+9/-1	-	retain pending proof
+base/disks/floppy.c	joint	peer	366	368	-	245:+0/-3	blank only
+base/disks/gfi_mpty.c	joint	same	201.5	201.5	202:+2/-0	202:+2/-0	aligned edits
+base/inc/config.h	joint	peer	103	105	-	101:+0/-3	blank only
+base/inc/config.h	joint	peer	287	289	-	283:+0/-3	blank only
+base/inc/dma.h	joint	soft	564.5	564.5	492:+1/-0	-	retain pending proof
+base/inc/egaports.h	joint	soft	28.5	28.5	29:+1/-0	-	retain pending proof
+base/inc/fla.h	joint	soft	114.5	114.5	115:+2/-0	-	retain pending proof
+base/inc/gvi.h	joint	same	490.5	490.5	284:+1/-0	284:+1/-0	aligned edits
+base/inc/host_cfg.h	joint	peer	6	8	-	5:+0/-3	blank only
+base/inc/ica.h	joint	soft	263	263	203:+0/-1	-	retain GCC
+base/inc/keyba.h	joint	peer	13	15	-	12:+0/-3	blank only
+base/inc/mouse_io.h	joint	peer	344	346	-	343:+0/-3	blank only
+base/inc/mouse_io.h	joint	peer	563	565	-	560:+0/-3	blank only
+base/inc/mouse_io.h	joint	peer	646	649	-	641:+0/-4	blank only
+base/inc/mouse_io.h	joint	peer	699	702	-	691:+0/-4	blank only
+base/inc/mouse_io.h	joint	peer	708	711	-	697:+0/-4	blank only
+base/inc/mouse_io.h	joint	peer	1013.5	1013.5	-	982:+2/-0	no import established
+base/inc/mouse_io.h	joint	peer	1088.5	1088.5	-	1060:+2/-0	no import established
+base/inc/quick_ev.h	joint	soft	22.5	22.5	23:+1/-0	-	retain pending proof
+base/inc/sas.h	joint	soft	109	109	105:+1/-1	-	retain pending proof
+base/inc/sas.h	joint	peer	723	723	-	551:+1/-1	no import established
+base/inc/sas.h	joint	peer	742	999	-	572:+0/-3	blank only
+base/inc/sndblst.h	joint	soft	42	42	42:+1/-1	-	retain pending proof
+base/inc/tape_io.h	joint	soft	118	118	115:+0/-1	-	retain GCC
+base/inc/timeval.h	joint	peer	30	32	-	29:+0/-3	blank only
+base/inc/timeval.h	joint	peer	57	57	-	46:+1/-1	no import established
+base/inc/vgaports.h	joint	peer	1517	1519	-	544:+0/-3	blank only
+base/inc/vgaports.h	joint	peer	1545	1547	-	570:+0/-3	blank only
+base/inc/video.h	joint	peer	165	167	-	97:+0/-3	blank only
+base/keymouse/keyba.c	joint	soft	82.5	82.5	79:+1/-0	-	retain pending proof
+base/keymouse/keyba.c	joint	peer	88.5	88.5	-	85:+2/-0	no import established
+base/keymouse/keyba.c	joint	peer	175	177	-	175:+0/-3	blank only
+base/keymouse/keyba.c	joint	peer	228	230	-	224:+0/-3	blank only
+base/keymouse/keyba.c	joint	peer	1049.5	1049.5	-	779:+1/-0	no import established
+base/keymouse/keyba.c	joint	peer	1054.5	1054.5	-	786:+1/-0	no import established
+base/keymouse/keyba.c	joint	peer	1072.5	1072.5	-	807:+2/-0	no import established
+base/keymouse/keyba.c	joint	peer	1535.5	1535.5	-	1228:+1/-0	no import established
+base/keymouse/keyba.c	joint	peer	1590.5	1590.5	-	1267:+1/-0	no import established
+base/keymouse/keyba.c	joint	peer	2348.5	2348.5	-	1996:+1/-0	no import established
+base/keymouse/keyba.c	joint	peer	2359.5	2359.5	-	2009:+1/-0	no import established
+base/keymouse/keyba.c	joint	same	2790.5	2790.5	1991:+1/-0	2301:+1/-0	aligned edits
+base/keymouse/keyba.c	joint	peer	2895	2898	-	2406:+0/-4	blank only
+base/keymouse/keyba.c	joint	peer	2927.5	2927.5	-	2437:+1/-0	no import established
+base/keymouse/keyba.c	joint	soft	3099.5	3099.5	2246:+74/-0	-	retain pending proof
+base/keymouse/keyba.c	joint	peer	3235	3237	-	2630:+0/-3	blank only
+base/keymouse/keybd_io.c	joint	peer	325	329	-	302:+0/-5	blank only
+base/keymouse/keybd_io.c	joint	peer	509	511	-	482:+0/-3	blank only
+base/keymouse/keybd_io.c	joint	peer	687	689	-	613:+0/-3	blank only
+base/keymouse/keybd_io.c	joint	peer	871	873	-	766:+0/-3	blank only
+base/keymouse/keybd_io.c	joint	peer	1997	2000	-	1500:+0/-3	blank only
+base/keymouse/mouse.c	joint	soft	63.5	63.5	60:+1/-0	-	retain pending proof
+base/keymouse/mouse.c	joint	soft	110.5	110.5	101:+39/-0	-	retain pending proof
+base/keymouse/mouse.c	joint	same	112.5	112.5	142:+1/-0	101:+1/-0	aligned edits
+base/keymouse/mouse.c	joint	soft	551.5	551.5	430:+4/-0	-	retain pending proof
+base/keymouse/ppi.c	joint	soft	46.5	46.5	43:+1/-0	-	retain pending proof
+base/keymouse/ppi.c	joint	both	204.5	204.5	195:+20/-0	189:+1/-0	review by subsystem
+base/support/time_day.c	joint	peer	8	10	-	5:+0/-3	blank only
+base/support/time_day.c	joint	peer	986	990	-	371:+0/-3	blank only
+base/system/at_dma.c	joint	same	191	191	185:+1/-1	185:+1/-1	aligned edits
+base/system/at_dma.c	joint	same	220	220	213:+1/-1	213:+1/-1	aligned edits
+base/system/at_dma.c	joint	same	729	729	699:+1/-1	699:+1/-1	aligned edits
+base/system/at_dma.c	joint	soft	848.5	848.5	823:+4/-0	-	retain pending proof
+base/system/at_dma.c	joint	same	994	994	927:+1/-1	933:+1/-1	aligned edits
+base/system/ica.c	joint	soft	164.5	164.5	161:+2/-0	-	retain pending proof
+base/system/ica.c	joint	peer	304	311	-	267:+0/-3	blank only
+base/system/ica.c	joint	peer	776.5	776.5	-	699:+1/-0	test poll ordering
+base/system/ica.c	joint	peer	778	778	-	700:+0/-1	test poll ordering
+base/system/ica.c	joint	soft	860	865	764:+0/-6	-	retain pending proof
+base/system/ica.c	joint	peer	898.5	898.5	-	812:+3/-0	no import established
+base/system/ica.c	joint	peer	914.5	914.5	-	832:+4/-0	no import established
+base/system/ica.c	joint	same	1410.5	1410.5	1210:+6/-0	1210:+6/-0	aligned edits
+base/system/ica.c	joint	soft	1486.5	1486.5	1289:+1/-0	-	retain pending proof
+base/system/ica.c	joint	soft	1487.5	1487.5	1291:+1/-0	-	retain pending proof
+base/system/ica.c	joint	peer	1813	1848	-	1353:+0/-3	blank only
+base/system/ica.c	joint	peer	2161	2164	-	1456:+0/-4	blank only
+base/system/ica.c	joint	soft	2208.5	2208.5	1937:+52/-0	-	retain pending proof
+base/system/ica.c	joint	peer	2317.5	2317.5	-	1510:+4/-0	no import established
+base/system/idetect.c	joint	peer	88	90	-	87:+0/-3	blank only
+base/system/idetect.c	joint	peer	442	444	-	361:+0/-3	blank only
+base/system/illegalp.c	joint	peer	121	123	-	106:+0/-3	blank only
+base/system/rom.c	joint	peer	585	585	-	428:+1/-1	no import established
+base/system/timer.c	joint	soft	70.5	70.5	67:+2/-0	-	retain pending proof
+base/system/timer.c	joint	peer	483	498	-	440:+0/-3	blank only
+base/system/timer.c	joint	peer	800	803	-	713:+0/-4	blank only
+base/system/timer.c	joint	peer	867	869	-	765:+0/-3	blank only
+base/system/timer.c	joint	soft	1063.5	1063.5	981:+9/-0	-	retain pending proof
+base/system/timer.c	joint	peer	1265	1267	-	1149:+0/-3	blank only
+base/system/timer.c	joint	peer	2349	2351	-	1965:+0/-3	blank only
+base/system/timer.c	joint	peer	2489	2694	-	2106:+0/-6	blank only
+base/system/timer.c	joint	soft	2756	2757	2278:+3/-2	-	retain pending proof
+base/system/timer.c	joint	same	3026	3026	2475:+1/-1	2326:+1/-1	aligned edits
+base/system/timer.c	joint	soft	3059.5	3059.5	2497:+194/-0	-	retain pending proof
+base/system/unexp_nt.c	joint	soft	96	96	91:+0/-1	-	retain GCC
+base/video/ega_mode.c	joint	peer	680	682	-	554:+0/-3	blank only
+base/video/ega_prts.c	joint	peer	1033	1035	-	718:+0/-3	blank only
+base/video/ega_read.c	joint	same	382	384	197:+3/-3	197:+3/-3	aligned edits
+base/video/ega_read.c	joint	same	896.5	896.5	641:+2/-0	642:+2/-0	aligned except EOL
+base/video/ega_read.c	joint	same	912	913	653:+2/-2	655:+2/-2	aligned edits
+base/video/ega_vide.c	joint	same	523.5	523.5	472:+1/-0	481:+1/-0	aligned edits
+base/video/ega_vide.c	joint	same	789.5	789.5	710:+12/-0	721:+12/-0	aligned edits
+base/video/ega_writ.c	joint	same	309	309	97:+1/-1	97:+1/-1	aligned edits
+base/video/ega_writ.c	joint	peer	684	684	-	404:+0/-1	no import established
+base/video/egawrtm0.c	joint	same	349	349	290:+1/-1	290:+1/-1	aligned edits
+base/video/egawrtm0.c	joint	same	366	366	307:+1/-1	307:+1/-1	aligned edits
+base/video/egawrtm0.c	joint	same	372	372	313:+1/-1	313:+1/-1	aligned edits
+base/video/egawrtm0.c	joint	same	621	621	562:+1/-1	562:+1/-1	aligned edits
+base/video/egwrtm12.c	joint	same	353	353	295:+1/-1	296:+1/-1	aligned edits
+base/video/egwrtm12.c	joint	same	387	387	329:+1/-1	330:+1/-1	aligned edits
+base/video/egwrtm12.c	joint	same	395	395	337:+1/-1	338:+1/-1	aligned edits
+base/video/egwrtm12.c	joint	same	401	401	343:+1/-1	344:+1/-1	aligned edits
+base/video/egwrtm12.c	joint	same	686	686	628:+1/-1	629:+1/-1	aligned edits
+base/video/egwrtm12.c	joint	same	734	734	676:+1/-1	677:+1/-1	aligned edits
+base/video/egwrtm12.c	joint	same	757	757	699:+1/-1	700:+1/-1	aligned edits
+base/video/egwrtm12.c	joint	same	772	772	714:+1/-1	715:+1/-1	aligned edits
+base/video/egwrtm12.c	joint	same	784	784	726:+1/-1	727:+1/-1	aligned edits
+base/video/egwrtm12.c	joint	same	822	822	764:+1/-1	765:+1/-1	aligned edits
+base/video/egwrtm12.c	joint	same	828	828	770:+1/-1	771:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	soft	316	318	263:+2/-3	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	320	324	266:+1/-5	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	326	330	268:+6/-5	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	334	337	277:+11/-3	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	343	343	293:+0/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	348	348	297:+0/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	480.5	480.5	431:+5/-0	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	544	544	500:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	557	559	512:+2/-2	-	retain pending proof
+base/video/gfx_updt.c	joint	same	571	571	525:+1/-1	517:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	589	589	543:+1/-1	535:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	596	596	550:+1/-1	542:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	645	645	599:+1/-1	591:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	650	650	604:+1/-1	596:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	673	673	627:+1/-1	620:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	831	831	785:+1/-1	778:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	849	849	803:+1/-1	796:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	859	859	813:+1/-1	806:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	879	879	832:+0/-1	825:+0/-1	aligned edits
+base/video/gfx_updt.c	joint	same	885	885	839:+1/-1	832:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	905	905	859:+1/-1	852:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	929	929	883:+1/-1	876:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	948	948	902:+1/-1	895:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	992	992	946:+1/-1	939:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1007	1007	961:+1/-1	954:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1025	1025	979:+1/-1	972:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1045	1045	999:+1/-1	992:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1084	1084	1038:+1/-1	1031:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1089	1089	1043:+1/-1	1036:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1143	1143	1097:+1/-1	1090:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1158	1158	1112:+1/-1	1105:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	soft	1183.5	1183.5	1138:+9/-0	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1195	1195	1158:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1200	1200	1163:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1217	1217	1180:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	same	1528	1528	1492:+1/-1	1475:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1566	1566	1530:+1/-1	1513:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1577	1577	1541:+1/-1	1524:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1596	1596	1560:+1/-1	1543:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1601	1601	1565:+1/-1	1548:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1607	1607	1571:+1/-1	1554:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1613	1613	1577:+1/-1	1560:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1622	1622	1586:+1/-1	1569:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1639	1639	1603:+1/-1	1586:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1644	1644	1608:+1/-1	1591:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	same	1650	1650	1614:+1/-1	1597:+1/-1	aligned edits
+base/video/gfx_updt.c	joint	soft	1872.5	1872.5	1838:+41/-0	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1877	1877	1883:+0/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1882.5	1882.5	1889:+1/-0	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1893	1893	1900:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1898	1898	1905:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1901	1908	1908:+1/-8	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1911	1911	1911:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1915	1915	1915:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1925	1926	1925:+1/-2	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1929	1929	1928:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1931	1931	1930:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1932.5	1932.5	1932:+2/-0	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1947	1947	1948:+0/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1953.5	1953.5	1955:+1/-0	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1965	1965	1966:+0/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1972	1972	1973:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1975	1975	1976:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	1984	1984	1985:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2064	2065	2066:+2/-2	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2091	2091	2093:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2103	2104	2105:+2/-2	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2124	2130	2126:+2/-5	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2163	2163	2162:+0/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2183	2183	2181:+0/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2190	2190	2188:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2193	2193	2191:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2202	2202	2200:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2225.5	2225.5	2225:+1/-0	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2233	2233	2233:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2241	2242	2241:+2/-2	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2256	2262	2256:+2/-6	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2296.5	2296.5	2295:+1/-0	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2306	2306	2305:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2309	2310	2308:+2/-2	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2318	2318	2317:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2322	2322	2321:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2328	2329	2327:+2/-2	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2349	2350	2348:+2/-2	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2360	2360	2359:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2370.5	2370.5	2370:+4/-0	-	retain pending proof
+base/video/gfx_updt.c	joint	soft	2373	2373	2376:+1/-1	-	retain pending proof
+base/video/gfx_updt.c	joint	same	3830	3830	3719:+1/-1	3667:+1/-1	aligned edits
+base/video/v7_ports.c	joint	same	679	679	675:+1/-1	675:+1/-1	aligned edits
+base/video/v7_video.c	joint	same	293	293	289:+1/-1	289:+1/-1	aligned edits
+base/video/v7_video.c	joint	peer	463.5	463.5	-	460:+1/-0	no import established
+base/video/vga_mode.c	joint	peer	25	28	-	24:+0/-4	blank only
+base/video/vga_mode.c	joint	peer	471	473	-	420:+0/-3	blank only
+base/video/vga_mode.c	joint	same	487	487	439:+2/-1	435:+2/-1	aligned edits
+base/video/vga_prts.c	joint	soft	363.5	363.5	364:+1/-0	-	retain pending proof
+base/video/vga_prts.c	joint	same	577	577	574:+3/-1	573:+3/-1	aligned edits
+base/video/vga_prts.c	joint	same	588	588	588:+1/-1	587:+1/-1	aligned edits
+base/video/vga_prts.c	joint	same	630	630	630:+1/-1	629:+1/-1	aligned edits
+base/video/vga_prts.c	joint	same	1486	1487	1442:+1/-2	1442:+1/-2	aligned edits
+base/video/vga_prts.c	joint	soft	1673.5	1673.5	1631:+2/-0	-	retain pending proof
+base/video/vga_prts.c	joint	peer	2185	2188	-	2140:+0/-4	blank only
+base/video/vga_prts.c	joint	same	2259	2259	2216:+1/-1	2209:+1/-1	aligned edits
+base/video/vga_prts.c	joint	soft	2716.5	2716.5	2546:+8/-0	-	retain pending proof
+base/video/vga_prts.c	joint	soft	2801.5	2801.5	2640:+2/-0	-	retain pending proof
+base/video/vga_prts.c	joint	soft	2835.5	2835.5	2676:+2/-0	-	retain pending proof
+base/video/vga_prts.c	joint	soft	3406.5	3406.5	3041:+123/-0	-	retain pending proof
+base/video/video.c	joint	peer	128	130	-	121:+0/-3	blank only
+base/video/video.c	joint	same	397.5	397.5	287:+1/-0	316:+1/-0	aligned edits
+base/video/video.c	joint	same	1223	1223	853:+1/-1	1142:+1/-1	aligned edits
+base/video/video.c	joint	same	1476	1476	1036:+1/-1	1395:+1/-1	aligned edits
+base/video/video.c	joint	same	1554	1554	1111:+1/-1	1473:+1/-1	aligned edits
+base/video/video.c	joint	same	1556	1556	1113:+1/-1	1475:+1/-1	aligned edits
+base/video/video.c	joint	same	1722	1722	1264:+1/-1	1641:+1/-1	aligned edits
+base/video/video.c	joint	same	1741	1741	1274:+1/-1	1660:+1/-1	aligned edits
+base/video/video.c	joint	same	1972	1972	1434:+1/-1	1891:+1/-1	aligned edits
+base/video/video.c	joint	same	2098	2098	1558:+1/-1	2017:+1/-1	aligned edits
+base/video/video.c	joint	same	2267	2267	1716:+1/-1	2185:+1/-1	aligned edits
+base/video/video.c	joint	same	2381	2381	1804:+1/-1	2299:+1/-1	aligned edits
+base/video/video.c	joint	same	2539	2539	1947:+1/-1	2457:+1/-1	aligned edits
+base/video/video.c	joint	same	2559	2559	1967:+1/-1	2477:+1/-1	aligned edits
+base/video/video.c	joint	soft	2751	2756	2152:+0/-6	-	retain pending proof
+base/video/video.c	joint	same	2938	2938	2274:+1/-1	2839:+1/-1	aligned edits
+base/video/video.c	joint	same	3107	3107	2413:+1/-1	2992:+1/-1	aligned edits
+host/inc/cfpu_def.h	joint	same	19	20	18:+0/-2	18:+0/-2	aligned edits
+host/inc/cfpu_def.h	joint	same	21.5	21.5	20:+2/-0	20:+2/-0	aligned edits
+host/inc/cfpu_def.h	joint	same	25	26	25:+0/-2	26:+0/-2	aligned edits
+host/inc/cfpu_def.h	joint	same	27.5	27.5	27:+2/-0	28:+2/-0	aligned edits
+host/inc/cfpu_def.h	joint	same	31	31	31:+0/-1	34:+0/-1	aligned edits
+host/inc/cfpu_def.h	joint	same	32.5	32.5	33:+1/-0	37:+1/-0	aligned edits
+host/inc/cfpu_def.h	joint	same	38	38	38:+0/-1	43:+0/-1	aligned edits
+host/inc/cfpu_def.h	joint	same	39.5	39.5	40:+1/-0	46:+1/-0	aligned edits
+host/inc/cfpu_def.h	joint	same	44	44	44:+0/-1	51:+0/-1	aligned edits
+host/inc/cfpu_def.h	joint	same	45.5	45.5	46:+1/-0	54:+1/-0	aligned edits
+host/inc/cfpu_def.h	joint	same	55	55	55:+0/-1	64:+0/-1	aligned edits
+host/inc/cfpu_def.h	joint	same	56.5	56.5	57:+1/-0	67:+1/-0	aligned edits
+host/inc/error.h	joint	peer	284	286	-	274:+0/-3	blank only
+host/inc/error.h	joint	peer	313	315	-	298:+0/-3	blank only
+host/inc/host_def.h	joint	peer	89	89	-	89:+1/-1	no import established
+host/inc/host_def.h	joint	soft	147	147	146:+0/-1	-	retain pending proof
+host/inc/host_def.h	joint	peer	149	149	-	149:+1/-1	no import established
+host/inc/host_rrr.h	joint	peer	23	25	-	22:+0/-3	blank only
+host/inc/host_rrr.h	joint	peer	33	35	-	30:+0/-3	blank only
+host/inc/host_rrr.h	joint	peer	45	47	-	40:+0/-3	blank only
+host/inc/nt_graph.h	joint	peer	225	228	-	221:+0/-4	blank only
+host/inc/nt_graph.h	joint	soft	501	501	419:+2/-1	-	retain pending proof
+host/inc/nt_graph.h	joint	peer	553	556	-	464:+0/-4	blank only
+host/inc/nt_sb.h	joint	soft	1.5	1.5	2:+2/-0	-	retain pending proof
+host/inc/nt_sb.h	joint	soft	247	247	250:+1/-1	-	retain pending proof
+host/inc/nt_sb.h	joint	peer	271.5	271.5	-	272:+4/-0	no import established
+host/src/nt_cga.c	joint	peer	165	167	-	99:+0/-3	blank only
+host/src/nt_cga.c	joint	same	361	361	247:+1/-1	258:+1/-1	aligned edits
+host/src/nt_cga.c	joint	soft	383.5	383.5	270:+3/-0	-	retain pending proof
+host/src/nt_cga.c	joint	same	390	390	280:+1/-1	287:+1/-1	aligned edits
+host/src/nt_cga.c	joint	same	409	409	299:+1/-1	306:+1/-1	aligned edits
+host/src/nt_cga.c	joint	both	424	435	314:+2/-12	320:+0/-12	review by subsystem
+host/src/nt_cga.c	joint	both	437	470	317:+6/-34	353:+5/-2	review by subsystem
+host/src/nt_cga.c	joint	soft	486	486	339:+1/-1	-	retain pending proof
+host/src/nt_cga.c	joint	same	607	608	460:+2/-2	498:+2/-2	aligned edits
+host/src/nt_cga.c	joint	same	623	623	476:+1/-1	514:+1/-1	aligned edits
+host/src/nt_ega.c	joint	soft	571.5	571.5	545:+12/-0	-	retain pending proof
+host/src/nt_ega.c	joint	soft	608	609	594:+1/-2	-	retain pending proof
+host/src/nt_ega.c	joint	soft	641	641	627:+2/-1	-	retain pending proof
+host/src/nt_ega.c	joint	soft	1050	1051	1037:+1/-2	-	retain pending proof
+host/src/nt_ega.c	joint	soft	1078	1078	1065:+2/-1	-	retain pending proof
+host/src/nt_ega.c	joint	soft	1284	1285	1272:+1/-2	-	retain pending proof
+host/src/nt_ega.c	joint	soft	1307	1307	1295:+2/-1	-	retain pending proof
+host/src/nt_graph.c	joint	soft	45.5	45.5	46:+1/-0	-	retain pending proof
+host/src/nt_graph.c	joint	peer	54.5	54.5	-	55:+6/-0	no import established
+host/src/nt_graph.c	joint	peer	96.5	96.5	-	96:+1/-0	no import established
+host/src/nt_graph.c	joint	same	615	615	467:+1/-1	475:+1/-1	aligned edits
+host/src/nt_graph.c	joint	soft	627	632	479:+5/-5	-	retain pending proof
+host/src/nt_graph.c	joint	peer	635	638	-	494:+0/-4	blank only
+host/src/nt_graph.c	joint	peer	682	682	-	531:+1/-1	no import established
+host/src/nt_graph.c	joint	peer	974.5	974.5	-	787:+8/-0	no import established
+host/src/nt_graph.c	joint	peer	980.5	980.5	-	805:+6/-0	no import established
+host/src/nt_graph.c	joint	peer	984.5	984.5	-	813:+2/-0	no import established
+host/src/nt_graph.c	joint	peer	1005.5	1005.5	-	838:+3/-0	no import established
+host/src/nt_graph.c	joint	both	1007	1013	812:+0/-7	845:+2/-0	review by subsystem
+host/src/nt_graph.c	joint	peer	1088.5	1088.5	-	923:+1/-0	no import established
+host/src/nt_graph.c	joint	peer	1121.5	1121.5	-	959:+2/-0	no import established
+host/src/nt_graph.c	joint	peer	1129	1129	-	969:+4/-1	no import established
+host/src/nt_graph.c	joint	same	1621	1621	1297:+1/-1	1351:+1/-1	aligned edits
+host/src/nt_graph.c	joint	same	1939.5	1939.5	1570:+2/-0	1624:+2/-0	aligned edits
+host/src/nt_graph.c	joint	same	2096	2098	1662:+3/-3	1715:+3/-3	aligned edits
+host/src/nt_graph.c	joint	both	2146	2146	1712:+1/-1	1765:+1/-1	review by subsystem
+host/src/nt_graph.c	joint	same	2156	2158	1722:+3/-3	1775:+3/-3	aligned edits
+host/src/nt_graph.c	joint	peer	2163.5	2163.5	-	1783:+1/-0	no import established
+host/src/nt_graph.c	joint	peer	2582	2583	-	2143:+2/-2	no import established
+host/src/nt_graph.c	joint	peer	2609	2610	-	2166:+0/-2	no import established
+host/src/nt_graph.c	joint	peer	2895.5	2895.5	-	2442:+66/-0	no import established
+host/src/nt_keycd.c	joint	soft	10	12	9:+0/-3	-	retain pending proof
+host/src/nt_keycd.c	joint	peer	575	577	-	306:+0/-3	blank only
+host/src/nt_keycd.c	joint	peer	695	700	-	425:+0/-6	blank only
+host/src/nt_keycd.c	joint	same	788	788	453:+1/-1	469:+1/-1	aligned edits
+host/src/nt_keycd.c	joint	same	818	818	470:+1/-1	493:+1/-1	aligned edits
+host/src/nt_keycd.c	joint	peer	823	827	-	498:+0/-5	blank only
+host/src/nt_keycd.c	joint	peer	872	874	-	543:+0/-3	blank only
+host/src/nt_keycd.c	joint	peer	943	945	-	612:+0/-3	blank only
+host/src/nt_munge.c	joint	soft	24.5	24.5	25:+2/-0	-	retain pending proof
+host/src/nt_munge.c	joint	soft	42.5	42.5	45:+15/-0	-	retain pending proof
+host/src/nt_munge.c	joint	soft	46	46	63:+1/-1	-	retain pending proof
+host/src/nt_munge.c	joint	soft	64.5	64.5	82:+3/-0	-	retain pending proof
+host/src/nt_munge.c	joint	soft	108.5	108.5	129:+3/-0	-	retain pending proof
+host/src/nt_sb.c	joint	soft	1	3	0:+0/-3	-	retain pending proof
+host/src/nt_sb.c	joint	soft	11	11	8:+2/-1	-	retain pending proof
+host/src/nt_sb.c	joint	soft	13	13	10:+0/-1	-	retain pending proof
+host/src/nt_sb.c	joint	soft	71.5	71.5	69:+86/-0	-	retain pending proof
+host/src/nt_sb.c	joint	soft	95	104	178:+3/-10	-	retain pending proof
+host/src/nt_sb.c	joint	soft	113	115	189:+8/-3	-	retain pending proof
+host/src/nt_sb.c	joint	soft	118	124	199:+25/-7	-	retain pending proof
+host/src/nt_sb.c	joint	soft	128	128	227:+1/-1	-	retain pending proof
+host/src/nt_sb.c	joint	soft	132	132	231:+1/-1	-	retain pending proof
+host/src/nt_sb.c	joint	soft	155	155	254:+1/-1	-	retain pending proof
+host/src/nt_sb.c	joint	soft	157	157	255:+0/-1	-	retain pending proof
+host/src/nt_sb.c	joint	soft	158.5	158.5	257:+1/-0	-	retain pending proof
+host/src/nt_sb.c	joint	soft	159.5	159.5	259:+3/-0	-	retain pending proof
+host/src/nt_sb.c	joint	soft	192	195	294:+4/-4	-	retain pending proof
+host/src/nt_sb.c	joint	soft	552	562	444:+0/-11	-	retain pending proof
+host/src/nt_sb.c	joint	soft	662	671	543:+0/-10	-	retain pending proof
+host/src/nt_sb.c	joint	soft	718	719	590:+4/-2	-	retain pending proof
+host/src/nt_sb.c	joint	soft	750	752	624:+2/-3	-	retain pending proof
+host/src/nt_sb.c	joint	soft	773	775	645:+0/-3	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	11	13	11:+1/-3	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	21	23	19:+1/-3	-	retain pending proof
+host/src/nt_sbdsp.c	joint	both	25.5	25.5	22:+2/-0	26:+4/-0	review by subsystem
+host/src/nt_sbdsp.c	joint	peer	58	58	-	63:+1/-1	no import established
+host/src/nt_sbdsp.c	joint	soft	92	92	89:+0/-1	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	111	111	108:+1/-1	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	122.5	122.5	120:+14/-0	-	retain pending proof
+host/src/nt_sbdsp.c	joint	both	138.5	138.5	150:+11/-0	144:+6/-0	review by subsystem
+host/src/nt_sbdsp.c	joint	same	170	170	192:+2/-1	182:+2/-1	aligned edits
+host/src/nt_sbdsp.c	joint	soft	294	314	317:+2/-21	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	315.5	315.5	320:+1/-0	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	317	322	322:+5/-6	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	324	325	328:+10/-2	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	327	329	339:+4/-3	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	331	332	344:+7/-2	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	334	335	352:+17/-2	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	337	338	370:+6/-2	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	339.5	339.5	377:+2/-0	-	retain pending proof
+host/src/nt_sbdsp.c	joint	both	341	352	380:+17/-12	361:+1/-1	review by subsystem
+host/src/nt_sbdsp.c	joint	soft	353.5	353.5	398:+5/-0	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	355	359	404:+14/-5	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	361	369	419:+15/-9	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	370.5	370.5	435:+7/-0	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	372	382	443:+7/-11	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	383.5	383.5	451:+2/-0	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	385	387	454:+11/-3	-	retain pending proof
+host/src/nt_sbdsp.c	joint	both	389	397	466:+9/-9	405:+1/-1,410:+1/-1	review by subsystem
+host/src/nt_sbdsp.c	joint	soft	399	401	476:+18/-3	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	403	403	495:+5/-1	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	429	437	524:+0/-9	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	445	467	532:+1/-23	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	498.5	498.5	564:+1/-0	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	500	509	566:+18/-10	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	511	513	585:+29/-3	-	retain pending proof
+host/src/nt_sbdsp.c	joint	peer	514.5	514.5	-	529:+1/-0	no import established
+host/src/nt_sbdsp.c	joint	soft	515	520	615:+46/-6	-	retain pending proof
+host/src/nt_sbdsp.c	joint	both	522.5	522.5	663:+3/-0	538:+146/-0	review by subsystem
+host/src/nt_sbdsp.c	joint	soft	679	680	821:+0/-2	-	retain pending proof
+host/src/nt_sbdsp.c	joint	both	689	689	829:+0/-1	851:+1/-1	review by subsystem
+host/src/nt_sbdsp.c	joint	same	757	757	897:+1/-1	919:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	same	769	769	909:+1/-1	931:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	same	789	789	929:+1/-1	951:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	same	850.5	850.5	991:+4/-0	1013:+4/-0	aligned edits
+host/src/nt_sbdsp.c	joint	same	927	927	1071:+1/-1	1094:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	same	943	943	1087:+1/-1	1110:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	same	955	955	1099:+1/-1	1122:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	same	962	962	1106:+1/-1	1129:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	same	998	1008	1142:+1/-11	1165:+1/-11	aligned edits
+host/src/nt_sbdsp.c	joint	soft	1020	1020	1153:+0/-1	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	1026	1030	1158:+0/-5	-	retain pending proof
+host/src/nt_sbdsp.c	joint	peer	1032	1032	-	1189:+0/-1	no import established
+host/src/nt_sbdsp.c	joint	soft	1047	1048	1174:+0/-2	-	retain pending proof
+host/src/nt_sbdsp.c	joint	peer	1054.5	1054.5	-	1212:+1/-0	no import established
+host/src/nt_sbdsp.c	joint	soft	1056.5	1056.5	1183:+1/-0	-	retain pending proof
+host/src/nt_sbdsp.c	joint	soft	1089	1090	1215:+0/-2	-	retain pending proof
+host/src/nt_sbdsp.c	joint	same	1115	1115	1240:+1/-1	1273:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	same	1120	1120	1245:+1/-1	1278:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	same	1135	1135	1260:+1/-1	1293:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	same	1140	1140	1265:+1/-1	1298:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	same	1294	1294	1419:+1/-1	1452:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	both	1303	1320	1428:+4/-16	1461:+5/-18	review by subsystem
+host/src/nt_sbdsp.c	joint	same	1346	1349	1459:+2/-4	1492:+2/-4	aligned edits
+host/src/nt_sbdsp.c	joint	soft	1363	1363	1473:+0/-1	-	retain pending proof
+host/src/nt_sbdsp.c	joint	both	1367	1370	1476:+0/-4	1511:+0/-3	review by subsystem
+host/src/nt_sbdsp.c	joint	same	1387	1466	1493:+6/-80	1530:+6/-80	aligned edits
+host/src/nt_sbdsp.c	joint	both	1468.5	1468.5	1501:+1/-0	1538:+2/-0	review by subsystem
+host/src/nt_sbdsp.c	joint	both	1493	1502	1526:+2/-10	1565:+1/-10	review by subsystem
+host/src/nt_sbdsp.c	joint	peer	1531.5	1531.5	-	1596:+3/-0	no import established
+host/src/nt_sbdsp.c	joint	soft	1534	1542	1558:+0/-9	-	retain pending proof
+host/src/nt_sbdsp.c	joint	peer	1569.5	1569.5	-	1637:+2/-0	no import established
+host/src/nt_sbdsp.c	joint	peer	1571	1571	-	1640:+1/-1	no import established
+host/src/nt_sbdsp.c	joint	peer	1822	1822	-	1891:+1/-1	no import established
+host/src/nt_sbdsp.c	joint	peer	1900	1900	-	1969:+1/-1	no import established
+host/src/nt_sbdsp.c	joint	same	2029	2030	2045:+2/-2	2098:+2/-2	aligned edits
+host/src/nt_sbdsp.c	joint	both	2149	2153	2165:+1/-5	2218:+1/-4	review by subsystem
+host/src/nt_sbdsp.c	joint	soft	2156	2163	2168:+2/-8	-	retain pending proof
+host/src/nt_sbdsp.c	joint	peer	2163.5	2163.5	-	2231:+2/-0	no import established
+host/src/nt_sbdsp.c	joint	same	2171	2171	2176:+0/-1	2240:+0/-1	aligned edits
+host/src/nt_sbdsp.c	joint	same	2173	2173	2178:+1/-1	2243:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	soft	2180	2180	2184:+0/-1	-	retain pending proof
+host/src/nt_sbdsp.c	joint	same	2188	2188	2192:+0/-1	2257:+0/-1	aligned edits
+host/src/nt_sbdsp.c	joint	soft	2213	2231	2216:+0/-7	-	retain pending proof
+host/src/nt_sbdsp.c	joint	same	2274	2274	2232:+1/-1	2305:+1/-1	aligned edits
+host/src/nt_sbdsp.c	joint	soft	2280	2280	2237:+0/-1	-	retain pending proof
+host/src/nt_sbdsp.c	joint	peer	2372	2372	-	2402:+0/-1	no import established
+host/src/nt_sbdsp.c	joint	soft	2377	2409	2334:+1/-33	-	retain pending proof
+host/src/nt_sbdsp.c	joint	peer	2410.5	2410.5	-	2442:+6/-0	no import established
+host/src/nt_sbdsp.c	joint	soft	2446	2448	2370:+0/-3	-	retain pending proof
+host/src/nt_sbdsp.c	joint	peer	2451.5	2451.5	-	2490:+6/-0	no import established
+host/src/nt_sbdsp.c	joint	soft	2456	2484	2379:+1/-29	-	retain pending proof
+host/src/nt_sbdsp.c	joint	peer	2514.5	2514.5	-	2560:+1/-0	no import established
+host/src/nt_sbfm.c	joint	soft	11	13	10:+0/-3	-	retain pending proof
+host/src/nt_sbfm.c	joint	soft	20	20	16:+0/-1	-	retain pending proof
+host/src/nt_sbfm.c	joint	peer	319	319	-	281:+0/-1	no import established
+host/src/nt_sbfm.c	joint	peer	362	366	-	324:+0/-5	blank only
+host/src/nt_sbmid.c	joint	soft	20	20	20:+1/-1	-	retain pending proof
+host/src/nt_sbmid.c	joint	peer	36.5	36.5	-	37:+1/-0	no import established
+host/src/nt_sbmid.c	joint	peer	40	40	-	42:+2/-1	no import established
+host/src/nt_sbmid.c	joint	soft	43	43	43:+3/-1	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	48	55	49:+0/-8	-	retain pending proof
+host/src/nt_sbmid.c	joint	peer	108.5	108.5	-	112:+2/-0	no import established
+host/src/nt_sbmid.c	joint	peer	136.5	136.5	-	143:+1/-0	no import established
+host/src/nt_sbmid.c	joint	peer	138	138	-	146:+1/-1	no import established
+host/src/nt_sbmid.c	joint	peer	146	147	-	154:+2/-2	no import established
+host/src/nt_sbmid.c	joint	peer	151.5	151.5	-	160:+43/-0	no import established
+host/src/nt_sbmid.c	joint	peer	175.5	175.5	-	228:+1/-0	no import established
+host/src/nt_sbmid.c	joint	peer	178.5	178.5	-	233:+3/-0	no import established
+host/src/nt_sbmid.c	joint	peer	191	198	-	247:+0/-8	no import established
+host/src/nt_sbmid.c	joint	peer	236	236	-	285:+1/-1	no import established
+host/src/nt_sbmid.c	joint	soft	259	278	253:+4/-20	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	279.5	279.5	258:+1/-0	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	280.5	280.5	260:+12/-0	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	282	306	273:+17/-25	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	307.5	307.5	291:+12/-0	-	retain pending proof
+host/src/nt_sbmid.c	joint	both	309	315	304:+5/-7	362:+1/-0	review by subsystem
+host/src/nt_sbmid.c	joint	both	317	326	310:+31/-10	368:+2/-6	review by subsystem
+host/src/nt_sbmid.c	joint	soft	327.5	327.5	342:+1/-0	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	329	332	344:+26/-4	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	334	336	371:+4/-3	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	338	338	375:+0/-1	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	340	340	377:+1/-1	-	retain pending proof
+host/src/nt_sbmid.c	joint	both	343	344	380:+25/-1	391:+3/-2	review by subsystem
+host/src/nt_sbmid.c	joint	both	368	508	429:+10/-141	420:+3/-0,433:+2/-35,443:+1/-1,448:+1/-1,461:+1/-0,475:+1/-7	review by subsystem
+host/src/nt_sbmid.c	joint	both	510	512	440:+6/-3	526:+1/-2	review by subsystem
+host/src/nt_sbmid.c	joint	both	514	531	447:+7/-18	544:+1/-2	review by subsystem
+host/src/nt_sbmid.c	joint	soft	534.5	534.5	457:+5/-0	-	retain pending proof
+host/src/nt_sbmid.c	joint	peer	535.5	535.5	-	552:+1/-0	no import established
+host/src/nt_sbmid.c	joint	soft	548	557	475:+1/-10	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	569	569	486:+0/-1	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	571	572	488:+2/-2	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	586	590	503:+2/-5	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	627	627	541:+1/-1	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	629.5	629.5	544:+1/-0	-	retain pending proof
+host/src/nt_sbmid.c	joint	both	631	646	545:+0/-16	659:+3/-1	review by subsystem
+host/src/nt_sbmid.c	joint	soft	657	665	555:+0/-9	-	retain pending proof
+host/src/nt_sbmid.c	joint	peer	671.5	671.5	-	691:+3/-0	no import established
+host/src/nt_sbmid.c	joint	soft	672	672	562:+1/-1	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	674	674	564:+1/-1	-	retain pending proof
+host/src/nt_sbmid.c	joint	peer	676.5	676.5	-	700:+11/-0	no import established
+host/src/nt_sbmid.c	joint	peer	704.5	704.5	-	739:+1/-0	no import established
+host/src/nt_sbmid.c	joint	soft	739	739	629:+1/-1	-	retain pending proof
+host/src/nt_sbmid.c	joint	both	761	820	651:+8/-60	807:+1/-1,816:+4/-0,850:+2/-1,858:+0/-1	review by subsystem
+host/src/nt_sbmid.c	joint	soft	821.5	821.5	660:+7/-0	-	retain pending proof
+host/src/nt_sbmid.c	joint	soft	822.5	822.5	668:+1/-0	-	retain pending proof
+host/src/nt_sbmxr.c	joint	soft	46.5	46.5	47:+18/-0	-	retain pending proof
+host/src/nt_sbmxr.c	joint	peer	234	235	-	233:+0/-2	no import established
+host/src/nt_sbmxr.c	joint	peer	237	244	-	235:+1/-8	no import established
+host/src/nt_sbmxr.c	joint	soft	244.5	244.5	263:+2/-0	-	retain pending proof
+host/src/nt_sbmxr.c	joint	peer	269	270	-	261:+1/-2	no import established
+host/src/nt_sbmxr.c	joint	peer	272	286	-	262:+0/-15	no import established
+host/src/nt_sbmxr.c	joint	soft	286.5	286.5	307:+1/-0	-	retain pending proof
+host/src/nt_sbmxr.c	joint	peer	312	312	-	288:+0/-1	no import established
+host/src/nt_sbmxr.c	joint	peer	315	327	-	291:+4/-13	no import established
+host/src/nt_sbmxr.c	joint	soft	327.5	327.5	349:+7/-0	-	retain pending proof
+host/src/nt_sbmxr.c	joint	both	329.5	329.5	358:+9/-0	298:+15/-0	review by subsystem
+host/src/nt_sound.c	joint	soft	1	4	0:+0/-4	-	retain pending proof
+host/src/nt_sound.c	joint	soft	48.5	48.5	39:+1/-0	-	retain pending proof
+host/src/nt_sound.c	joint	soft	109	109	101:+0/-1	-	retain pending proof
+host/src/nt_sound.c	joint	soft	120	120	111:+0/-1	-	retain pending proof
+host/src/nt_sound.c	joint	peer	167	170	-	160:+0/-4	blank only
+host/src/nt_sound.c	joint	soft	185	186	135:+0/-2	-	retain pending proof
+host/src/nt_sound.c	joint	soft	189	190	137:+0/-2	-	retain pending proof
+host/src/nt_sound.c	joint	soft	206	230	153:+1/-25	-	retain pending proof
+host/src/nt_sound.c	joint	peer	235	239	-	225:+0/-5	blank only
+host/src/nt_sound.c	joint	peer	260	263	-	246:+0/-4	blank only
+host/src/nt_sound.c	joint	peer	299	301	-	282:+0/-3	blank only
+host/src/nt_sound.c	joint	peer	327	330	-	308:+0/-4	blank only
+host/src/nt_sound.c	joint	peer	412	414	-	390:+0/-3	blank only
+host/src/nt_sound.c	joint	soft	442	442	365:+0/-1	-	retain pending proof
+host/src/nt_sound.c	joint	soft	451	451	373:+0/-1	-	retain pending proof
+host/src/nt_vga.c	joint	same	97.5	97.5	98:+2/-0	98:+2/-0	aligned edits
+host/src/nt_vga.c	joint	same	108	108	111:+1/-1	111:+1/-1	aligned edits
+host/src/nt_vga.c	joint	same	438.5	438.5	443:+4/-0	442:+4/-0	aligned edits
+host/src/nt_vga.c	joint	same	458	459	467:+2/-2	466:+2/-2	aligned edits
+host/src/nt_vga.c	joint	same	851.5	851.5	861:+3/-0	860:+3/-0	aligned edits
+host/src/nt_vga.c	joint	same	853.5	853.5	867:+2/-0	866:+2/-0	aligned edits
+host/src/nt_vga.c	joint	same	1350	1350	1366:+4/-1	1365:+4/-1	aligned edits
+host/src/nt_vga.c	joint	same	1354.5	1354.5	1375:+2/-0	1374:+2/-0	aligned edits
+templates/cvidc/enter.tpl	template	same	2	2	2:+1/-1	2:+1/-1	aligned edits
+templates/cvidc/frame.tpl	template	same	0	0	1:+1/-0	1:+1/-0	aligned edits
+templates/cvidc/leave.tpl	template	same	2	2	1:+0/-1	1:+0/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	733	733	733:+1/-1	733:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	787	787	787:+1/-1	787:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	803	803	803:+1/-1	803:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	818	818	818:+1/-1	818:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1514	1514	1514:+1/-1	1514:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1535	1535	1535:+1/-1	1535:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1539	1539	1539:+1/-1	1539:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1548	1548	1548:+1/-1	1548:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1550	1550	1550:+1/-1	1550:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1589	1589	1589:+1/-1	1589:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1605	1605	1605:+1/-1	1605:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1619	1619	1619:+1/-1	1619:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1622	1622	1622:+1/-1	1622:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1638	1638	1638:+1/-1	1638:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1640	1640	1640:+1/-1	1640:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1643	1643	1643:+1/-1	1643:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1648	1648	1648:+1/-1	1648:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1650	1650	1650:+1/-1	1650:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1653	1653	1653:+1/-1	1653:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1664	1664	1664:+1/-1	1664:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1668	1668	1668:+1/-1	1668:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1675	1675	1675:+1/-1	1675:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1678	1678	1678:+1/-1	1678:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1686	1686	1686:+1/-1	1686:+1/-1	aligned edits
+templates/cvidc/sevid000.c.in	template	same	1689	1689	1689:+1/-1	1689:+1/-1	aligned edits
+templates/cvidc/sevid004.c.in	template	same	3649	3649	3649:+1/-1	3649:+1/-1	aligned edits
+templates/cvidc/sevid004.c.in	template	same	4196	4196	4196:+1/-1	4196:+1/-1	aligned edits
+templates/cvidc/sevid004.c.in	template	same	4206	4206	4206:+1/-1	4206:+1/-1	aligned edits
+templates/cvidc/sevid016.c.in	template	same	3888	3912	3888:+1/-25	3888:+1/-25	aligned edits
+templates/cvidc/sevid016.c.in	template	same	3953	3953	3929:+1/-1	3929:+1/-1	aligned edits
+templates/cvidc/sevid016.c.in	template	same	3978	3978	3954:+1/-1	3954:+1/-1	aligned edits
+templates/cvidc/sevid017.c.in	template	same	795	795	795:+1/-1	795:+1/-1	aligned edits
+templates/cvidc/sevid017.c.in	template	same	821	821	820:+0/-1	820:+0/-1	aligned edits
+templates/cvidc/sevid017.c.in	template	same	868	868	867:+1/-1	867:+1/-1	aligned edits
+templates/cvidc/sevid017.c.in	template	same	1707	1731	1706:+1/-25	1706:+1/-25	aligned edits
+templates/cvidc/sevid017.c.in	template	same	1756	1756	1731:+1/-1	1731:+1/-1	aligned edits
+templates/cvidc/sevid017.c.in	template	same	1781	1781	1756:+1/-1	1756:+1/-1	aligned edits
+templates/cvidc/sevid017.c.in	template	same	2270	2270	2245:+1/-1	2245:+1/-1	aligned edits
+templates/cvidc/sevid017.c.in	template	same	3109	3133	3084:+1/-25	3084:+1/-25	aligned edits
+templates/cvidc/sevid017.c.in	template	same	3186	3186	3137:+1/-1	3137:+1/-1	aligned edits
+templates/cvidc/sevid017.c.in	template	same	3211	3211	3162:+1/-1	3162:+1/-1	aligned edits
+templates/cvidc/sevid018.c.in	template	same	855	855	855:+1/-1	855:+1/-1	aligned edits
+templates/cvidc/sevid018.c.in	template	same	1283	1283	1282:+0/-1	1282:+0/-1	aligned edits
+templates/cvidc/sevid018.c.in	template	same	1330	1330	1329:+1/-1	1329:+1/-1	aligned edits
+templates/cvidc/sevid018.c.in	template	same	2169	2193	2168:+1/-25	2168:+1/-25	aligned edits
+templates/cvidc/sevid018.c.in	template	same	2231	2231	2206:+1/-1	2206:+1/-1	aligned edits
+templates/cvidc/sevid018.c.in	template	same	2256	2256	2231:+1/-1	2231:+1/-1	aligned edits
+templates/cvidc/sevid018.c.in	template	same	2698	2698	2672:+0/-1	2672:+0/-1	aligned edits
+templates/cvidc/sevid018.c.in	template	same	2745	2745	2719:+1/-1	2719:+1/-1	aligned edits
+templates/cvidc/sevid019.c.in	template	same	1248	1272	1248:+1/-25	1248:+1/-25	aligned edits
+templates/cvidc/sevid019.c.in	template	same	1290	1290	1266:+1/-1	1266:+1/-1	aligned edits
+templates/cvidc/sevid019.c.in	template	same	1659	1661	1635:+1/-3	1635:+1/-3	aligned edits
+templates/cvidc/sevid019.c.in	template	same	1669	1694	1642:+0/-26	1642:+0/-26	aligned edits
+templates/cvidc/sevid019.c.in	template	same	1697	1697	1645:+1/-1	1645:+1/-1	aligned edits
+templates/cvidc/sevid019.c.in	template	same	1715	1715	1663:+1/-1	1663:+1/-1	aligned edits
+templates/cvidc/sevid024.c.in	template	same	2240	2240	2240:+1/-1	2240:+1/-1	aligned edits
+templates/cvidc/sevid024.c.in	template	same	2302	2302	2302:+1/-1	2302:+1/-1	aligned edits
+templates/cvidc/sevid024.c.in	template	same	2378	2378	2378:+1/-1	2378:+1/-1	aligned edits
+templates/cvidc/sevid024.c.in	template	same	2445	2445	2445:+1/-1	2445:+1/-1	aligned edits
+templates/cvidc/sevid025.c.in	template	same	1764	1764	1764:+1/-1	1764:+1/-1	aligned edits
+templates/cvidc/sevid025.c.in	template	same	1783	1783	1783:+1/-1	1783:+1/-1	aligned edits
+templates/cvidc/sevid025.c.in	template	same	1869	1869	1869:+1/-1	1869:+1/-1	aligned edits
+templates/cvidc/sevid025.c.in	template	same	1873	1873	1873:+1/-1	1873:+1/-1	aligned edits
+templates/cvidc/sevid025.c.in	template	same	1978	1978	1978:+1/-1	1978:+1/-1	aligned edits
+templates/cvidc/sevid025.c.in	template	same	1997	1997	1997:+1/-1	1997:+1/-1	aligned edits
+templates/cvidc/sevid025.c.in	template	same	2093	2093	2093:+1/-1	2093:+1/-1	aligned edits
+templates/cvidc/sevid025.c.in	template	same	2097	2097	2097:+1/-1	2097:+1/-1	aligned edits
