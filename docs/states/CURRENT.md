@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S32 P1 investigation delivered for owner review. Shared packages frozen. T107 remains open.
+M9 T107 S32 P2 isolated PIT0 comparison delivered for owner review. Shared packages frozen. T107 remains open.
 
 Owner accepted and closed [S31](../history/M9-T107-S31-win31-echo.md) at ee824a51.
 
@@ -60,18 +60,18 @@ Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner closed S31 and approved isolated S32 investigation only. |
-| Objective | Trace POST, mode and desktop waits under contention. |
+| Admission And Approval | Owner closed S31 and approved P1 and P2 isolated investigation only. |
+| Objective | Compare idle gating and virtual time PIT0 debt service, including historical regressions. |
 | Non-goals | No tracked code, product, permanent test or media changes. No publication. |
-| Reference Baseline | ee824a51 and S31 traces. |
+| Reference Baseline | 408c7271 and S32 P1 traces. |
 | Candidate Proposal | [Restart pressure](../proposals/restart-pressure.md) |
 | Files And ABI Surface | Records and disposable probes only. All ten shared directories frozen. |
 | Applicable Rules | Task reading set, isolation and evidence rules. |
-| Verification | Separate overlay clients, normal and pinned runs, stage and guest evidence. No delivery build. |
+| Verification | Isolated variants, overlays, DOS stress, S25 and S28 controls, mirror and complexity accounting. No delivery build. |
 | Expected Markers | Distinguish late progress, missing keys, incorrect guest state and stale images. |
 | Asset Needs | Coordinator owns build/s32 with per-run logs and exits. 4 GiB, 20 minutes per batch, 4 minutes idle. |
 | Reporting Requirements | Findings by stage, controls, limitations and repair proposals. |
 | Stop Conditions | Budget, unsafe writes or media drift. |
 | Exit Criteria | Evidence report ready for review and probes cleaned. |
-| Original Owner Request | 好，验收通过，收口S31，准入T107 S32，保持公共十组件冻结，采用多agent并行调查Win3.1重启压力测试中剩余的POST、模式切换及返回桌面超时问题，先隔离实测，找到确切原因，给我完整的调查报告和修复建议，暂不实施。 |
+| Original Owner Request | 好，验收通过，收口S31，准入T107 S32，保持公共十组件冻结，采用多agent并行调查Win3.1重启压力测试中剩余的POST、模式切换及返回桌面超时问题，先隔离实测，找到确切原因，给我完整的调查报告和修复建议，暂不实施。 P2 好，批准S32追加P2，采用多agent并行预研方案C和D，重点研究方案D。先隔离实测，重新验证S25和S28的历史问题，给我完整的方案对比、XP镜像diff规模、性能和圈复杂度变化及修复建议，暂不修改生产代码。 |
 | Similar-Issue Sweep | All cold boots, both PIF directions and desktop exits in the restart driver. |

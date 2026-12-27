@@ -157,3 +157,174 @@ performance, source size, complexity, API, owner, test mapping, platform
 or dependency changes. Used existing targets and isolated parallel
 overlays. Earlier task records archived. No production patch, test
 patch, release or full qualification. Preserve the S31 release baseline.
+
+## T107 S32 P2 PIT0 scheduling experiments
+
+Research only at 408c7271. Disposable copies under build/s32. No
+tracked implementation, test, ABI, snapshot, release or shared path
+changes. Parallel reviews examined idle semantics, debt and historical
+controls. Release compile commands and the existing runtime and machine
+link graphs were reused, replacing only probe objects. No deadline was
+relaxed for a pass.
+
+### Candidates and cost
+
+B is the current build in the following tables. The D variants are
+alternatives, never stacked. All use the existing executor.
+
+| Probe | Action | Git delta | XP timer.c points +added/-deleted | CC change |
+| --- | --- | --- | --- | ---: |
+| B | Original | 0 | 12 +231/-9 | 0 |
+| C | Skip idle wait while active_int_event exists | platform.c +2/-1 | 12 +231/-9 | +1 |
+| D1 | On another wrap with a queued event generate one now and add n minus one | timer.c +2/-1 | 12 +232/-9 | 0 |
+| D2 | Replace new quick scheduling with a PIT clock countdown and one request per due service | timer.c +16/-60 | 14 +240/-62 | +5 |
+| D3 | After updateCounter in softpc_pit_service, if active_int_event and more_timer_mult, subtract one from that supplement and generate one | timer.c +4/-0 | 12 +235/-9 | +2 |
+
+Compared uninstrumented LF copies with XP SP1 a2f6d7c93
+base/system/timer.c using mirror_projection selectedBodies and the
+auditor's zero-context Git diff. No other mirror file is needed.
+Count decisions in the same preprocessed device translation units,
+including short circuits and ternaries. Function count unchanged.
+Timer branch tokens 223/223/223/228/225, platform 106/107/106/106/106.
+D3 changes service CC 3 to 5. These are deltas, not summed file CC.
+No extra persistent allocation. C couples idle directly to a timer
+handle and could keep a runnable CPU busy. D2 repurposes the saved
+microsecond delay as PIT clocks, a semantic change even with the old
+callback present. No legacy migration was validated. D3 preserves the
+queued callback, its argument and timebase. It cannot retire the last
+queued unit by itself. An additional service can run near a callback.
+
+### DOS pressure
+
+Eight boots per process including the first, stop at first miss.
+Concurrent clients on mask 0x1500 started in batches of 18. The clock
+starts at the prompt wait after RUNNING and a new frame. Quantiles use
+the recorded duration including deadline misses, index floor(0.95 N)
+for P95. Record arrivals and generation calls separately from PIC
+acceptance. Maximum gap includes wait edges and excludes late observation.
+Normal batch has three clients on unrestricted CPUs per build.
+
+| First batch | Misses/waits | Median/P95/max ms | Max gap ms | Idle CPU median/max ms per 2000 | Normal median/max ms |
+| --- | --- | --- | ---: | --- | --- |
+| B | 2/130 | 2402/4199/10004 | 8942 | 62.5/109.38 | 2031/2047 |
+| C | 0/144 | 2038/2849/4122 | 1291 | 70.31/140.62 | 2040.5/2050 |
+| D1 | 0/144 | 2232/2876/3919 | 1243 | 46.88/187.5 | 2034/2040 |
+| D2 | 0/144 | 2135/3986/5438 | 925 | 46.875/203.12 | 2035/2043 |
+| D3 | 0/144 | 2080.5/2775/3619 | 934 | 15.62/78.12 | 2030/2054 |
+
+B clients 13 and 14 remained at Starting MS-DOS at the deadline.
+Prompts arrived at 10598 and 19871 ms. The longer case includes
+15583 ms between generation calls and 273 accumulated additions.
+In B/C/D1/D3 the largest addition count seen entering issueIREQ0
+was 273/0/11/7. C rarely encountered an already queued callback
+(8 entries versus B 1304 and D3 617). None of the 120 normal waits
+missed. In three extra unrestricted runs per B/C/D3 a single injected
+175 ms stall in host_release_timeslice after reaching idle gave 0 ms
+reported CPU at process accounting resolution in each 2 s sample.
+This does not establish a worst case bound for C.
+
+Reverse round on the same mask, D3 then C then B. No misses in
+144 waits each. Median/P95/max ms, max gap ms, max queued additions
+and median/max idle CPU ms were respectively
+
+- D3 2168.5/2782/3016, 569, 10, 0/93.75.
+- C 2072/2508/3651, 1456, 0, 0/156.25.
+- B 2067/3734/9153, 7307, 132, 93.75/234.38.
+
+The first batch included concurrent diagnostics during D3. Second
+round followed the full-selector runs. Per-process observations are
+correlated, so zero misses do not establish zero failure probability.
+Win3.1 image SHA-256 still matches P1.
+
+### Historical controls
+
+[T106 S25](../etc/evidence/softpc/m9-t106-s25-pit.md).
+Unmodified pit_smoke and irq_smoke plus their SPC386 counterparts
+passed 4/4 each for B, C and D3. Covers modes, heavy polling, count
+phase after 70000 heartbeats, reload, queued handle reuse, half writes,
+masking and archive restore. D1 and D2 passed both IRQ selectors but
+failed both PIT selectors at the single initial request assertion
+after two heartbeats. No later PIT assertions are credited for them.
+
+A private mode 2 boot floppy installed vector 8 with a word counter
+and EOI, masked all other master IRQs and halted between interrupts.
+Guest counter deltas in two nominal 1880 ms resume windows follow.
+Wall time includes pause rendezvous, so counts need not match P1 exactly.
+
+| Build | 65536 | 16384 | 1024 |
+| --- | --- | --- | --- |
+| B | 35/35 | 136/137 | 2227/2185 |
+| C | 33/36 | 140/140 | 2184/2240 |
+| D3 | 34/35 | 136/137 | 2201/2240 |
+
+Earlier probe read only the low byte, excluded. One D2 exploratory
+run failed the pause check before measurement. No cause assigned.
+Win95 cold boot with 16 MiB and overlay passed sectors 5056/9000/14000
+at the following ms. B 5814/7806/11633, C 6036/8136/12311,
+D1 5686/7844/12045, D2 5422/7626/11804, D3 5661/7795/11779.
+All five read 14680 sectors and the same 640x480 frame band at 30 s.
+One sample each, overlapping other diagnostics, not a throughput ranking.
+
+[T106 S28](../etc/evidence/softpc/m9-t106-s28-navigation.md).
+Production PCM and MIDI, snapshot.95, saved overlay. Resume 1200 ms,
+move (-62,-35), wait 200 ms, double click with 65 ms transitions,
+wait 2000 ms, move (122,14), wait 250 ms, Up. Force 175 or 210 ms
+on the actual 22050 Hz reactivation, wait 3 s after button release.
+All ten runs reused the stream and matched B dialog rows 185 through
+349 (RGB SHA-256 prefix 41d3204b2929). No blue screen. D2 issued
+only 760/770 generation calls for 8602/8589 elapsed periods across
+the run. B and D3 issued about 8600 calls. Saved work and startup
+make these totals unsuitable for inferring exact losses. The host
+wake granularity cannot guarantee a sub-millisecond service per period.
+
+Additional independent instrumented replays measured master IRQ0
+pending peak at ica_count increment and counted accepted IRQ0 at
+ica_accept from just before Up to shutdown. Same dialog hashes.
+
+| Probe | 175 ms peak / accepted | 210 ms peak / accepted |
+| --- | --- | --- |
+| B | 1 / 3630 | 1 / 3619 |
+| C | 1 / 3610 | 1 / 3620 |
+| D2 | 4 / 442 | 2 / 433 |
+| D3 | 2 / 3618 | 2 / 3628 |
+
+The injected delay is after reactivation and before stream handoff.
+It models executor blocking, not a real endpoint failure. No forced
+calibration corruption, no archived crash replay, no bound on interrupt
+nesting, no listening test. Existing S28 estimator reset remains intact.
+The peak of two in D3 is a scheduling difference. It does not reproduce
+the historical stack fault or prove general safety.
+
+### End-to-end and decision
+
+Unmodified Win3.1 restart selector with uninstrumented object substitution
+passed both parallel unrestricted clients per build. B 25.17/25.18,
+C 25.33/25.63 and D3 25.50/25.50 seconds. D3 additionally passed
+9/9 clients sharing 0x1500 in 31.59, 33.65, 38.88, 38.92, 40.43,
+40.99, 41.82, 41.90 and 42.35 s. This includes PIF transitions and
+the two returns. It cannot establish that the independent Alt handoff
+and typed-command races observed in P1 have been fixed.
+
+Eight checks and next decision. Performance is measured above, including
+host idle, guest progress and contention. Do not rank throughput from
+overlapping diagnostics. Complexity and size favor C and D3 over D2.
+Keep PIT accounting in timer.c, retain a single callback and existing
+storage, avoid a second independent scheduler or idle-to-handle coupling.
+No new files, ownership boundary or public dependency needed for D3.
+Pair any implementation with the existing PIT fixture on both CPUs.
+Specifically hold the Quick Event, advance two periods then another
+period, service once, prove exactly one supplement is removed, drain
+the queue and compare total requests and EOI. Repeat with no new time,
+reload and archive restore. Check the callback adjacent to service
+with the PIC masked and after unmask. Use the production executor
+for end-to-end idle. No new test framework or timeout increase.
+Reuse the compiled libraries and isolate probes from release targets.
+Both CPU selectors use the shared device implementation. Guest timing
+runs used the default Release CPU only. Do not infer a second CPU
+guest run or a full release qualification.
+
+Prefer D3 for a guarded implementation trial. Preserve the original
+initial dispatch and reload contract. Reject D1 and D2 as tested.
+Keep C as a comparator only. Require the targeted conservation and
+adjacent-delivery tests before adopting D3. Continue the P1 keyboard
+and initial WIN investigations separately. No product change approved.
