@@ -15,6 +15,45 @@
 extern void reboot(void);
 extern void host_set_hw_int(void);
 
+static unsigned app_softpc_machine_test_poll(app_softpc_machine *machine, unsigned char port)
+{
+    /* OCW3 poll through the guest OUT/IN instructions, then park on JMP $. */
+    unsigned char code[] = { 0xb0, 0x0c, 0xe6, port, 0xe4, port, 0xeb, 0xfe };
+    assert(app_softpc_machine_write_physical(machine, 0x7e00, code, sizeof(code)) == APP_SOFTPC_MACHINE_OK);
+    c_setEIP(0x7e00 - 16 * c_getCS());
+    assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 32) == APP_SOFTPC_MACHINE_OK);
+    return c_getEAX() & 0xff;
+}
+
+static void app_softpc_machine_test_verify_poll(app_softpc_machine *machine)
+{
+    for (unsigned slave = 0; slave < 2; ++slave)
+    for (unsigned automatic = 0; automatic < 2; ++automatic) {
+        unsigned char counts[2] = { 0 };
+        c_setEFLAGS(2);
+        /* Mask the cascade so slave polling cannot consume the separate master IRQ6. */
+        softpc_test_irq_configure(0, 0, automatic);
+        softpc_test_irq_configure(1, slave, automatic);
+        assert(app_softpc_machine_write_physical(machine, 0x502, counts, 2) == APP_SOFTPC_MACHINE_OK);
+        assert(!(app_softpc_machine_test_poll(machine, 0x20) & 0x80));
+        softpc_test_irq_raise(slave, 5);
+        softpc_test_irq_raise(0, 6);
+        assert(app_softpc_machine_test_poll(machine, slave ? 0xa0 : 0x20) == 0x85);
+        if (!automatic && !slave) {
+            assert(!(cpu_interrupt_map & 1u));
+            softpc_test_irq_eoi(0);
+        }
+        c_setEFLAGS(0x202);
+        assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 64) == APP_SOFTPC_MACHINE_OK);
+        assert(app_softpc_machine_read_physical(machine, 0x502, counts, 2) == APP_SOFTPC_MACHINE_OK);
+        if (counts[0] || counts[1] != 1)
+            fprintf(stderr, "poll slave=%u auto=%u IRQ5=%u IRQ6=%u\\n", slave, automatic, counts[0], counts[1]);
+        assert(!counts[0] && counts[1] == 1);
+        assert(!(cpu_interrupt_map & 1u));
+        if (!automatic) softpc_test_irq_eoi(slave);
+    }
+}
+
 static void app_softpc_machine_test_verify_pic_delivery(app_softpc_machine *machine)
 {
     /* Guest handlers count IRQ5/6 (or IRQ13/14) and return through IRET. */
@@ -145,6 +184,8 @@ int main(void)
     softpc_test_verify_keyboard_irq();
 
     app_softpc_machine_test_verify_pic_delivery(machine);
+    /* Reuse the installed IRQ5/6 counters and IRET handlers. */
+    app_softpc_machine_test_verify_poll(machine);
 
     /* The original 8042 output-port pulse requests a CPU reset through the
        original keyboard controller; it is not a standalone reset shortcut. */

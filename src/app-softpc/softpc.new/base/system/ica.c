@@ -685,8 +685,8 @@ void SWPIC_inb IFN2(io_addr, port, IU8 *, value)
 
 	if ((*value = ica_scan_irr(adapter)) & 0x80) /* See if there is one */
 	{
+	    if (asp->ica_master) host_clear_hw_int();
 	    (void) ica_accept(adapter);		/* Acknowledge it	*/
-            host_clear_hw_int();
 	    /*	cpu_int_call_count[0] = 0;         Not used anymore	*/
 	}
 

@@ -151,3 +151,66 @@ Do not import the peer DSP 38h parser as an isolation fix. SoftPC tests
 unsupported DSP MIDI and independent MPU playback in device_contract_smoke.c
 around 882. Keep local polling behavior per T106 S62. Product capability
 changes would need a separate decision.
+
+## P2 PIC OCW3 poll
+
+Owner approved the minimal peer change after local reproduction. This
+decision supersedes the P1 hold for XP 776/778 only. L3 hardware proof
+uses the existing machine IRQ boot fixture. A guest at 7E00h executes
+MOV AL,0Ch, OUT, IN and JMP $ with IF clear. Both builds return 85h.
+After IF is set the IVT counters must show no second delivery of the
+polled line and exactly one delivery of the independent IRQ6.
+
+| Isolated case | SPC386 before / after | SPC486 before / after |
+| --- | --- | --- |
+| Master IRQ5 + IRQ6, AEOI | 0 / 1 IRQ6 | 0 / 1 IRQ6 |
+| Slave line 5, cascade masked, master IRQ6, explicit EOI | 0 / 1 IRQ6 | 0 / 1 IRQ6 |
+
+The initial master failure stops the assertion run, so the slave
+counterexample was run independently. Both ordinary and automatic EOI
+combinations pass after correction. The permanent cases also check empty
+poll, pending mask before explicit EOI and no remaining CPU request.
+Existing ordinary INTA, shared cascade, spurious and reset cases remain.
+This demonstrates a guest-visible delivery error, not a diagnosis of
+a particular operating system failure.
+
+Only the master owns the CPU notification. Consume it before ica_accept
+can reassert it. The other mask and cancellation sites already distinguish
+the master and perform no trailing clear after acceptance. No changes to
+the normal CPU acknowledge path, port registration, hooks or state layout.
+The two statements match the peer. No diagnostic line offset changes.
+Official U0 662 to 664, U3 470 to 471, +2579/-2510 raw, 658 effective
+points and +2579/-1543 after the same six exclusions.
+
+### Review
+
+- Performance. Matched SPC486 boot fixture with 500 iterations of ordinary
+  master polls, empty polls, EOI and guest IRQ6 handling. Process times
+  in ms, old 219.11, 60.69, 53.89, 56.34 and new 202.71, 54.12, 52.54,
+  52.75 (ABBA twice). Cold starts dominate. No speedup claim. The broken
+  AEOI case cannot serve as an equivalent performance baseline.
+- Complexity. Lexical C function bodies excluding comments, strings and
+  directives, base one plus if, for, while, case, ternary and logical
+  operators. ica.c total 138 to 139, peak 34 unchanged, SWPIC_inb 5 to 6.
+  The extra decision protects master ownership. irq_smoke.c 21 to 32,
+  peak 16 unchanged.
+- Components and simplicity. Git numstat since 6e662e35 shows one
+  production file +1/-1 and one test +41/-0. No new production state,
+  helpers, API or target.
+- Dependencies and coverage. Existing Machine tests own the guest
+  program and retain the PIC fixture, counters and both CPU registrations.
+  No peer dependency. No public package changes.
+- Symmetry. The master-only rule matches pending interrupt masking and
+  the peer implementation. One matrix covers both adapters and EOI modes.
+- Execution efficiency. Full delivery from app-softpc reused the five
+  unchanged inner packages. First attempt 111/114 (symlink EPERM,
+  frontend failure and package stage 16). Normal host rerun 113/114
+  (compact console stage 3 timeout). Desktop failures were transient
+  with no confirmed cause. Both CPU IRQ cases passed every run.
+  Unchanged final candidate run-2428-2703 passed all 114 in one run
+  (73 units, 21 integrations including desktop and native audio, 20
+  checks). Cached builds 2.302 and 2.247 s, publish 1.492 s, CTest
+  33.14 s, technical total 46.97 s. Both assets/binary and the Win95
+  package retained their INIs and received the same executable dated
+  Dec 27 2026 00:07:54 with SHA-256
+  2d2ae2b4031137bb790cf237cfd617ee3cacd9e259f49f77631fbf12c5215487.
