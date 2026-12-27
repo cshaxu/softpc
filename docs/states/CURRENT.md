@@ -2,7 +2,10 @@
 
 ## Current Work
 
-M9 T107 S35 [Repository acceptance](../proposals/repository-acceptance.md) P1-P8 delivered for owner review. T107 open.
+No implementation subtask is active.
+Open task awaiting owner: T107.
+
+Owner accepted and closed [S35](../history/M9-T107-S35-repository-acceptance.md) at c9e44405. Public packages remain frozen.
 
 Owner accepted and closed [S34](../history/M9-T107-S34-lib-layout-cost.md) at 07079726. Public packages frozen.
 
@@ -28,7 +31,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S35 P8 [full from Lib](../proposals/repository-acceptance.md#p8-delivery-and-review) 254/254, 31.42 s tests and 46.67 s technical delivery.
+M9 T107 S35 P8 [full from Lib](../history/M9-T107-S35-repository-acceptance.md#p8-delivery-and-review) 254/254, 31.42 s tests and 46.67 s technical delivery.
 
 M9 T107 S34 P9 [shared acceptance](../history/M9-T107-S34-lib-layout-cost.md#p9-shared-acceptance) standalone 143/143 in 18.50 s median including setup with four slots. Full 254/254 from Lib.
 
@@ -70,24 +73,3 @@ Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/
 - [Td S32](../history/M9-Td-S32-delivery-rules.md) completed at cca49e63.
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
-
-## M9 T107 S35 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S34 and admitted S35 P1-P8. |
-| Objective | Reduce repeated verification work and qualify end-to-end cost. |
-| Non-goals | No production, shared ten roots, XP, timeout, lock, media or behavior changes. |
-| Reference Baseline | 07079726, Windows x86 Release, Kitware 4.4.1. |
-| Candidate Proposal | [Repository acceptance](../proposals/repository-acceptance.md) |
-| Files And ABI Surface | Repository tests, gate scripts, registration, records and release only. |
-| Applicable Rules | Task reading set and eight quality criteria. |
-| Verification | Isolated paired probes before adoption, global full from Lib. |
-| Expected Markers | Same effective assertions and diagnostics, all selected cases pass. |
-| Asset Needs | Qualification assets. Disposable build/s35, build/s35-x86, build/s35-qual and build/s35-cpu, 2 GiB, 20 min per trial, stop after 3 min without progress. Coordinator cleans scratch and run evidence. |
-| Reporting Requirements | Baseline, samples, exclusions, reviewed diff and verified remote. |
-| Stop Conditions | No measured benefit or loss of coverage rules out adoption. |
-| Exit Criteria | Verified delivery for owner review. |
-| Original Owner Request | 好，验收通过，收口S34，准入T107 S35，按照你的建议依次执行P1至P8。采用多agent并行预研，保持公共十组件、生产代码和XP镜像冻结，先隔离实测，确认有收益且不降低任何有效验证要求后再实施。严格落实八项质量规范，自行设定目标持续执行到全部完成，老规矩大五件套。 |
-| Similar-Issue Sweep | Negative fixtures, repeated process and source scans, CPU profiles, template generation and locked workloads. |
