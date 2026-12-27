@@ -114,3 +114,61 @@ build and parallel isolated samples, and use identical prompt and echo
 semantics across schedules. No tracked code, shared components, images,
 release binaries or acceptance criteria changed. No release qualification
 was performed for this investigation.
+
+## P2 repair and review
+
+A count of two successive matching frames was insufficient. An isolated
+candidate passed 4/4 unrestricted but failed stage 2 once in 12 full runs
+with six workers sharing four logical CPUs (mask 0x55) and a requested
+40 ms hold in the first prompt notification. In s3 consecutive frames
+35 and 36 showed the prompt. The guest read 2E and AE 18 and 23 ms
+after the test matched, without delivery of 2E63. No count-only fix shipped.
+
+On this image the windowed command caret occupies rows 190-191 under
+the echo rectangle. Two missing-input recordings showed recurring visible
+and blank phases. The final driver follows successive observed frame
+sequences, requires the title and prompt and observes this underline
+visible then absent. A mismatched frame resets the observation. Only
+the first text-to-window DOS transition uses this condition. The 640x480
+caption predicate establishes pixel bounds before the sample at (96,190).
+The blink is an observable guest progress marker, not an acknowledgment
+from the guest keyboard driver. The single C and exact echo remain the
+acceptance check. The original 10 s mode and 15 s echo deadlines stand.
+
+1. Performance. No user code changed. Three concurrent uninstrumented
+   workers, two batches, full seconds 25.22, 25.27, 25.39, 25.18, 25.14,
+   25.32 compared with P1 b 24.14-24.79. Runs shared a host with other
+   work. Budget about one additional second in this one integration test.
+2. Complexity. Count one per function plus if, while, for, case, logical
+   AND/OR and ternary, excluding comments and strings. 17 functions,
+   total 118 to 121, peak 25 unchanged. Mode wait 9 to 12 for mismatch,
+   opt-in and blink transition. One local observation bit, no new timer.
+3. Ownership. Only the installed-image integration driver knows this
+   caret geometry. No Machine, shared package, guest or XP edits.
+4. Simplicity. Test +22/-8. Existing mode loop and caption matcher,
+   no fallback, second injection, fixed delay or duplicate polling.
+5. Dependencies. No new header, production probe or build dependency.
+6. Correspondence. Searched test/integration for wait_for_mode, pif_ready,
+   echo_c and DOSPRMPT.PIF. Only runtime_restart_boot_smoke owns this
+   transition. The initial launch, post-CLS prompt and desktop waits
+   still accept a single matching frame. An isolated omitted tap failed
+   at windowed=0 stage=2 CLS with expected hash a6394005 after the original
+   wait. Registration unchanged. The actual guest test guards behavior.
+7. Efficiency. Cached objects and private executables. Initial diagnostic
+   attempts with a colliding output directory and unfinished link were
+   excluded. Separate output paths and completed links used for evidence.
+8. Consistency. All callers share the mode wait. The first transition
+   uses the same predicate for blink confirmation and C-before-L ordering.
+
+Under the same hold and mask as s3 the final candidate passed 12/12.
+Eight workers on the same mask passed 7/8. One failed POST before the
+target transition. All 19 reached stressed transitions echoed correctly,
+as did the six ordinary runs. The unrelated stress failures remain in
+the review ledger. Installed media digest matched P1.
+
+P2 full from app-softpc reused the five frozen inner packages. Two
+cached builds, timestamp checks, both publications and INI checks passed.
+SHA-256 f867281c6541437c08bc6734d5631abebf9901bbab531c0050079b06033d3996.
+114/114 (73 units, 21 integrations, 20 checks), including desktop and
+native audio. Restart passed in 25.27 s. CTest 31.41 s, technical wall
+50.68 s before Git. No claim for excluded inner tests.

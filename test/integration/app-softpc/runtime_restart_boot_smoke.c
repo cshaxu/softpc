@@ -221,15 +221,26 @@ static int integration_app_softpc_test_pif_ready(const kvm_types_window_frame *f
 }
 
 static int integration_app_softpc_test_wait_for_mode(integration_app_softpc_test_machine_fixture *fixture, kvm_types_window_frame_storage *frame,
-    int graphics, lib_u32 prompt_row)
+    int graphics, lib_u32 prompt_row, int wait_for_blink)
 {
+    int cursor_seen = 0;
     lib_u32 after = frame->frame.sequence;
     lib_u64 deadline = app_softpc_test_clock_milliseconds() + 10000u;
     do {
         if (emulator_machine_state_get(fixture->machine) != EMULATOR_MACHINE_RUNNING) break;
-        if (integration_app_softpc_test_copy_current_frame(fixture, frame) && frame->frame.sequence > after &&
-            (prompt_row ? integration_app_softpc_test_pif_ready(&frame->frame, graphics, prompt_row) : frame->frame.graphics != NULL))
-            return 1;
+        if (integration_app_softpc_test_copy_current_frame(fixture, frame) && frame->frame.sequence > after) {
+            after = frame->frame.sequence;
+            int ready = prompt_row ? integration_app_softpc_test_pif_ready(&frame->frame, graphics, prompt_row) : frame->frame.graphics != NULL;
+            if (!ready) cursor_seen = 0;
+            else if (!wait_for_blink) return 1;
+            else {
+                /* The installed DOS window blinks its underline below the first input cell. */
+                const kvm_types_window_graphics_frame *image = frame->frame.graphics;
+                int visible = image->pixels[190u * image->stride + 96u] != 0u;
+                if (cursor_seen && !visible) return 1;
+                cursor_seen = visible;
+            }
+        }
         app_softpc_test_sleep_milliseconds(10u);
     } while (app_softpc_test_clock_milliseconds() < deadline);
     fprintf(stderr, "waiting for graphics=%d row=%u after=%u latest=%u state=%d\n",
@@ -290,17 +301,20 @@ static int integration_app_softpc_test_prompt_roundtrip(integration_app_softpc_t
         !integration_app_softpc_test_type_command(runtime, windowed ? "DOSPMPTW.PIF" : "DOSPRMPT.PIF")) goto done;
     stage = 1u;
     operation = "initial prompt";
-    if (!integration_app_softpc_test_wait_for_mode(fixture, frame, windowed, 13u)) goto done;
+    if (!integration_app_softpc_test_wait_for_mode(fixture, frame, windowed, 13u, 0)) goto done;
     for (unsigned i = 0; i < 6u; ++i) {
         stage = 2u + i;
         operation = "copy frame";
         if (!integration_app_softpc_test_copy_current_frame(fixture, frame)) goto done;
         operation = "Alt+Enter";
         if (!integration_app_softpc_test_alt_key(runtime, LIB_KEY_ENTER, 0x1c)) goto done;
+        /* The first windowed prompt can appear during the Win3.1 keyboard handoff. */
+        int first_window = i == 0u && !windowed;
         operation = "mode/prompt";
-        if (!integration_app_softpc_test_wait_for_mode(fixture, frame, windowed ^ ((i & 1u) == 0u), i ? 1u : 13u)) goto done;
+        if (!integration_app_softpc_test_wait_for_mode(fixture, frame,
+                windowed ^ ((i & 1u) == 0u), i ? 1u : 13u, first_window)) goto done;
         operation = "CLS";
-        if (i == 0u && !windowed) {
+        if (first_window) {
             /* The initial text-to-window transition can still reorder the
                first two scans after the prompt appears. Wait for DOS echo. */
             static const integration_app_softpc_test_runtime_caption echo_c = {95u, 180u, 8u, 10u, 0xa6394005u};
@@ -313,7 +327,7 @@ static int integration_app_softpc_test_prompt_roundtrip(integration_app_softpc_t
         !integration_app_softpc_test_type_command(runtime, "EXIT")) goto done;
     stage = 8u;
     operation = "desktop";
-    if (!integration_app_softpc_test_wait_for_mode(fixture, frame, 1, 0u)) goto done;
+    if (!integration_app_softpc_test_wait_for_mode(fixture, frame, 1, 0u, 0)) goto done;
     if (!integration_app_softpc_test_wait_for_caption(fixture, &integration_app_softpc_test_program_manager)) goto done;
     succeeded = 1;
 done:

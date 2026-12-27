@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S31 P1 isolated investigation delivered for owner review. Shared packages frozen. T107 remains open.
+M9 T107 S31 P2 test repair verified for owner review. Shared packages frozen. T107 remains open.
 
 Owner accepted and closed [S30](../history/M9-T107-S30-shared-unit-ownership.md) at ece3e8ed. Shared packages remain frozen.
 
@@ -20,7 +20,9 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/254 in 59.53 s before Git. Both releases verified SHA-256 232377b14f1abb5d3ad0492d8899bef17c2f4915145fc33286fc29f3e8868080 with INIs preserved. See [qualification](../history/M9-T107-S30-shared-unit-ownership.md#p1-verification-and-eight-checks).
+M9 T107 S31 P2 [App qualification](../proposals/win31-echo.md#p2-repair-and-review) 114/114 from app-softpc with unchanged shared packages.
+
+Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/254 in 59.53 s before Git. Both releases verified SHA-256 232377b14f1abb5d3ad0492d8899bef17c2f4915145fc33286fc29f3e8868080 with INIs preserved. See [qualification](../history/M9-T107-S30-shared-unit-ownership.md#p1-verification-and-eight-checks).
 
 ## Recent M9 Closures
 
@@ -56,18 +58,18 @@ M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/254 in 59.53 s before Git
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S30 and admitted S31 investigation only. |
-| Objective | Explain the first C echo timeout after the Win3.1 DOS mode switch. |
-| Non-goals | No production or permanent test edits, publication, guest changes or relaxed qualification. |
-| Reference Baseline | 351e0441 and the S27 observations. |
+| Admission And Approval | Owner accepted S30 and admitted S31 investigation, then approved the P2 repair. |
+| Objective | Prevent the first C echo timeout after the Win3.1 DOS mode switch. |
+| Non-goals | No production edits, guest changes or relaxed qualification. |
+| Reference Baseline | 3af33003 and the P1 findings. |
 | Candidate Proposal | [Win3.1 echo investigation](../proposals/win31-echo.md) |
-| Files And ABI Surface | Task records and disposable instrumented copies only. Public ten directories frozen. |
+| Files And ABI Surface | Runtime restart integration driver, isolated probes and task records. Public ten directories frozen. |
 | Applicable Rules | Task reading set, ownership, isolation, evidence and eight quality checks. |
-| Verification | Run the unchanged driver and isolated diagnostic cases against overlay media. Compare successful and failed paths. |
-| Expected Markers | Correlate injection, consumption and the visible echo. Distinguish reproduced failures from forced controls. |
+| Verification | Isolated normal, contention and missing-C probes on overlays, then full delivery from app-softpc with global gates and dual publication. |
+| Expected Markers | Confirm successive prompt frames with guest cursor activity before one C, original echo and later transitions. Missing C must fail. |
 | Asset Needs | Coordinator owns build/s31, per-run output and exit logs, 4 GiB, 20 minutes per batch, 4 minutes idle. Preserve caches and media. |
 | Reporting Requirements | Evidence, causal scope, alternatives, recommendation and limitations. |
 | Stop Conditions | Unsafe writes, unexpected input changes, unbounded waits or budget exhaustion. |
-| Exit Criteria | Report evidence and proposed correction for review. No implementation. |
-| Original Owner Request | 好，保持公共十组件冻结，准入T107 S31，采用多agent并行调查Win3.1重启后首字符回显偶发超时的问题，先隔离实测，找到确切原因，给我完整的调查报告和修复建议。 |
+| Exit Criteria | Focused proof, regression, review, push and clean scratch. Await owner acceptance. |
+| Original Owner Request | 好，保持公共十组件冻结，准入T107 S31，采用多agent并行调查Win3.1重启后首字符回显偶发超时的问题，先隔离实测，找到确切原因，给我完整的调查报告和修复建议。 P2 批准修复 |
 | Similar-Issue Sweep | Compare other prompt waits, input and rendering transitions. |

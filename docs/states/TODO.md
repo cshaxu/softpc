@@ -1,4 +1,4 @@
 # Long-Term Review Ledger
 
-- [ ] TODO(Medium) Guest input. S31 reproduced the Win3.1 first C timeout during the DOS keyboard handoff. On repair admission, validate a test-only readiness condition under contention while preserving single injection, timing and exact echo checks.
+- [ ] TODO(Medium) Restart stress. On separate loaded restart admission, trace POST readiness (S31 t3), later stage 3 and desktop return timeouts (P1). Keep their deadlines and distinguish them from the first C echo.
 - [ ] TODO(Low) S28. When Linux execution is admitted, verify Storage writer exclusion against direct and overlay leases before any truncation. Windows probes cannot establish native Linux behavior.
