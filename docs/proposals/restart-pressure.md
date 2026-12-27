@@ -421,3 +421,105 @@ CTest 31.63 s, technical wall 54.754 s. Both published EXEs SHA-256
 e295911182f1e5bab38e8e4ecc26c159e59eda2925a0e4e49d850f65068a8d07.
 Both user INI hashes unchanged. LTO warned about unlocked cache,
 single Ninja writer retained.
+
+## S32 P4 keyboard handoff
+
+Owner accepted P3. Baseline c3002ec6. Three parallel reviews traced the
+driver, controller and guest handoff. All probes were isolated under
+build/s32 with separate process directories and overlays. No tracked
+implementation, release, guest or public package changes.
+
+### Distinguishing delivery from readiness
+
+The integration driver enqueues directly on Machine, bypassing host KVM
+and Session. It performs five boots and six Alt+Enter switches per PIF
+(twelve switches total).
+runtime_restart_boot_smoke.c lines 305-332 wait for the expected mode
+and prompt prefix. Only the first windowed transition checks a cursor
+cycle and the first c echo. A prefix can survive a missed command.
+The next transition can begin before DOS finishes the previous command.
+Stage 8 desktop can therefore report a much earlier input failure.
+
+The probe compared submitted scans against fresh controller reads
+(port 60h, output buffer full), virtualized IN results, BIOS input and
+buffer words, frame sequences and prompt pixels or text cells. In 111
+input-reaching traces out of 112 in a-f, h and repeat, all submissions
+matched fresh reads in order after excluding 55 FA FA controller replies
+after the eight WIN key edges. One b process failed before input.
+Reading from the controller does not establish consumption by DOS.
+
+- c2, DOSPMPTW.PIF stage 2. Physical 38 1C 9C B8 arrived in order.
+  Virtualized IN still returned 38 after the physical B8. BIOS delivered
+  2E00 2600 1F00 instead of 2E63 266C 1F73. The prompt remained visible.
+- c11, DOSPRMPT.PIF stage 4. The controller read 2E AE while the
+  virtualized path was still delivering Alt transitions. DOS received
+  266C 1F73 without the leading c. Both fail at the echo check.
+
+These observations locate the race after physical delivery. They do not
+independently assign fault to Win3.1 or the emulated V86 path. No basis
+to patch keyba.c, base/keymouse/keybd_io.c, ios.c or PIT0.
+
+### Isolated matrix
+
+Each row used 14 concurrent clients restricted to three logical CPUs.
+Some batches overlapped other diagnostics. Times in seconds are for
+successful whole runs only. Failure counts include unrelated stages.
+No retries of keys, no extension of existing deadlines. Each additional
+probe observation had its own 10 s bound, process cutoff 144 s.
+
+- H holds Alt until the target mode and prompt check completes. Enter
+  make and break occur once. The existing 50 ms interval remains.
+- E requires a newer frame in the right mode with complete cls or exit
+  before Enter, then a newer row 1 prompt and blank command cells for
+  CLS. Text uses cells, graphics uses calibrated glyph hashes excluding
+  the cursor. The S31 initial c check remains.
+- B requires visible then hidden cursor at each graphics handoff,
+  using the actual prompt row (13 or 1). It guards the start of typing.
+
+| Probe | Affinity | Checks | Pass | Min / median / max | Failures |
+| --- | --- | --- | --- | --- | --- |
+| a | 0x1500 | traced original | 2/14 | 56.53 / 59.79 / 63.04 | 12 desktop |
+| b | 0x1500 | H | 9/14 | 33.73 / 53.95 / 57.16 | 3 desktop, 1 launch, 1 before input |
+| c | 0x1500 | E | 2/14 | 53.14 / 53.26 / 53.37 | 12 cls echo |
+| d | 0x1500 | E repeat | 1/14 | 47.31 / 47.31 / 47.31 | 13 cls echo |
+| h | 0x150000 | H E | 1/14 | 34.98 / 34.98 / 34.98 | 13 cls echo |
+| e | 0x150000 | E B | 11/14 | 71.18 / 74.73 / 76.90 | 2 cls echo, 1 CLS |
+| f | 0x150000 | H E B | 14/14 | 44.03 / 58.33 / 62.64 | none |
+| repeat | 0x1500 | H E B | 14/14 | 46.56 / 66.99 / 70.45 | none |
+| g | 0x1500 | E B plus per-letter checks | 13/14 | 61.66 / 90.60 / 96.55 | 1 initial WIN |
+
+The d binary did not consume the blink flag and counts only as an E
+repeat. H alone retains the weak oracle. The combined runs recorded
+336 completed CLS checks. Two concurrent clients on 0x55 using cached
+production objects took 26.99 and 28.12 s stock versus 32.19 and
+33.36 s with combined driver diagnostics. This includes instrumentation
+and observation time. It does not measure product speed or prove a
+reliability bound. P3 official restart time was 25.2851 s.
+
+### Controls and disposition
+
+Omit the entire fifth CLS in DOSPRMPT.PIF. Both original runs still
+passed (24.87 and 25.36 s). Both combined runs reached the omission
+marker and rejected it at stage 6 cls-echo. An earlier echo-only trial
+failed before the marker and is excluded. With E B, omitting S failed
+at stage 2 cls-echo, omitting the CLS Enter at stage 4 cls-done and
+omitting E of EXIT at exit-echo before assigning stage 8. The intact
+control passed in 30.31 s. Discarded launch attempts before link
+completion contributed no samples.
+
+Recommend H E B in the existing driver only, estimated +45 to +75
+and -10 to -20 lines. Ensure Alt release on every failure exit as well
+as success (probe teardown alone is insufficient for permanent use).
+Bound total waits, preserve both PIFs, busy negative control, mode and
+desktop checks. Keep stage diagnostics. No sleeps added for alignment,
+guest introspection in acceptance, key replay or per-letter protocol.
+Initial WIN, pre-input idle and File/Run launch are separate risks.
+Neither host keyboard behavior nor an exhaustive guest fix was tested.
+
+All driver alternatives cost zero XP points and +0/-0 lines. No
+production candidate justified. Eight checks cover timing above,
+unchanged tracked complexity, single test owner, no shipped probe code,
+unchanged dependency direction, direct integration scope, reused cached
+artifacts with isolated overlays and symmetric text/graphics assertions.
+Media SHA-256 unchanged
+2DE4B03A68B1E1AC23D482C3A3402726A853A8520B7ACC370DB694053DFFA3A4.
