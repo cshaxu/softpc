@@ -49,6 +49,8 @@ export function prepare(jobs, run, product) {
         if (command.some(arg => arg.startsWith('-DSNAPSHOT_WORKING_DIRECTORY=')))
             mkdirSync(join(work, 'fixture'));
         props.WORKING_DIRECTORY = work;
+        if (name === 'checks/test_registration')
+            command.splice(2, 2, '--inventory', join(run, 'inventory.json'));
         if (name.startsWith('integration/app-softpc/package_smoke')) {
             copyFileSync(product.exe, join(work, 'softpc32.exe'));
             copyFileSync(join(dirname(product.exe), 'softpc.ini'), join(work, 'softpc.ini'));

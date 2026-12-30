@@ -65,3 +65,12 @@ advantage to 1.36 percent. Unordered historical scheduling was faster
 (4.467/4.436 s) but started L2 first. Use the ordered queue, eight slots,
 fresh history and verify actual starts. Preserve resource locks and
 dual slots. Earlier functional tiers have no lock or multi-slot jobs.
+
+## P8 verification trial
+
+Registration driver ABBABAAB samples (s) 0.3279/0.2845/0.2870/0.2892
+versus 0.1312/0.1295/0.1197/0.1312 with the same inventory. Both reject
+a missing EXE. Also rejected missing gate, duplicate invocation and wrong
+selector. Reuse the raw list within this run only. Keep all nine C-VID
+build probes through CMake. Direct Ninja reduced median from 9.371 to
+8.789 s but no longer tested the same driver.

@@ -1,9 +1,10 @@
+import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { normalize } from 'node:path';
 
 const [ctest, directory, ...expected] = process.argv.slice(2);
-const { tests } = JSON.parse(execFileSync(ctest,
-    ['--test-dir', directory, '--show-only=json-v1'], { encoding: 'utf8' }));
+const tests = ctest === '--inventory' ? JSON.parse(readFileSync(directory, 'utf8')) : JSON.parse(execFileSync(ctest,
+    ['--test-dir', directory, '--show-only=json-v1'], { encoding: 'utf8' })).tests;
 // These mandatory checks also own positive scans in embedded shared suites.
 for (const name of ['checks/standalone_source_boundary', 'checks/kvm_naming']) {
     const test = tests.find(t => t.name === name);
