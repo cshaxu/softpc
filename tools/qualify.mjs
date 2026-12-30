@@ -135,19 +135,33 @@ function mediaDigests(media) {
     return Object.fromEntries(media.map(file => [file, hash(file)]));
 }
 
-function tests(groups, jobs) {
-    const options = ['--test-dir', run];
-    const selected = jobs.map(j => j.name);
-    write('plan.json', groups);
-    const list = join(run, 'selected.txt');
-    const xml = join(run, 'results.xml');
-    writeFileSync(list, selected.join('\n') + '\n');
-    const output = command('ctest.exe', [...options, '--tests-from-file', list, '-j', String(buildPreset.jobs),
-        '--output-on-failure', '--no-tests=error', '--output-junit', xml]);
-    writeFileSync(join(run, 'ctest.log'), output);
+function suite(name, directory, selected) {
+    const path = suffix => join(run, name + suffix);
+    writeFileSync(path('.txt'), selected.join('\n') + '\n');
+    const output = command('ctest.exe', ['--test-dir', directory, '--tests-from-file', path('.txt'),
+        '-j', String(buildPreset.jobs), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')]);
+    writeFileSync(path('.log'), output);
     console.log(output);
-    verifyStarts(jobs, output);
-    reconcile(selected, read(xml));
+    reconcile(selected, read(path('.xml')));
+    return output;
+}
+
+async function tests(groups, published, raw) {
+    write('plan.json', groups);
+    const jobs = queue(published, groups);
+    const app = new Set(jobs.map(j => j.name));
+    const units = new Set(groups.unit);
+    const shared = raw.filter(t => units.has(t.name) && !t.properties.some(p =>
+        p.name === 'LABELS' && p.value.includes('app-softpc'))).map(t => t.name);
+    const checks = raw.filter(t => groups.checks.includes(t.name)).map(t => ({
+        name: t.name, command: [...t.command], props: Object.fromEntries(t.properties.map(p => [p.name, p.value]))
+    }));
+    assert.equal(shared.length + app.size, groups.unit.length + groups.integration.length, 'Incomplete plan');
+    write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
+    await stage('prepare', () => prepare([...checks, ...jobs], run, report.product));
+    await stage('checks', () => suite('checks', run, groups.checks));
+    if (shared.length) await stage('L0', () => suite('L0', tree, shared));
+    if (jobs.length) verifyStarts(jobs, await stage('app', () => suite('app', run, [...app])));
     report.passed = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]));
     console.log(report.passed);
 }
@@ -193,7 +207,7 @@ async function prepareTests(previous) {
     if (previous) {
         const raw = await stage('inventory', inventory);
         write('inventory.json', raw.tests);
-        return loadTests(tree, run, report.owners, identity(), raw);
+        return { raw, published: loadTests(tree, run, report.owners, identity(), raw) };
     }
     if (entry === 'test' && existsSync('assets/test/manifest.json')) {
         if (owners.length !== layers.length && existsSync(layout)) await checkInner();
@@ -202,7 +216,7 @@ async function prepareTests(previous) {
             const raw = inventory();
             const published = loadTests(tree, run, owners, identity(), raw);
             write('inventory.json', raw.tests);
-            return published;
+            return { raw, published };
         } catch (error) {
             console.log('Refreshing test package:', error.message.split('\n')[0]);
         }
@@ -211,20 +225,20 @@ async function prepareTests(previous) {
     const raw = await stage('inventory', inventory);
     plan(raw.tests, 'full', [], report.owners);
     write('inventory.json', raw.tests);
-    return stage('package', () => publishTests(tree, raw, run, report.owners, identity()));
+    return { raw, published: await stage('package', () => publishTests(tree, raw, run, report.owners, identity())) };
 }
 
 async function main() {
     const { scope, names, previous } = request(entry, operation, args);
     report.git = command('git', ['rev-parse', 'HEAD']).trim();
     if (previous) resume(previous, operation === 'test' ? 'publish' : 'build');
-    const { tests: published } = await prepareTests(previous);
+    const { raw, published } = await prepareTests(previous);
     if (scope === 'build') return;
     if (entry === 'package') {
         if (scope === 'all') await stage('publish', () => publish(destinations.slice(0, 1)));
         return;
     }
-    const groups = plan(published, scope, names, report.owners);
+    const groups = plan(raw.tests, scope, names, report.owners);
     console.log('Coverage:', report.owners.join(' -> '));
     if (groups.integration.length && scope !== 'publish')
         await stage('supervisor', () => cmake('supervisor', '-P', 'tools/Headless-Run.cmake'));
@@ -233,10 +247,7 @@ async function main() {
     if (operation === 'test') verifyReleases();
     const media = mediaInputs(groups.integration);
     report.media = mediaDigests(media);
-    const jobs = queue(published, groups);
-    write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
-    await stage('prepare', () => prepare(jobs, run, report.product));
-    await stage('tests', () => tests(groups, jobs));
+    await stage('tests', () => tests(groups, published.tests, raw.tests));
     assert.deepEqual(mediaDigests(media), report.media, 'Media changed during tests');
     assert.deepEqual(product(), report.product);
     assert.equal(await stage('recheck', inputs), report.inputs, 'Build inputs changed');

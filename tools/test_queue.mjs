@@ -2,34 +2,23 @@ import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-function tier({ name, command }, props) {
-    if (props.LABELS.includes('checks')) return 'checks';
-    if (props.LABELS.includes('integration')) return 'L2';
-    if (props.LABELS.includes('app-softpc')) return 'L1';
-    if (!command.includes('-P') || command.at(-1).endsWith('/lifetime.cmake')) return 'L0';
-    assert(command.at(-1).endsWith('.cmake'), 'Unknown shared script driver: ' + name);
-    return 'verification';
-}
-
 export function queue(tests, groups) {
-    const selected = new Set(Object.values(groups).flat());
+    const pending = new Set(groups.integration);
     const jobs = [];
-    const longIntegration = tests.some(t => groups.integration.includes(t.name) &&
-        t.properties.some(p => p.name === 'COST' && p.value >= 100));
     for (const test of tests) {
-        if (!selected.delete(test.name)) continue;
         const props = Object.fromEntries(test.properties.map(p => [p.name, p.value]));
-        const level = tier(test, props);
-        // Only unconstrained single-slot functional jobs can precede L2.
-        if (level === 'L0' || level === 'L1')
+        assert(props.LABELS.includes('app-softpc'), test.name);
+        const level = props.LABELS.includes('unit') ? 'L1' : 'L2';
+        if (level === 'L1') {
+            if (!groups.unit.includes(test.name)) continue;
             assert(!props.RESOURCE_LOCK && !props.DEPENDS && (props.PROCESSORS ?? 1) === 1, test.name);
+        } else if (!pending.delete(test.name)) continue;
         const cost = props.COST ?? 0;
         assert(cost >= 0 && cost < 300);
-        props.COST = level === 'L0' ? 600 + cost : level === 'L1' ? 300 + cost :
-            level === 'L2' ? cost : longIntegration ? 1 + cost / 10 : 900 + cost;
+        props.COST = level === 'L1' ? 300 + cost : cost;
         jobs.push({ name: test.name, command: [...test.command], props, level });
     }
-    assert.equal(selected.size, 0, 'Missing selected test');
+    assert.equal(pending.size, 0, 'Missing integration');
     return jobs.sort((a, b) => b.props.COST - a.props.COST);
 }
 
@@ -65,11 +54,10 @@ export function prepare(jobs, run, product) {
 
 export function verifyStarts(jobs, output) {
     const pending = new Map(jobs.map(j => [j.name, j.level]));
-    let last = 'L0';
+    let last = 'L1';
     for (const [, name] of output.matchAll(/^\s*Start\s+\d+:\s+(\S+)\s*$/gm)) {
         const level = pending.get(name);
         assert(pending.delete(name), 'Unexpected start: ' + name);
-        if (!level.startsWith('L')) continue;
         assert(level >= last, 'Out-of-order start: ' + name);
         last = level;
     }

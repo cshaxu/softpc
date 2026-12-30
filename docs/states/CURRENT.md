@@ -83,7 +83,7 @@ Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/
 | --- | --- |
 | Identifier Mode | Continuation |
 | Admission And Approval | Owner accepted S36 and approved P1 through P10. |
-| Objective | Publish tests separately, prepare isolated runs and schedule selected levels. |
+| Objective | Publish only App tests. Run checks once, native scoped L0 to completion, then eight-slot L1/L2. |
 | Non-goals | No shared package, production or XP changes. No reduced checks. |
 | Reference Baseline | 9af34019, 254 registered names. |
 | Candidate Proposal | [Test publication and scheduling](../proposals/test-tiers.md) |

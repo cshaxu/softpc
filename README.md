@@ -108,7 +108,7 @@ The original serial and printer controllers can write to files configured with
 Double-click [tools/Build.cmd](tools/Build.cmd) for a cached x86 product
 build. Use `tools\build.cmd --no-pause` for automation. It refreshes the
 embedded timestamp and publishes assets/binary/softpc32.exe without tests.
-Use the test or all argument to publish tests only or both local packages.
+Use the test or all argument to publish App tests only or both local packages.
 
 Put Kitware CMake and CTest 4.4.1, Ninja, ccache with command-line
 `KEY=VALUE` support, `i686-w64-mingw32-gcc`, matching resource compiler
@@ -130,7 +130,7 @@ Use `tools\Build.cmd --from app-softpc --no-pause` for the product alone.
 
 Tests reuse or refresh the local assets/test package and run in private
 build directories. They never install a product. L0 selects shared units,
-L1 application units and L2 application integrations. Checks always run.
+L1 application units and L2 application integrations. Checks always run. Selected L0 runs unchanged in the Ninja tree before L1/L2.
 Only delivery updates both product destinations. Close both installed copies before
 delivery. See [qualification](docs/design/CODING.md#qualification) for
 native prerequisites, scope, recovery and the separate Git review.

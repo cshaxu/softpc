@@ -7,8 +7,8 @@ and P8 measures verifier cost before adopting optimizations. P9 checks the
 entry points and P10 compares small, medium and full qualification.
 
 The invariant is 213 registered units (140 shared, 73 application),
-21 application integrations and 20 mandatory checks. Classify the 43
-shared script drivers as 39 package checks and four lifetime tests.
+21 application integrations and 20 mandatory checks. L0 is opaque to the App runner.
+Run it in the original tree without adapting commands or properties.
 Keep original CTest identities and registration labels. Require JUnit
 names and successful status for every selected case. Audit each direct
 program and script program argument against the source inventory.
@@ -24,7 +24,7 @@ placed together. No production source changed.
 
 ## P3 test package
 
-CTest supplies the only registration list. Of 254 cases the package
+CTest supplies the only registration list. The superseded mixed trial of 254 cases
 needs 153 distinct EXEs, including programs passed to script drivers.
 A clean isolated publication wrote 153, repeat wrote zero, corruption
 of one file led to one replacement. Missing names, wrong scope, input
@@ -34,19 +34,19 @@ from target paths, including shared device tests. No directory glob.
 
 ## P4 test workspace
 
-Every job has a new work directory under its run. Snapshot cross-process
+Every App job has a new work directory under its run. Snapshot cross-process
 save initially failed because its explicit work directory did not exist.
 Creating it before dispatch fixed the issue. The L2 L1 trial passed
 114/114 including both package variants using private candidate copies.
 
-## P5 script ownership
+## P5 shared ownership
 
-The four lifetime drivers remain functional L0. The frontend link
-script also has a slash in its name, so classification checks the
-registered command rather than assuming slashes denote executable cases.
-The first draft rejected this script. The corrected plan selected all
-233 cases in the unit tier. Its sole failure was a new proposal absent
-from the Git index. Staging the record fixed the link check.
+The owner superseded the mixed publication and dispatch prototype.
+No shared executable belongs to assets/test. After verifying each path
+and digest against the original inventory and Ninja tree, removed the
+101 generated shared copies. Keep the original shared commands, labels,
+working directories and three embedded positive check exclusions.
+A single global check phase precedes scoped native CTest and App dispatch.
 
 ## P6 selection
 
@@ -62,8 +62,8 @@ After splitting independent checks, letting verification fill idle slots
 during long integrations gave 5.058/5.045 s vs verification first
 6.406/6.575 s. Requiring all checks to finish first reduced the dispatch
 advantage to 1.36 percent. Unordered historical scheduling was faster
-(4.467/4.436 s) but started L2 first. Use the ordered queue, eight slots,
-fresh history and verify actual starts. Preserve resource locks and
+(4.467/4.436 s) but started L2 first. Use ordered dispatch only for the App with eight slots,
+fresh history and actual start verification. Preserve resource locks and
 dual slots. Earlier functional tiers have no lock or multi-slot jobs.
 
 ## P8 verification trial

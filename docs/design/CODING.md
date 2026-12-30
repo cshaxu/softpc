@@ -193,10 +193,12 @@ The generated assets/test package is local to the checkout and Ninja tree.
 It is excluded from Git. Publish one copy per target, including helpers,
 then replace the manifest. Validate inputs, coverage, commands and executable
 digests on reuse. A partial refresh cannot claim a larger scope.
-Use per-case directories under the run for writable inputs and outputs.
-CTest admits functional tests in L0, L1, L2 order without completion barriers.
-Independent checks may overlap. Keep eight slots, resource locks, multi-slot
-reservations and timeouts. Verify starts and exact JUnit membership.
+Only application programs are published. Global checks run once, then any
+selected L0 runs unchanged in the original CTest tree and must pass before
+application tests start. Neither shares the application queue. Application
+cases have private run directories. CTest admits L1 before L2 without a
+completion barrier. Keep eight slots, locks, multi-slot reservations and
+timeouts. Verify application starts and exact JUnit membership per phase.
 
 For bounded changes Codex passes `--from OWNER` with the innermost
 changed owner in [build order](../../tools/layers.txt). Use, for example,

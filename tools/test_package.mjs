@@ -15,25 +15,19 @@ function directory(path, create) {
 
 // The same binary can back several unit and integration cases. Derive
 // its destination from the build target path, never the first caller.
-function relocate(tree, tests, owners) {
+function relocate(tree, tests) {
     const prefix = absolute(tree) + '/';
     const sources = new Map();
     const selected = [];
     for (const test of tests) {
         const labels = test.properties.find(p => p.name === 'LABELS').value;
-        // Registration and qualification inspect the original build tree.
-        if (labels.includes('checks')) {
-            selected.push(test);
-            continue;
-        }
-        if (!owners.some(owner => labels.includes(owner))) continue;
+        if (!labels.includes('app-softpc') || labels.includes('checks')) continue;
         const command = test.command.map(arg => {
             const [define = ''] = arg.match(/^-D[^=]+=/) ?? [];
             const source = arg.slice(define.length).replaceAll('\\', '/');
             if (!source.startsWith(prefix) || !/\.exe$/i.test(source)) return arg;
             const path = source.slice(prefix.length);
-            const name = path.startsWith('test/') ? path.slice(5)
-                : (path.startsWith('integration-') ? 'integration/' : 'app-softpc/') + path;
+            const name = (path.startsWith('integration-') ? 'integration/' : 'app-softpc/') + path;
             assert(/^[\w-]+\/[\w.-]+\.exe$/i.test(name), 'Invalid test path: ' + path);
             assert(!sources.has(name) || sources.get(name) === source, 'Duplicate test output: ' + name);
             sources.set(name, source);
@@ -49,7 +43,7 @@ function record(run, bytes, count, copied) {
 }
 
 export function publishTests(tree, inventory, run, owners, inputs) {
-    const { tests, sources } = relocate(tree, inventory.tests, owners);
+    const { tests, sources } = relocate(tree, inventory.tests);
     const files = {};
     let copied = 0;
     directory('assets', true);
@@ -83,8 +77,8 @@ export function loadTests(tree, run, owners, inputs, inventory) {
     const manifest = JSON.parse(bytes);
     assert.equal(manifest.inputs, inputs, 'Test package inputs changed');
     assert(owners.every(owner => manifest.owners.includes(owner)), 'Test package scope missing');
-    const { tests, sources } = relocate(tree, inventory.tests, owners);
-    assert.deepEqual(tests, relocate(tree, manifest.tests, owners).tests, 'Test inventory changed');
+    const { tests, sources } = relocate(tree, inventory.tests);
+    assert.deepEqual(tests, relocate(tree, manifest.tests).tests, 'Test inventory changed');
     for (const dir of new Set([...sources.keys()].map(dirname))) directory(join('assets/test', dir), false);
     for (const [name, source] of sources) {
         const expected = manifest.files[name];

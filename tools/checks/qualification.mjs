@@ -67,14 +67,17 @@ assert.deepEqual(levelPlan('L1').unit, [...small.slice(1), 'app-softpc']);
 assert.deepEqual(levelPlan('L2').unit, []);
 assert.deepEqual(levelPlan('L2', 'L1').integration, ['desktop', 'native_audio']);
 assert.deepEqual(levelPlan('L0', 'L1', 'L2'), plan([...tests, ...units], 'full', []));
-const jobs = queue([...tests, ...units].reverse(), levelPlan('L2', 'L1', 'L0'));
+const appTests = tests.filter(t => t.name !== 'gate');
+const jobs = queue([...appTests].reverse(), plan(tests, 'full', []));
+assert.deepEqual(jobs.map(j => j.level), ['L1', 'L1', 'L2', 'L2']);
+assert.throws(() => queue(units, levelPlan('L0')), /lib/);
 const starts = jobs.map((j, i) => ' Start ' + (i + 1) + ': ' + j.name);
 verifyStarts(jobs, starts.join('\n'));
 assert.throws(() => verifyStarts(jobs, starts.slice(1).join('\n')), /Incomplete/);
 assert.throws(() => verifyStarts(jobs, starts.reverse().join('\n')), /Out-of-order/);
-const locked = structuredClone(tests);
+const locked = structuredClone(appTests);
 locked[0].properties.push({ name: 'RESOURCE_LOCK', value: ['interactive'] });
-assert.throws(() => queue(locked, plan(locked, 'full', [])));
+assert.throws(() => queue(locked, plan(tests, 'full', [])), /a_spc386/);
 
 const [cmake, candidate, object, stamp] = process.argv.slice(2);
 
@@ -86,12 +89,14 @@ try {
     mkdirSync('bin');
     writeFileSync('bin/test.exe', 'sample');
     const raw = { tests: [
+        ...units.slice(0, -1),
         { ...tests[0], command: [resolve('bin/test.exe')] },
         { ...tests[1], command: ['cmake', '-DPROGRAM=' + resolve('bin/test.exe'), '-P', 'lifetime.cmake'] }
     ] };
     const publish = () => publishTests(resolve('bin'), raw, pkg, layers, 'stamp');
     const load = (inputs = 'stamp') => loadTests(resolve('bin'), pkg, layers, inputs, raw);
     const installed = publish();
+    assert.equal(installed.tests.length, 2);
     assert.deepEqual(load(), installed);
     assert.equal(installed.tests[1].command[1], '-DPROGRAM=' + installed.tests[0].command[0]);
     assert.match(installed.tests[0].command[0], /assets\/test\/app-softpc\/test\.exe$/);
