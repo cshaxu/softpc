@@ -53,3 +53,15 @@ from the Git index. Staging the record fixed the link check.
 L0 follows layers.txt. L1 and L2 select the complete application unit
 and integration sets independently. Existing small and medium policies
 remain. Reversed command-line order L2 L1 selected 73 + 21 + 20.
+
+## P7 dispatch trial
+
+CTest 4.4.1, 254 mirrored registrations with scaled sleep processes.
+Single queue 6.365/6.325 s vs sequential stage barriers 7.874/7.872 s.
+After splitting independent checks, letting verification fill idle slots
+during long integrations gave 5.058/5.045 s vs verification first
+6.406/6.575 s. Requiring all checks to finish first reduced the dispatch
+advantage to 1.36 percent. Unordered historical scheduling was faster
+(4.467/4.436 s) but started L2 first. Use the ordered queue, eight slots,
+fresh history and verify actual starts. Preserve resource locks and
+dual slots. Earlier functional tiers have no lock or multi-slot jobs.

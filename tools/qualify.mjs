@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { handoff, inputRoots, mediaInputs } from './handoff.mjs';
 import { plan, reconcile, request, selection, layers } from './coverage.mjs';
 import { publishTests, loadTests } from './test_package.mjs';
-import { prepare, queue } from './test_queue.mjs';
+import { prepare, queue, verifyStarts } from './test_queue.mjs';
 
 const execute = promisify(execFile);
 const { RUN_DIR: run, CONFIGURE: preset } = process.env;
@@ -146,6 +146,7 @@ function tests(groups, jobs) {
         '--output-on-failure', '--no-tests=error', '--output-junit', xml]);
     writeFileSync(join(run, 'ctest.log'), output);
     console.log(output);
+    verifyStarts(jobs, output);
     reconcile(selected, read(xml));
     report.passed = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]));
     console.log(report.passed);
