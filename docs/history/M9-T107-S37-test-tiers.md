@@ -224,3 +224,7 @@ invalid tiers and both valid plans are tested. Both suites keep the
 same package, release, check and handoff rules. Inventory and time
 comparisons above explain the execution choice. No additional runtime
 performance claim.
+
+## P13 closure
+
+The owner accepted P1 through P12 at e74ecf42 and closed S37. T107 remains open.
