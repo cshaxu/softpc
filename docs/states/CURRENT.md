@@ -2,8 +2,7 @@
 
 ## Current Work
 
-No implementation subtask is active.
-Open task awaiting owner: T107.
+M9 T107 S37 [Test publication and scheduling](../proposals/test-tiers.md) active. Shared packages frozen.
 
 Owner accepted and closed [S36](../history/M9-T107-S36-mirror-review.md) at d08d2306. Public packages remain frozen.
 
@@ -77,3 +76,24 @@ Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/
 - [Td S32](../history/M9-Td-S32-delivery-rules.md) completed at cca49e63.
 
 - [Td S31](../history/M9-Td-S31-mirror-evidence.md) completed at 80e3befc.
+
+## M9 T107 S37 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner accepted S36 and approved P1 through P10. |
+| Objective | Publish tests separately, prepare isolated runs and schedule selected levels. |
+| Non-goals | No shared package, production or XP changes. No reduced checks. |
+| Reference Baseline | 9af34019, 254 registered names. |
+| Candidate Proposal | [Test publication and scheduling](../proposals/test-tiers.md) |
+| Files And ABI Surface | Repository tooling, App test packaging, documentation and release. No product ABI change. |
+| Applicable Rules | Task reading set, eight review criteria, registration and ownership. |
+| Verification | Isolated dispatch and verifier trials before optimization, level selection, stale publication, full three-tier delivery. |
+| Expected Markers | Exact selected names, no skips, two CPU profiles and native resource locks retained. |
+| Asset Needs | Coordinator owns build/run-* for this work and build/s37*, 4 GiB, 90 minutes, stop after five minutes idle. Preserve media and INIs. |
+| Reporting Requirements | Times, coverage, tradeoffs, failures and retries. |
+| Stop Conditions | Stop on reduced coverage or frozen source changes. |
+| Exit Criteria | Tested and published candidate, reviewed diff, remote check and cleanup. |
+| Original Owner Request | 准入T107 S37，按照你的建议依次执行P1至P10。采用多agent并行预研，保持公共十组件、生产代码和XP镜像冻结，严格落实八项质量规范，不降低任何有效测试和门禁覆盖。P7、P8先隔离实测，确认有收益后再实施。自行设定目标持续执行到全部完成，最后实测小中大五件套的耗时及覆盖变化。 |
+| Similar-Issue Sweep | All direct and script-driven test programs, verification helpers, resource locks and phased entry points. |
