@@ -28,6 +28,12 @@ export function request(entry, operation, args) {
         assert(['test', 'all'].includes(scope) && !names.length);
         return { scope, names, previous };
     }
+    if (!delivery && /^L[012]$/i.test(scope)) {
+        const levels = [scope, ...names].map(level => level.toUpperCase());
+        assert(levels.every(level => /^L[012]$/.test(level)) && new Set(levels).size === levels.length,
+            'Specify distinct levels L0, L1, L2');
+        return { scope: 'levels', names: levels, previous };
+    }
     const allowed = delivery ? ['small', 'medium', 'full'] : ['unit', 'small', 'integration', 'full'];
     if (delivery && ['build', 'publish'].includes(operation)) assert.equal(names.length, 0);
     else assert(allowed.includes(scope), 'Invalid scope: ' + scope);
@@ -65,6 +71,13 @@ function classify(tests, owners) {
 
 export function plan(tests, scope, names, owners = layers) {
     const groups = classify(tests, owners);
+    if (scope === 'levels') {
+        assert(!names.includes('L0') || owners.some(owner => owner !== 'app-softpc'), 'No L0 in selected scope');
+        const app = new Set(tests.filter(t => t.properties.some(p =>
+            p.name === 'LABELS' && p.value.includes('app-softpc'))).map(t => t.name));
+        groups.unit = groups.unit.filter(name => names.includes(app.has(name) ? 'L1' : 'L0'));
+        if (!names.includes('L2')) groups.integration = [];
+    }
     if (scope === 'medium') {
         assert(names.length && new Set(names).size === names.length, 'Specify unique integration cases');
         for (const name of names) assert(groups.integration.includes(name), 'Unknown integration: ' + name);

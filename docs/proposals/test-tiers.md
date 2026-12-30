@@ -47,3 +47,9 @@ registered command rather than assuming slashes denote executable cases.
 The first draft rejected this script. The corrected plan selected all
 233 cases in the unit tier. Its sole failure was a new proposal absent
 from the Git index. Staging the record fixed the link check.
+
+## P6 selection
+
+L0 follows layers.txt. L1 and L2 select the complete application unit
+and integration sets independently. Existing small and medium policies
+remain. Reversed command-line order L2 L1 selected 73 + 21 + 20.
