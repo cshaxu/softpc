@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S37 [Test publication and scheduling](../proposals/test-tiers.md) active. Shared packages frozen.
+M9 T107 S37 [Test publication and scheduling](../proposals/test-tiers.md) P1 through P10 delivered for owner review. Shared packages frozen.
 
 Owner accepted and closed [S36](../history/M9-T107-S36-mirror-review.md) at d08d2306. Public packages remain frozen.
 
@@ -31,6 +31,8 @@ Owner accepted and closed [S25](../history/M9-T107-S25-test-driver-costs.md) at 
 Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.md) at 8d0d13b7. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
 
 ## Current Technical Baseline
+
+M9 T107 S37 P10 [Test tiers](../proposals/test-tiers.md#p10-final-qualification) 233/233 small, 236/236 medium, 254/254 full. Native L0, App-only publication and queue.
 
 M9 T107 S36 P2 [PIC poll](../history/M9-T107-S36-mirror-review.md#p2-pic-ocw3-poll) full from app-softpc 114/114, 46.97 s technical delivery.
 

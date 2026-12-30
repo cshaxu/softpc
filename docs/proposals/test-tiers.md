@@ -83,3 +83,61 @@ binary publication, no-op refresh, stale inputs, modified executables and
 inventory drift. Existing release, layer and handoff negatives remain.
 The actual L0 run from emulator selected 50 units plus 20 checks and the
 L2 L1 run selected 73 units, 21 integrations and 20 checks.
+
+## P10 final qualification
+
+The release uses b87ddfa5 with only the generated product and final
+documentation pending. Global checks run once. L0 uses the shared build
+tree directly. The App queue admits all selected L1 before L2 without
+waiting for completion. No extra standalone build runs in day-to-day L0.
+
+Scope | Cases | Checks s | L0 s | App s | Test stage s | Wall s | Prior wall s
+--- | ---: | ---: | ---: | ---: | ---: | ---: | ---:
+L0 from emulator | 70 | 9.55 | 7.06 | - | 16.62 | 19.39 | -
+L1 | 93 | 8.88 | - | 7.52 | 16.43 | 18.77 | -
+L2 | 41 | 9.00 | - | 30.48 | 39.50 | 42.14 | -
+Full from app-softpc | 114 | 9.26 | - | 33.02 | 42.31 | 54.23 | -
+small | 233 | 10.98 | 10.81 | 9.28 | 31.09 | 41.80 | 28.20
+medium | 236 | 10.38 | 9.93 | 7.84 | 28.19 | 40.80 | 28.99
+full | 254 | 9.31 | 8.35 | 32.54 | 50.23 | 60.73 | 44.18
+
+Wall includes technical work through candidate recheck. Commit and push
+occur once for the final candidate. The prior warm test stages took
+16.69, 18.43 and 31.42 s respectively. The earlier first small run took
+24.67 s for tests and 39.77 s overall. Medium adds snapshot_cross_process,
+command_provider_smoke and runtime_smoke. Full retains seven desktop and
+three native audio cases. Standalone L1 and L2 numbers are separate
+measurements, not additive attribution of overlapping tests.
+
+### Eight checks
+
+1. Performance. Same cached x86 toolchain, no guest code changes.
+   Separate checks and native L0 lose overlap with App tests. Ordered
+   admission also defers long integrations. The two App-only queues
+   took 32.94 and 33.02 s versus 38.00 s for the two separate test spans
+   excluding checks. Single tier samples are not a stability guarantee.
+2. Complexity. Acorn AST over the union of changed JS files, one per
+   module and function including arrows plus branches, loops, catches,
+   logical expressions and non-default cases. Total 174 to 304, peak
+   13 to 14 at registration input selection. Qualification main 10 to
+   13. New package and dispatch modules total 31 and 28 with peaks 6
+   and 12. No product control flow changed.
+3. Ownership. Build publishes, coverage selects, package verifies and
+   relocates only App executables. CTest owns concurrency and locks.
+4. Simplicity. Zero src and test lines changed. Root CMake and tools
+   +343/-31 including 59 permanent self-test lines. No second test
+   registry or worker pool. Shared command adaptation removed.
+5. Dependencies. No shared or mirror edits, no new libraries. The
+   product-only path still needs no Node. Tests use local tooling,
+   checkout, generated programs and the matching Ninja graph.
+6. Correspondence. Compared the 254 names and labels to P1 and matched
+   each phase to its actual JUnit successes. Verified 52 distinct App
+   binaries against their hashes. Negative controls in P9.
+7. Execution. Reused inventory and both caches. Zero test binary copies
+   on final deliveries. The scoped guard blocked uncommitted global
+   tooling changes as intended. Retested after committing the runner.
+8. Consistency. Same selectors, registration and result checks across
+   entry points. App-only scope omits all shared units. The three
+   embedded positive exclusions still use their original global owners.
+
+Both published EXEs matched SHA-256 42493434dbb8ad9beb311cec062ba554f4d2f990611d84748f1d01f87a9cf3d3. Both INIs remained unchanged.
