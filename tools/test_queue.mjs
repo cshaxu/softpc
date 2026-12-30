@@ -2,6 +2,14 @@ import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+// Never return a failed run while the other CTest tree is still in use.
+export async function runSuites(shared, foundation, application) {
+    const results = await Promise.allSettled([shared(), foundation().then(application)]);
+    const failures = results.filter(r => r.status === 'rejected').map(r => r.reason);
+    if (failures.length === 1) throw failures[0];
+    if (failures.length) throw new AggregateError(failures, failures.map(e => e.message).join('\n'));
+}
+
 export function queue(tests, groups) {
     const pending = new Set(groups.integration);
     const jobs = [];

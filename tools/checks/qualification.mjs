@@ -1,4 +1,4 @@
-import { queue, verifyStarts } from '../test_queue.mjs';
+import { queue, runSuites, verifyStarts } from '../test_queue.mjs';
 import { publishTests, loadTests } from '../test_package.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -78,6 +78,25 @@ assert.throws(() => verifyStarts(jobs, starts.reverse().join('\n')), /Out-of-ord
 const locked = structuredClone(appTests);
 locked[0].properties.push({ name: 'RESOURCE_LOCK', value: ['interactive'] });
 assert.throws(() => queue(locked, plan(tests, 'full', [])), /a_spc386/);
+
+// A pending L0 must neither block App admission nor outlive a failed run.
+const order = [];
+await runSuites(async () => {
+    order.push('L0');
+    await new Promise(resolve => setImmediate(resolve));
+    order.push('done');
+}, async () => order.push('checks'), async () => order.push('app'));
+assert.deepEqual(order, ['L0', 'checks', 'app', 'done']);
+const fail = async () => { throw new Error('failed gate'); };
+const ok = async () => {};
+await assert.rejects(runSuites(async () => {
+    await new Promise(resolve => setImmediate(resolve));
+    order.push('joined');
+}, fail, assert.fail), /failed gate/);
+assert.equal(order.at(-1), 'joined');
+await assert.rejects(runSuites(fail, ok, ok), /failed gate/);
+await assert.rejects(runSuites(ok, ok, fail), /failed gate/);
+await assert.rejects(runSuites(fail, fail, assert.fail), AggregateError);
 
 const [cmake, candidate, object, stamp] = process.argv.slice(2);
 

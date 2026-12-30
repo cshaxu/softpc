@@ -7,7 +7,7 @@ import { join, resolve } from 'node:path';
 import { handoff, inputRoots, mediaInputs } from './handoff.mjs';
 import { plan, reconcile, request, selection, layers } from './coverage.mjs';
 import { publishTests, loadTests } from './test_package.mjs';
-import { prepare, queue, verifyStarts } from './test_queue.mjs';
+import { prepare, queue, runSuites, verifyStarts } from './test_queue.mjs';
 
 const execute = promisify(execFile);
 const { RUN_DIR: run, CONFIGURE: preset } = process.env;
@@ -135,11 +135,16 @@ function mediaDigests(media) {
     return Object.fromEntries(media.map(file => [file, hash(file)]));
 }
 
-function suite(name, directory, selected) {
+async function suite(name, directory, selected) {
     const path = suffix => join(run, name + suffix);
     writeFileSync(path('.txt'), selected.join('\n') + '\n');
-    const output = command('ctest.exe', ['--test-dir', directory, '--tests-from-file', path('.txt'),
-        '-j', String(buildPreset.jobs), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')]);
+    const args = ['--test-dir', directory, '--tests-from-file', path('.txt'),
+        '-j', String(buildPreset.jobs), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
+    const options = { windowsHide: true, maxBuffer: 32 << 20 };
+    const { stdout: output } = await execute('ctest.exe', args, options).catch(error => {
+        writeFileSync(path('.log'), error.stdout || error.message);
+        throw error;
+    });
     writeFileSync(path('.log'), output);
     console.log(output);
     reconcile(selected, read(path('.xml')));
@@ -158,10 +163,15 @@ async function tests(groups, published, raw) {
     }));
     assert.equal(shared.length + app.size, groups.unit.length + groups.integration.length, 'Incomplete plan');
     write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
-    await stage('prepare', () => prepare([...checks, ...jobs], run, report.product));
-    await stage('checks', () => suite('checks', run, groups.checks));
-    if (shared.length) await stage('L0', () => suite('L0', tree, shared));
-    if (jobs.length) verifyStarts(jobs, await stage('app', () => suite('app', run, [...app])));
+    await runSuites(
+        async () => shared.length && stage('L0', () => suite('L0', tree, shared)),
+        async () => {
+            await stage('prepare', () => prepare([...checks, ...jobs], run, report.product));
+            await stage('checks', () => suite('checks', run, groups.checks));
+        },
+        async () => {
+            if (jobs.length) verifyStarts(jobs, await stage('app', () => suite('app', run, [...app])));
+        });
     report.passed = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]));
     console.log(report.passed);
 }

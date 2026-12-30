@@ -130,7 +130,7 @@ Use `tools\Build.cmd --from app-softpc --no-pause` for the product alone.
 
 Tests reuse or refresh the local assets/test package and run in private
 build directories. They never install a product. L0 selects shared units,
-L1 application units and L2 application integrations. Checks always run. Selected L0 runs unchanged in the Ninja tree before L1/L2.
+L1 application units and L2 application integrations. Checks always run. Selected L0 runs in the Ninja tree alongside checks and the subsequent App queue.
 Only delivery updates both product destinations. Close both installed copies before
 delivery. See [qualification](docs/design/CODING.md#qualification) for
 native prerequisites, scope, recovery and the separate Git review.

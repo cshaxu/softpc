@@ -141,3 +141,33 @@ measurements, not additive attribution of overlapping tests.
    embedded positive exclusions still use their original global owners.
 
 Both published EXEs matched SHA-256 42493434dbb8ad9beb311cec062ba554f4d2f990611d84748f1d01f87a9cf3d3. Both INIs remained unchanged.
+
+## P11 parallel qualification
+
+The owner replaced the P10 global barrier. Finish the selected cached
+build and any required releases first. Start native L0 alongside the
+App foundation. Checks must succeed before App dispatch. Both branches
+settle before acceptance, even on failure. Each uses its own eight-slot
+CTest budget, so the combined peak may exceed eight processes. No shared
+test is republished or rescheduled in the App tree.
+
+Scope | Passed | L0 s | Checks s | App s | Overlapped tests s | P10 wall s | P11 wall s
+--- | ---: | ---: | ---: | ---: | ---: | ---: | ---:
+small | 233 | 10.49 | 11.40 | 9.17 | 20.61 | 41.80 | 32.04
+medium | 236 | 10.95 | 12.18 | 9.18 | 21.39 | 40.80 | 33.92
+full | 254 | 10.30 | 11.43 | 33.09 | 44.57 | 60.73 | 56.85
+
+One warm run per tier on each revision. Wall excludes Git. Concurrent
+durations overlap and host load varies. Verified exact JUnit lists,
+the independent 140 shared cases, 20 global checks, the 52-file App
+package and both product hashes and INIs. The unchanged medium sample
+adds the three P10 integrations.
+
+Same AST method on the three touched modules, total 194 to 213 with
+peak 13 unchanged. The new join function scores 3. Runner +26/-8 and
+qualification self-test +20/-1. No production, shared, mirror or test
+source change. The existing queue owns joining. The qualifier retains
+the two CTest trees and per-suite logs. No extra worker, polling or
+copied execution path. Permanent checks cover overlap, delayed join,
+foundation rejection, independent failures and combined rejection.
+All scopes reuse the same order, cache and resource contracts.
