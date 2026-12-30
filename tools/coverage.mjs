@@ -24,6 +24,10 @@ export function request(entry, operation, args) {
         assert(previous, 'Specify the preceding run directory name');
         if (operation === 'test') [scope = 'full', ...names] = names;
     }
+    if (entry === 'package') {
+        assert(['test', 'all'].includes(scope) && !names.length);
+        return { scope, names, previous };
+    }
     const allowed = delivery ? ['small', 'medium', 'full'] : ['unit', 'small', 'integration', 'full'];
     if (delivery && ['build', 'publish'].includes(operation)) assert.equal(names.length, 0);
     else assert(allowed.includes(scope), 'Invalid scope: ' + scope);

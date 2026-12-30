@@ -2,6 +2,28 @@ import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+function tier({ name, command }, props) {
+    if (props.LABELS.includes('checks')) return 'checks';
+    if (props.LABELS.includes('integration')) return 'L2';
+    if (props.LABELS.includes('app-softpc')) return 'L1';
+    if (!command.includes('-P') || command.at(-1).endsWith('/lifetime.cmake')) return 'L0';
+    assert(command.at(-1).endsWith('.cmake'), 'Unknown shared script driver: ' + name);
+    return 'verification';
+}
+
+export function queue(tests, groups) {
+    const selected = new Set(Object.values(groups).flat());
+    const jobs = [];
+    for (const test of tests) {
+        if (!selected.delete(test.name)) continue;
+        const props = Object.fromEntries(test.properties.map(p => [p.name, p.value]));
+        const level = tier(test, props);
+        jobs.push({ name: test.name, command: [...test.command], props, level });
+    }
+    assert.equal(selected.size, 0, 'Missing selected test');
+    return jobs;
+}
+
 function quote(value) {
     const text = Array.isArray(value) ? value.join(';') : String(value);
     assert(!text.includes(']==]'));

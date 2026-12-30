@@ -38,3 +38,12 @@ Every job has a new work directory under its run. Snapshot cross-process
 save initially failed because its explicit work directory did not exist.
 Creating it before dispatch fixed the issue. The L2 L1 trial passed
 114/114 including both package variants using private candidate copies.
+
+## P5 script ownership
+
+The four lifetime drivers remain functional L0. The frontend link
+script also has a slash in its name, so classification checks the
+registered command rather than assuming slashes denote executable cases.
+The first draft rejected this script. The corrected plan selected all
+233 cases in the unit tier. Its sole failure was a new proposal absent
+from the Git index. Staging the record fixed the link check.

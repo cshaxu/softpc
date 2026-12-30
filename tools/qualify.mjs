@@ -6,6 +6,8 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { handoff, inputRoots, mediaInputs } from './handoff.mjs';
 import { plan, reconcile, request, selection, layers } from './coverage.mjs';
+import { publishTests, loadTests } from './test_package.mjs';
+import { prepare, queue } from './test_queue.mjs';
 
 const execute = promisify(execFile);
 const { RUN_DIR: run, CONFIGURE: preset } = process.env;
@@ -63,13 +65,17 @@ function product() {
     return { exe, object, stamp, digest: hash(exe), compiled: hash(object) };
 }
 
+async function checkInner() {
+    process.env.SOFTPC_FROM = owners[0];
+    await stage('reuse', () => cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'app-softpc-check-inner'));
+}
+
 async function build() {
     await stage('configure', () => cmake('configure', '--preset', preset,
         '-DSOFTPC_NODE_EXECUTABLE:FILEPATH=' + process.execPath));
     const targets = [];
     if (owners.length !== layers.length) {
-        process.env.SOFTPC_FROM = owners[0];
-        await stage('reuse', () => cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'app-softpc-check-inner'));
+        await checkInner();
         targets.push('--target', 'app-softpc-tests', ...owners.slice(0, -1).map(k => 'test/' + k + '/all'));
     }
     const compile = name => stage(name, async () => {
@@ -106,10 +112,10 @@ function verifyReleases() {
     destinations.forEach((dir, i) => verify(dir, report.releases[i].ini, value));
 }
 
-async function publish() {
+async function publish(dirs = destinations) {
     const value = timestamp();
-    const before = destinations.map(ini);
-    const pending = destinations.map(async (dir, i) => {
+    const before = dirs.map(ini);
+    const pending = dirs.map(async (dir, i) => {
         const file = join(dir, 'softpc32.exe');
         const old = existsSync(file) && readFileSync(file);
         const stale = !!old && digest(old) !== report.product.digest;
@@ -121,7 +127,7 @@ async function publish() {
     const results = await Promise.allSettled(pending);
     report.releases = results.map((result, i) => {
         if (result.status === 'rejected') throw result.reason;
-        return { ...verify(destinations[i], before[i], value), staleRejected: result.value };
+        return { ...verify(dirs[i], before[i], value), staleRejected: result.value };
     });
 }
 
@@ -129,15 +135,17 @@ function mediaDigests(media) {
     return Object.fromEntries(media.map(file => [file, hash(file)]));
 }
 
-function tests(groups) {
-    const options = ['--test-dir', tree];
-    const selected = Object.values(groups).flat();
+function tests(groups, jobs) {
+    const options = ['--test-dir', run];
+    const selected = jobs.map(j => j.name);
     write('plan.json', groups);
     const list = join(run, 'selected.txt');
     const xml = join(run, 'results.xml');
     writeFileSync(list, selected.join('\n') + '\n');
-    execFileSync('ctest.exe', [...options, '--tests-from-file', list, '-j', String(buildPreset.jobs),
-        '--output-on-failure', '--no-tests=error', '--output-junit', xml], { stdio: 'inherit' });
+    const output = command('ctest.exe', [...options, '--tests-from-file', list, '-j', String(buildPreset.jobs),
+        '--output-on-failure', '--no-tests=error', '--output-junit', xml]);
+    writeFileSync(join(run, 'ctest.log'), output);
+    console.log(output);
     reconcile(selected, read(xml));
     report.passed = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]));
     console.log(report.passed);
@@ -172,25 +180,62 @@ function transfer(action, [id, ...params]) {
     return handoff(action, join('build', id), prior.git, params, media);
 }
 
+function inventory() {
+    return JSON.parse(command('ctest.exe', ['--test-dir', tree, '--show-only=json-v1']));
+}
+
+function identity() {
+    return [report.inputs, report.product.digest, process.execPath, process.version].join(':');
+}
+
+async function prepareTests(previous) {
+    if (previous) {
+        const raw = await stage('inventory', inventory);
+        write('inventory.json', raw.tests);
+        return loadTests(tree, run, report.owners, identity(), raw);
+    }
+    if (entry === 'test' && existsSync('assets/test/manifest.json')) {
+        if (owners.length !== layers.length && existsSync(layout)) await checkInner();
+        try {
+            report.product = product();
+            const raw = inventory();
+            const published = loadTests(tree, run, owners, identity(), raw);
+            write('inventory.json', raw.tests);
+            return published;
+        } catch (error) {
+            console.log('Refreshing test package:', error.message.split('\n')[0]);
+        }
+    }
+    report.product = await build();
+    const raw = await stage('inventory', inventory);
+    plan(raw.tests, 'full', [], report.owners);
+    write('inventory.json', raw.tests);
+    return stage('package', () => publishTests(tree, raw, run, report.owners, identity()));
+}
+
 async function main() {
     const { scope, names, previous } = request(entry, operation, args);
     report.git = command('git', ['rev-parse', 'HEAD']).trim();
-    if (!['unit', 'small', 'build', 'publish'].includes(scope))
-        await stage('supervisor', () => cmake('supervisor', '-P', 'tools/Headless-Run.cmake'));
     if (previous) resume(previous, operation === 'test' ? 'publish' : 'build');
-    else report.product = await build();
+    const { tests: published } = await prepareTests(previous);
     if (scope === 'build') return;
-    const { tests: inventory } = await stage('inventory', () =>
-        JSON.parse(command('ctest.exe', ['--test-dir', tree, '--show-only=json-v1'])));
-    write('inventory.json', inventory);
-    const groups = plan(inventory, scope, names, report.owners);
+    if (entry === 'package') {
+        if (scope === 'all') await stage('publish', () => publish(destinations.slice(0, 1)));
+        return;
+    }
+    const groups = plan(published, scope, names, report.owners);
     console.log('Coverage:', report.owners.join(' -> '));
+    if (groups.integration.length && scope !== 'publish')
+        await stage('supervisor', () => cmake('supervisor', '-P', 'tools/Headless-Run.cmake'));
     if (delivery && operation !== 'test') await stage('publish', publish);
     if (scope === 'publish') return;
     if (operation === 'test') verifyReleases();
     const media = mediaInputs(groups.integration);
     report.media = mediaDigests(media);
-    await stage('tests', () => tests(groups));
+    const jobs = queue(published, groups);
+    write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
+    await stage('prepare', () => prepare(jobs, run, report.product));
+    await stage('tests', () => tests(groups, jobs));
     assert.deepEqual(mediaDigests(media), report.media, 'Media changed during tests');
     assert.deepEqual(product(), report.product);
     assert.equal(await stage('recheck', inputs), report.inputs, 'Build inputs changed');
@@ -213,6 +258,7 @@ try {
     else await main();
     report.ok = true;
 } catch (error) {
+    if (error.stdout) writeFileSync(join(run, 'failure.log'), error.stdout);
     report.failure = error.message;
     console.error(error.message, error.stdout?.toString().slice(-2000) ?? '');
     process.exitCode = error.status || Number(error.code) || 1;
