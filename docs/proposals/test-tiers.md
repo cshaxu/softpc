@@ -74,3 +74,12 @@ a missing EXE. Also rejected missing gate, duplicate invocation and wrong
 selector. Reuse the raw list within this run only. Keep all nine C-VID
 build probes through CMake. Direct Ninja reduced median from 9.371 to
 8.789 s but no longer tested the same driver.
+
+## P9 permanent checks
+
+The qualification fixture now covers explicit and reversed levels,
+missing levels, unavailable slots, incomplete and reversed starts, shared
+binary publication, no-op refresh, stale inputs, modified executables and
+inventory drift. Existing release, layer and handoff negatives remain.
+The actual L0 run from emulator selected 50 units plus 20 checks and the
+L2 L1 run selected 73 units, 21 integrations and 20 checks.

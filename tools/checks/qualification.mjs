@@ -1,3 +1,5 @@
+import { queue, verifyStarts } from '../test_queue.mjs';
+import { publishTests, loadTests } from '../test_package.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -52,10 +54,62 @@ assert.throws(() => reconcile(small, result));
 assert.throws(() => reconcile(['gate'], result.replace('run', 'notrun')));
 assert.throws(() => reconcile(['gate'], result.replace('/>', '><failure/></testcase>')));
 
+// Explicit levels are sets. CLI order cannot move an integration before a unit.
+const levelPlan = (...args) => {
+    const { scope, names } = request('test', args[0], args.slice(1));
+    return plan([...tests, ...units], scope, names);
+};
+assert.throws(() => plan(tests, 'levels', ['L0']), /Missing L0/);
+assert.throws(() => levelPlan('L0', 'l0'));
+assert.throws(() => levelPlan('L2', 'L3'));
+assert.deepEqual(levelPlan('L0').unit, layers.slice(0, -1));
+assert.deepEqual(levelPlan('L1').unit, [...small.slice(1), 'app-softpc']);
+assert.deepEqual(levelPlan('L2').unit, []);
+assert.deepEqual(levelPlan('L2', 'L1').integration, ['desktop', 'native_audio']);
+assert.deepEqual(levelPlan('L0', 'L1', 'L2'), plan([...tests, ...units], 'full', []));
+const jobs = queue([...tests, ...units].reverse(), levelPlan('L2', 'L1', 'L0'));
+const starts = jobs.map((j, i) => ' Start ' + (i + 1) + ': ' + j.name);
+verifyStarts(jobs, starts.join('\n'));
+assert.throws(() => verifyStarts(jobs, starts.slice(1).join('\n')), /Incomplete/);
+assert.throws(() => verifyStarts(jobs, starts.reverse().join('\n')), /Out-of-order/);
+const locked = structuredClone(tests);
+locked[0].properties.push({ name: 'RESOURCE_LOCK', value: ['interactive'] });
+assert.throws(() => queue(locked, plan(locked, 'full', [])));
+
 const [cmake, candidate, object, stamp] = process.argv.slice(2);
 
 // A valid path list must describe all tested inputs, not just selected files.
 const root = process.cwd();
+const pkg = mkdtempSync(resolve('published-'));
+try {
+    process.chdir(pkg);
+    mkdirSync('bin');
+    writeFileSync('bin/test.exe', 'sample');
+    const raw = { tests: [
+        { ...tests[0], command: [resolve('bin/test.exe')] },
+        { ...tests[1], command: ['cmake', '-DPROGRAM=' + resolve('bin/test.exe'), '-P', 'lifetime.cmake'] }
+    ] };
+    const publish = () => publishTests(resolve('bin'), raw, pkg, layers, 'stamp');
+    const load = (inputs = 'stamp') => loadTests(resolve('bin'), pkg, layers, inputs, raw);
+    const installed = publish();
+    assert.deepEqual(load(), installed);
+    assert.equal(installed.tests[1].command[1], '-DPROGRAM=' + installed.tests[0].command[0]);
+    assert.match(installed.tests[0].command[0], /assets\/test\/app-softpc\/test\.exe$/);
+    publish();
+    const { count, copied } = JSON.parse(readFileSync('test-package.json'));
+    assert.equal(count, 1);
+    assert.equal(copied, 0);
+    assert.throws(() => load('changed'), /inputs changed/);
+    writeFileSync(installed.tests[0].command[0], 'altered');
+    assert.throws(() => load(), /Stale test executable/);
+    publish();
+    assert.deepEqual(load(), installed);
+    raw.tests.pop();
+    assert.throws(() => load(), /inventory changed/);
+} finally {
+    process.chdir(root);
+    rmSync(pkg, { recursive: true, force: true });
+}
 const repo = mkdtempSync(resolve('handoff-'));
 const environment = process.env;
 try {

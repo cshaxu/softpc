@@ -75,7 +75,10 @@ export function plan(tests, scope, names, owners = layers) {
         assert(!names.includes('L0') || owners.some(owner => owner !== 'app-softpc'), 'No L0 in selected scope');
         const app = new Set(tests.filter(t => t.properties.some(p =>
             p.name === 'LABELS' && p.value.includes('app-softpc'))).map(t => t.name));
-        groups.unit = groups.unit.filter(name => names.includes(app.has(name) ? 'L1' : 'L0'));
+        const level = name => app.has(name) ? 'L1' : 'L0';
+        for (const tier of names)
+            if (tier !== 'L2') assert(groups.unit.some(name => level(name) === tier), 'Missing ' + tier);
+        groups.unit = groups.unit.filter(name => names.includes(level(name)));
         if (!names.includes('L2')) groups.integration = [];
     }
     if (scope === 'medium') {

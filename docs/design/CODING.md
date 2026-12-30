@@ -178,13 +178,25 @@ for tool versions, build logs, exit status and applicable test plans and results
 
 | Command in tools | Result |
 | --- | --- |
-| `build.cmd --no-pause` | Product target only, no tests or installation. |
-| `test.cmd small` or `test.cmd unit` | Build all tests and candidate, run unit and checks. |
+| `build.cmd --no-pause` | Publish the product to assets/binary only. |
+| `build.cmd test --no-pause` | Build the candidate and publish local test executables to assets/test. |
+| `build.cmd all --no-pause` | Both local packages, no test execution. |
+| `test.cmd L0 L1 L2` | Any nonempty subset of shared units, application units and application integration, plus checks. |
+| `test.cmd small` or `test.cmd unit` | Reuse or refresh tests and candidate, run unit and checks. |
 | `test.cmd integration` | Same build, integration and checks. |
-| `test.cmd` or `test.cmd full` | Same build, entire inventory without release. |
+| `test.cmd` or `test.cmd full` | Same build, entire inventory without product installation. |
 | `delivery.cmd small` | Two cached builds, two releases, unit and checks. |
 | `delivery.cmd medium NAME ...` | Small plus explicit task-selected integration names. |
 | `delivery.cmd` or `delivery.cmd full` | Two cached builds, two releases and entire inventory. |
+
+The generated assets/test package is local to the checkout and Ninja tree.
+It is excluded from Git. Publish one copy per target, including helpers,
+then replace the manifest. Validate inputs, coverage, commands and executable
+digests on reuse. A partial refresh cannot claim a larger scope.
+Use per-case directories under the run for writable inputs and outputs.
+CTest admits functional tests in L0, L1, L2 order without completion barriers.
+Independent checks may overlap. Keep eight slots, resource locks, multi-slot
+reservations and timeouts. Verify starts and exact JUnit membership.
 
 For bounded changes Codex passes `--from OWNER` with the innermost
 changed owner in [build order](../../tools/layers.txt). Use, for example,

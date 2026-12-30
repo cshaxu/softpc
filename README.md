@@ -107,14 +107,17 @@ The original serial and printer controllers can write to files configured with
 
 Double-click [tools/Build.cmd](tools/Build.cmd) for a cached x86 product
 build. Use `tools\build.cmd --no-pause` for automation. It refreshes the
-embedded timestamp and leaves the EXE in the build tree's `package/`
-directory. It runs no tests and changes neither installed copy.
+embedded timestamp and publishes assets/binary/softpc32.exe without tests.
+Use the test or all argument to publish tests only or both local packages.
 
 Put Kitware CMake and CTest 4.4.1, Ninja, ccache with command-line
 `KEY=VALUE` support, `i686-w64-mingw32-gcc`, matching resource compiler
 and binutils on PATH. Tests and delivery also need Node.js and Git.
 
 ```bat
+tools\build.cmd all --no-pause
+tools\test.cmd L0 --from emulator
+tools\test.cmd L1 L2
 tools\test.cmd small
 tools\test.cmd
 tools\delivery.cmd
@@ -125,8 +128,10 @@ To reuse unchanged inner layers, append `--from OWNER`, for example
 [owner](tools/layers.txt). Its consumers and repository checks stay included.
 Use `tools\Build.cmd --from app-softpc --no-pause` for the product alone.
 
-By default tests build all test programs and run the selected suite against the
-candidate. Only delivery publishes. Close both installed copies before
+Tests reuse or refresh the local assets/test package and run in private
+build directories. They never install a product. L0 selects shared units,
+L1 application units and L2 application integrations. Checks always run.
+Only delivery updates both product destinations. Close both installed copies before
 delivery. See [qualification](docs/design/CODING.md#qualification) for
 native prerequisites, scope, recovery and the separate Git review.
 [CMakePresets.json](CMakePresets.json) is the exact command/configuration source.
