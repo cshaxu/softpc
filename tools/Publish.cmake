@@ -1,5 +1,8 @@
 cmake_minimum_required(VERSION 3.23)
 
+if(NOT DEFINED WORK AND DEFINED ENV{RUN_DIR})
+    set(WORK "$ENV{RUN_DIR}/transaction0")
+endif()
 foreach(directory IN ITEMS DEST WORK)
     if(WIN32)
         string(REPLACE "\\" "/" ${directory} "${${directory}}")

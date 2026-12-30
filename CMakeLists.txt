@@ -314,6 +314,11 @@ set_target_properties(app-softpc-product PROPERTIES
     OUTPUT_NAME "${SOFTPC_LAUNCHER_NAME}"
     RUNTIME_OUTPUT_DIRECTORY "${SOFTPC_OUTPUT_DIRECTORY}")
 
+add_custom_target(app-softpc-publish-product
+    COMMAND "${CMAKE_COMMAND}" "-DDEST=${CMAKE_SOURCE_DIR}/assets/binary"
+        "-DCANDIDATE32=$<TARGET_FILE:app-softpc-product>"
+        -P "${CMAKE_SOURCE_DIR}/tools/Publish.cmake"
+    DEPENDS app-softpc-product VERBATIM)
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/product-$<CONFIG>.txt" CONTENT
 "$<TARGET_FILE:app-softpc-product>
 $<TARGET_OBJECTS:app-softpc-product-entry>
@@ -1015,8 +1020,8 @@ target_include_directories(integration-app-softpc-test-package-smoke PRIVATE src
 target_link_libraries(integration-app-softpc-test-package-smoke PRIVATE lib-base lib-storage lib-ini)
 add_dependencies(integration-app-softpc-test-package-smoke app-softpc-product)
 target_compile_definitions(integration-app-softpc-test-package-smoke PRIVATE
-    SOFTPC_PACKAGE_DIRECTORY="${SOFTPC_OUTPUT_DIRECTORY}"
-    SOFTPC_PACKAGE_EXECUTABLE="${SOFTPC_OUTPUT_DIRECTORY}/${SOFTPC_LAUNCHER_NAME}.exe"
+    SOFTPC_PACKAGE_DIRECTORY="."
+    SOFTPC_PACKAGE_EXECUTABLE="./${SOFTPC_LAUNCHER_NAME}.exe"
     SOFTPC_PACKAGE_MEDIA_DIRECTORY="${CMAKE_CURRENT_SOURCE_DIR}/assets/media")
 if(WIN32)
     target_link_libraries(integration-app-softpc-test-package-smoke PRIVATE user32)
@@ -1030,7 +1035,7 @@ set_tests_properties("integration/app-softpc/package_smoke" "integration/app-sof
     LABELS "integration;app-softpc;desktop;x86"
     TIMEOUT 105
     RESOURCE_LOCK "softpc-package-desktop"
-    WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}")
+    WORKING_DIRECTORY "${SOFTPC_OUTPUT_DIRECTORY}")
 
 set(SOFTPC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 include(tools/checks/build_ownership.cmake)

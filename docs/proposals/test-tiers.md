@@ -12,3 +12,12 @@ shared script drivers as 39 package checks and four lifetime tests.
 Keep original CTest identities and registration labels. Require JUnit
 names and successful status for every selected case. Audit each direct
 program and script program argument against the source inventory.
+
+## P2 production publication
+
+The product-only Ninja target delegates to Publish.cmake with a transaction
+under the active run and no Node dependency. The src build refreshed the
+stamp and verified assets/binary/softpc32.exe (c8deb1b1). The test build
+used the same toolchain without installing the product. Package smoke tests
+use their working directory so a fresh candidate and overlay INI can be
+placed together. No production source changed.
