@@ -21,3 +21,13 @@ stamp and verified assets/binary/softpc32.exe (c8deb1b1). The test build
 used the same toolchain without installing the product. Package smoke tests
 use their working directory so a fresh candidate and overlay INI can be
 placed together. No production source changed.
+
+## P3 test package
+
+CTest supplies the only registration list. Of 254 cases the package
+needs 153 distinct EXEs, including programs passed to script drivers.
+A clean isolated publication wrote 153, repeat wrote zero, corruption
+of one file led to one replacement. Missing names, wrong scope, input
+change and a redirected directory failed validation. The package retains
+source commands to compare with current CTest and derives published paths
+from target paths, including shared device tests. No directory glob.

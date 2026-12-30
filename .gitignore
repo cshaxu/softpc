@@ -1,4 +1,5 @@
 /build/
+/assets/test/
 /softpc-*-smoke.img
 
 # Only the 34 expanded C-VID units.
