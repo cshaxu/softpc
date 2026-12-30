@@ -120,6 +120,7 @@ tools\test.cmd L0 --from emulator
 tools\test.cmd L1 L2
 tools\test.cmd small
 tools\test.cmd
+tools\delivery.cmd small
 tools\delivery.cmd
 ```
 
@@ -131,6 +132,7 @@ Use `tools\Build.cmd --from app-softpc --no-pause` for the product alone.
 Tests reuse or refresh the local assets/test package and run in private
 build directories. They never install a product. L0 selects shared units,
 L1 application units and L2 application integrations. Checks always run. Selected L0 runs in the Ninja tree alongside checks and the subsequent App queue.
+Delivery offers small (小全套) and full (大全套, default).
 Only delivery updates both product destinations. Close both installed copies before
 delivery. See [qualification](docs/design/CODING.md#qualification) for
 native prerequisites, scope, recovery and the separate Git review.

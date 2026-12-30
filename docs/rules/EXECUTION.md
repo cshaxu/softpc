@@ -116,9 +116,8 @@ impact, explicit whole-repository requests and numeric T closure.
 Apply these tiers within that declared scope. Always retain repository gates.
 Report layered results separately from global qualification.
 
-- Small five (小五件套): full cached build, publication, all unit tests, commit and push.
-- Medium five (中五件套): small five plus targeted integration tests.
-- Large five (大五件套): small five plus all integration tests.
+- Small suite (小全套) — full cached build, publication, all unit tests, commit and push.
+- Full suite (大全套) — small suite plus all integration tests.
 
 Use the [qualification recipe](../design/CODING.md#qualification) for the
 complete x86 build including tests. Exercise both supported guest CPU
@@ -126,14 +125,13 @@ profiles where applicable. The x64 test supervisor is a host tool only.
 Use execution-class labels to distinguish unit and integration coverage;
 background-safe tests are not automatically unit tests. Verify the shared
 import without desktop or audio dependencies. Verify native drivers in
-the importing repository under their integration resource locks. Name targeted
-integration cases and report passed, failed and unrun coverage accurately.
+the importing repository under their integration resource locks. Report
+passed, failed and unrun coverage accurately.
 Every tier retains required gates, actual-diff self-review and artifact checks.
 
 Use `tools/delivery.cmd` for qualification. The default is full. Small
-and full select the corresponding tiers above. For medium, the
-executor selects and records exact integration names from the task's
-affected paths. Standalone tests do not establish publication. Before
+and full select the corresponding tiers above. Standalone tests do not establish
+publication. Before
 delivery tests, prove consecutive cached builds refreshed the timestamp
 object, reject stale publication and verify the same fresh candidate at
 both destinations by digest and embedded timestamp. Preserve both INIs.
@@ -147,8 +145,8 @@ substitute a background preset for full coverage.
 
 Technical success grants no Git authority. Review the actual diff against
 the authorized path list and message, exclude unrelated or mixed changes,
-and verify the reviewed tree, commit and remote ref. Report a five-step
-delivery only after all five steps succeed.
+and verify the reviewed tree, commit and remote ref. Report a completed suite
+delivery only after all required steps succeed.
 
 ## Numeric task closure
 
@@ -175,7 +173,7 @@ If a correction needs expanded authority, record the blocker and obtain
 an owner decision before closing. Track genuinely unrelated findings
 under the similar-issue rule. Do not defer a failed T criterion to TODO.
 
-Run the **large five (大五件套)** on the final corrected candidate for
+Run the **full suite (大全套)** on the final corrected candidate for
 every numeric T, regardless of earlier P or S tiers. A final S run counts
 only if it covers that same final candidate and every T-level requirement.
 Repeat after any change affecting the build, behavior, tests or package.

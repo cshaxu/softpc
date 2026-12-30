@@ -185,9 +185,8 @@ for tool versions, build logs, exit status and applicable test plans and results
 | `test.cmd small` or `test.cmd unit` | Reuse or refresh tests and candidate, run unit and checks. |
 | `test.cmd integration` | Same build, integration and checks. |
 | `test.cmd` or `test.cmd full` | Same build, entire inventory without product installation. |
-| `delivery.cmd small` | Two cached builds, two releases, unit and checks. |
-| `delivery.cmd medium NAME ...` | Small plus explicit task-selected integration names. |
-| `delivery.cmd` or `delivery.cmd full` | Two cached builds, two releases and entire inventory. |
+| `delivery.cmd small` | 小全套 · Two cached builds, two releases, unit and checks. |
+| `delivery.cmd` or `delivery.cmd full` | 大全套 · Two cached builds, two releases and entire inventory. |
 
 The generated assets/test package is local to the checkout and Ninja tree.
 It is excluded from Git. Publish one copy per target, including helpers,
@@ -218,7 +217,7 @@ For separate phases call `delivery.cmd build`, then
 `delivery.cmd publish run-N-N` with the build run name, then
 `delivery.cmd test run-N-N [small or full]` with the **publish** run name.
 Set `--from` at build time. Later phases inherit that scope.
-Use `medium NAME ...` for targeted coverage. Omitted scope means full.
+Omitted scope means full.
 Reusing a phase requires the same Git base, inputs and compiled product.
 Close both installed executables before publication. A failure in either
 independent transaction stops qualification. Preserve interrupted journals.
@@ -249,8 +248,7 @@ published files after commit, then runs the same push checks. If push
 fails, inspect the local commit before using the separate push command.
 
 Use the same technical run name throughout. Push checks the remote branch
-before and after updating it. A local verification alone is not a five-step
-delivery. After recording the evidence use the
+before and after updating it. Local verification alone does not complete delivery. After recording the evidence use the
 [cleanup procedure](../rules/EXECUTION.md#changed-path-accounting-and-build-hygiene).
 
 ### Native prerequisites and manual diagnostics

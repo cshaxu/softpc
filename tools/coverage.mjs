@@ -14,6 +14,9 @@ export function selection(args) {
     return { args: args.slice(0, index).concat(args.slice(index + 2)), owners: scopes[first] };
 }
 
+const suites = ['small', 'full'];
+const testScopes = [...suites, 'unit', 'integration'];
+
 export function request(entry, operation, args) {
     const delivery = entry === 'delivery';
     let previous = null;
@@ -34,10 +37,10 @@ export function request(entry, operation, args) {
             'Specify distinct levels L0, L1, L2');
         return { scope: 'levels', names: levels, previous };
     }
-    const allowed = delivery ? ['small', 'medium', 'full'] : ['unit', 'small', 'integration', 'full'];
-    if (delivery && ['build', 'publish'].includes(operation)) assert.equal(names.length, 0);
-    else assert(allowed.includes(scope), 'Invalid scope: ' + scope);
-    assert.equal(scope === 'medium', names.length > 0, 'Only medium takes integration names');
+    const phases = delivery && ['build', 'publish'].includes(operation);
+    const allowed = delivery ? suites : testScopes;
+    assert(phases || allowed.includes(scope), 'Invalid scope: ' + scope);
+    assert.equal(names.length, 0, 'Unexpected suite arguments');
     return { scope, names, previous };
 }
 
@@ -70,6 +73,7 @@ function classify(tests, owners) {
 }
 
 export function plan(tests, scope, names, owners = layers) {
+    assert([...testScopes, 'levels', 'publish'].includes(scope), 'Invalid test plan');
     const groups = classify(tests, owners);
     if (scope === 'levels') {
         assert(!names.includes('L0') || owners.some(owner => owner !== 'app-softpc'), 'No L0 in selected scope');
@@ -80,11 +84,6 @@ export function plan(tests, scope, names, owners = layers) {
             if (tier !== 'L2') assert(groups.unit.some(name => level(name) === tier), 'Missing ' + tier);
         groups.unit = groups.unit.filter(name => names.includes(level(name)));
         if (!names.includes('L2')) groups.integration = [];
-    }
-    if (scope === 'medium') {
-        assert(names.length && new Set(names).size === names.length, 'Specify unique integration cases');
-        for (const name of names) assert(groups.integration.includes(name), 'Unknown integration: ' + name);
-        groups.integration = names;
     }
     if (scope === 'small' || scope === 'unit') groups.integration = [];
     if (scope === 'integration') groups.unit = [];

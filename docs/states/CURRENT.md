@@ -2,7 +2,7 @@
 
 ## Current Work
 
-M9 T107 S37 [Test publication and scheduling](../proposals/test-tiers.md) P11 delivered for owner review. Shared packages frozen.
+M9 T107 S37 [Test publication and scheduling](../proposals/test-tiers.md) P12 delivered for owner review. Shared packages frozen.
 
 Owner accepted and closed [S36](../history/M9-T107-S36-mirror-review.md) at d08d2306. Public packages remain frozen.
 
@@ -31,6 +31,8 @@ Owner accepted and closed [S25](../history/M9-T107-S25-test-driver-costs.md) at 
 Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.md) at 8d0d13b7. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
 
 ## Current Technical Baseline
+
+M9 T107 S37 P12 [Two suites](../proposals/test-tiers.md#p12-two-suites-and-early-l0-trial) small 233/233 and full 254/254. Keep P11 scheduling after the isolated comparison.
 
 M9 T107 S37 P11 [Parallel qualification](../proposals/test-tiers.md#p11-parallel-qualification) 233/233 small, 236/236 medium, 254/254 full. Native L0 overlaps App preparation and dispatch.
 
@@ -84,14 +86,14 @@ Previous global baseline M9 T107 S30 P1 Windows x86 SPC386 and SPC486. Full 254/
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S36 and approved P1 through P10 and the P11 parallel follow-up. |
-| Objective | Publish only App tests. Finish the build first. Run native scoped L0 alongside checks followed by eight-slot L1/L2. Join both before reporting. |
+| Admission And Approval | Owner accepted S36 and approved P1 through P10 and P11. Owner approved P12 with a direct exception for the two suite rules. |
+| Objective | Publish only App tests. Test earlier native L0 against P11 before adoption. Retain only small and full delivery. Join both before reporting. |
 | Non-goals | No shared package, production or XP changes. No reduced checks. |
 | Reference Baseline | 9af34019, 254 registered names. |
 | Candidate Proposal | [Test publication and scheduling](../proposals/test-tiers.md) |
 | Files And ABI Surface | Repository tooling, App test packaging, documentation and release. No product ABI change. |
 | Applicable Rules | Task reading set, eight review criteria, registration and ownership. |
-| Verification | Isolated dispatch and verifier trials before optimization, level selection, stale publication, full three-tier delivery. |
+| Verification | Isolated dispatch and verifier trials before optimization, level selection, stale publication, both current delivery suites. |
 | Expected Markers | Exact selected names, no skips, two CPU profiles and native resource locks retained. |
 | Asset Needs | Coordinator owns build/run-* for this work and build/s37*, 4 GiB, 90 minutes, stop after five minutes idle. Preserve media and INIs. |
 | Reporting Requirements | Times, coverage, tradeoffs, failures and retries. |

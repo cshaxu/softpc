@@ -171,3 +171,56 @@ the two CTest trees and per-suite logs. No extra worker, polling or
 copied execution path. Permanent checks cover overlap, delayed join,
 foundation rejection, independent failures and combined rejection.
 All scopes reuse the same order, cache and resource contracts.
+
+## P12 two suites and early L0 trial
+
+The owner approved updating the execution and coding rules within S37.
+Only small and full remain. Historical medium results above describe the
+earlier implementation. The command, phased command and plan reject that
+retired selection. Test-only level selection remains independent.
+
+### Isolated timing
+
+At bbf7da26, ran ABBA then BAAB on the same warm x86 Ninja and ccache
+tree. A used P11. B built the five registered test target groups first,
+then ran original L0 concurrently with the remaining cached builds,
+publication and App foundation. No concurrent Ninja writers. Redirected
+both releases and the App test package under build. Timed Node entry to
+recheck without the batch launcher and Git handoff. Identical selection
+files and passing JUnit results in each trial, 140 + 20 + 73.
+
+Seconds | A | B
+--- | --- | ---
+Wall samples | 30.316, 28.785, 26.178, 26.494 | 29.880, 28.286, 28.485, 29.236
+Median | 27.639 | 28.861
+Median excluding App test duration | 18.951 | 20.893
+Two cached build calls, median | 3.534 | 4.204
+Publication, median | 1.172 | 1.409
+L0, median | 9.519 | 9.589
+Checks, median | 10.253 | 10.342
+
+P11 finished L0 within the checks interval in every trial. Earlier
+execution exposed extra provider build and inventory work. Build and
+publish also took longer in this sample. No demonstrated net benefit.
+Retain P11, including failure joining.
+The experiment covers warm small delivery only.
+
+### Final evidence and eight criteria
+
+Suite | Passed | L0 s | Checks s | App s | Tests s | Technical wall s
+--- | ---: | ---: | ---: | ---: | ---: | ---:
+small | 233/233 | 11.26 | 11.91 | 8.10 | 20.04 | 30.50
+full | 254/254 | 9.50 | 10.72 | 33.03 | 43.81 | 54.23
+
+Both releases matched 05848399561dad1c03bf716dd2974743ff786af29a9f721917870629966e798d. Both INIs were preserved. Git handoff is separate.
+
+Same AST measure on coverage and its qualification fixture. The planner
+drops from 12 to 9, runner module total 61 to 58, fixture 70 to 74,
+combined peak stays 12. Selector +8/-9 and permanent checks +8/-4.
+No changes under src or test. Scope ownership stays with coverage,
+which shares the two suite names. No new target, dependency, alias,
+worker or product branch. Selection, split phases, missing arguments,
+invalid tiers and both valid plans are tested. Both suites keep the
+same package, release, check and handoff rules. Inventory and time
+comparisons above explain the execution choice. No additional runtime
+performance claim.

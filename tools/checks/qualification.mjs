@@ -11,8 +11,11 @@ import { plan, reconcile, request, selection, layers } from '../coverage.mjs';
 assert.throws(() => request('test', 'publish', []));
 assert.throws(() => request('delivery', 'medium', []));
 assert.throws(() => request('delivery', 'test', ['run-1-2', 'build']));
-assert.deepEqual(request('delivery', 'test', ['run-1-2', 'medium', 'audio']),
-    { previous: 'run-1-2', scope: 'medium', names: ['audio'] });
+assert.throws(() => request('delivery', 'medium', ['audio']), /Invalid scope/);
+assert.throws(() => request('delivery', 'test', ['run-1-2', 'medium', 'audio']), /Invalid scope/);
+assert.throws(() => request('delivery', 'small', ['audio']), /Unexpected suite/);
+assert.deepEqual(request('delivery', 'test', ['run-1-2', 'full']),
+    { previous: 'run-1-2', scope: 'full', names: [] });
 assert.throws(() => request('test', 'commit', []));
 assert.throws(() => request('delivery', 'publish', []));
 const tests = ['unit', 'unit', 'checks', 'integration', 'integration'].map((kind, i) => ({
@@ -24,7 +27,8 @@ const select = (scope, ...names) => Object.values(plan(tests, scope, names)).fla
 const small = ['gate', 'a_spc386', 'a_spc486'];
 assert.deepEqual(select('small'), small);
 assert.deepEqual(select('unit'), small);
-assert.deepEqual(select('medium', 'desktop'), [...small, 'desktop']);
+assert.throws(() => select('medium', 'desktop'), /Invalid test plan/);
+assert.deepEqual(select('publish'), select('full'));
 assert.deepEqual(select('full'), [...small, 'desktop', 'native_audio']);
 assert.deepEqual(select('integration'), ['gate', 'desktop', 'native_audio']);
 assert.throws(() => select('medium', 'gate'));
@@ -42,7 +46,7 @@ for (const [index, owner] of layers.entries()) {
     assert.deepEqual(groups.integration, ['desktop', 'native_audio']);
 }
 assert.throws(() => selection(['--from', 'unknown']));
-assert.throws(() => plan([...tests, inner], 'medium', ['inner'], ['app-softpc']), /Shared integration/);
+assert.throws(() => plan([...tests, inner], 'full', [], ['app-softpc']), /Shared integration/);
 for (const label of ['desktop', 'native_audio']) {
     const native = { ...tests[0], name: 'misplaced', properties: [{ name: 'LABELS', value: ['unit', 'app-softpc', label] }] };
     assert.throws(() => plan([...tests, native], 'small', []), /Native resource outside integration/);

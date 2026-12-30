@@ -218,8 +218,8 @@ authorized mirror boundary or replace task admission.
 ## Test registration and qualification checks
 
 The test entry defaults to full. Small selects every in-scope unit and all repository checks.
-Full adds every in-scope integration. A targeted integration selection must name
-registered integration cases explicitly when qualifying a medium delivery.
+Full adds every in-scope integration. Delivery accepts only small and full.
+Targeted checks do not replace either suite.
 Use a single layer order for target and test selection. Require a unique owner
 for component cases and preserve scope across delivery phases. Reject any
 attempt to exclude a changed inner owner or request an out-of-scope case.
