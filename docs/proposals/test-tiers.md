@@ -31,3 +31,10 @@ of one file led to one replacement. Missing names, wrong scope, input
 change and a redirected directory failed validation. The package retains
 source commands to compare with current CTest and derives published paths
 from target paths, including shared device tests. No directory glob.
+
+## P4 test workspace
+
+Every job has a new work directory under its run. Snapshot cross-process
+save initially failed because its explicit work directory did not exist.
+Creating it before dispatch fixed the issue. The L2 L1 trial passed
+114/114 including both package variants using private candidate copies.
