@@ -52,20 +52,6 @@ lib_test_register(emulator product/monitor emulator-product-monitor)
 lib_test_register(emulator product/machine emulator-machine kvm-base)
 target_sources(emulator-test-product-machine PRIVATE product/machine_fixture.c)
 
-# Session owns the combination of the KVM and Console Broker interfaces.
-# Link only. The map verifies archive extraction without starting a host UI.
-if(lib_test_desktop AND CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_GENERATOR STREQUAL "Ninja")
-    set(frontend emulator-test-session-frontend-link)
-    set(link_map "${CMAKE_CURRENT_BINARY_DIR}/${frontend}.map")
-    add_executable(${frontend} session/frontend_link_smoke.c)
-    target_link_libraries(${frontend} PRIVATE kvm-session lib-console-broker)
-    target_link_options(${frontend} PRIVATE "-Wl,-Map=${link_map}")
-    list(APPEND SHARED_EMULATOR_TEST_TARGETS ${frontend})
-    add_test(NAME emulator.session/frontend_link COMMAND "${CMAKE_COMMAND}"
-        "-DMAP=${link_map}" -P "${CMAKE_CURRENT_SOURCE_DIR}/session/frontend_link.cmake")
-    set_tests_properties(emulator.session/frontend_link PROPERTIES LABELS "unit;emulator" TIMEOUT 30)
-endif()
-
 foreach(check IN ITEMS manifest corpus)
     add_test(NAME emulator.${check} COMMAND "${CMAKE_COMMAND}"
         "-DEMULATOR_ROOT=${EMULATOR_ROOT}"

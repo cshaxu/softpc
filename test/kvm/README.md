@@ -22,5 +22,4 @@ An external desktop driver can exercise the Window retirement fixture
 through its test interface. Even a hidden native window requires that driver.
 
 The main build checks direct and exported links against the KVM provider
-set. The Emulator Session test package owns the combined KVM Session and
-Lib Console Broker link check.
+set.

@@ -937,3 +937,38 @@ application 31.658 s). The second pair supersedes the previous release.
 
 - nxvm32.exe 427DAA74B625B6D0745C96D2782837264D68D2187B461ECD36255BCC4CE5D073
 - softpc32.dll E7206631CAFA893A6DE604C922020D6A30345A99C511502EC7C1EDA82A81BC23
+
+### S45 P28 remove the artificial frontend and narrow policy tests
+
+At 2b34c6cc the owner authorized retiring the dedicated frontend program,
+its map assertion and CI entry. Keep configured KVM dependency checks
+and the product integration. The chords unit owns paused Alt+Tab and
+injection failures. Policy owns exact registration status, malformed
+identifiers, modifiers and release behavior, help table, extensions and
+pause/resume. Entry keeps configuration rejection, callback integration
+and rendered help. Each link probe now exercises package mapping directly
+before a real registration failure. Keep an indirect alias in Debug,
+the Machine-only Lib exception boundary and the PC Session alias.
+No new verification framework, compilation cache or runtime state.
+
+Eight-area review. The five focused checks passed. The standalone
+ten-directory export passed 145/145 on four runs using the P27 method.
+First 9.394 s, 8722 reads (12.64 MB), 3557 writes (2.60 MB). Warm
+5.327 / 4.925 / 5.105 s, mean 8823 reads (13.03 MB) and 3489 writes
+(2.40 MB). P28 alone has no demonstrated warm speed benefit over P27.
+From 3aef6eed the changed C and CMake test files fell from 1435 to
+1092 lines. Line-leading branch and loop sites fell from 188 to 152.
+Production CC, interfaces and guest behavior unchanged. Test tree
+including manifests and documentation +204/-551 across 24 paths.
+Removed the stale generated probe trees and dedicated frontend outputs.
+No hosted CI or physical disk measurement.
+
+Global run-11887-22203 passed 261/261 in 53.682 s before Git. Configure
+2.185, consecutive cached builds 2.657 and 2.665, dual publication
+0.822 and tests 42.392 s. Embedded L0 142 in 5.098 s, 22 gates in
+10.266 s, 75 nonshared units and 22 integrations in 32.060 s including
+the real kvm_frontend_smoke (0.87 s). Both CPU profiles and native
+resource classes retained, both INIs unchanged. Matching SHA-256 pairs
+
+- nxvm32.exe 59F30A2D3D8168932E570E731F0CE21E484A2CA3F902BFFD6A951B7B86F253AE
+- softpc32.dll 66E012B25939869979FA3C5561268C4BC7BFECA2CDA4B2EF3FD97D65D9B0C5B7

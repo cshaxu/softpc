@@ -82,8 +82,7 @@ jobs:
         run: cmake -G Ninja -S build/isolated/test/lib/support -B build/shared -DCMAKE_BUILD_TYPE=Release && cmake --build build/shared --parallel 8
       - name: Run every isolated suite
         run: ctest --test-dir build/shared --parallel 8 --no-tests=error --output-on-failure
-      - name: Verify isolated GNU frontend and Hotkey link closures
+      - name: Verify GNU Hotkey link closures
         run: |
           cmake -G Ninja -S build/isolated/test/lib/support -B build/gnu -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release || exit /b 1
-          cmake --build build/gnu --target emulator-test-session-frontend-link test/ibmpc-product/closure.checked --parallel 8 || exit /b 1
-          ctest --test-dir build/gnu -R "^emulator[.]session/frontend_link$" --no-tests=error --output-on-failure
+          cmake --build build/gnu --target test/ibmpc-product/closure.checked --parallel 8
