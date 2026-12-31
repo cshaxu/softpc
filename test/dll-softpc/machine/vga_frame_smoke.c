@@ -770,11 +770,10 @@ static void dll_softpc_machine_test_verify_driver_geometry(dll_softpc_machine *m
     dll_softpc_machine_vm_driver *adapter = NULL;
     emulator_machine_driver driver;
     kvm_types_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
-    unsigned index, pass;
+    unsigned index;
     assert(frame != NULL);
     assert(dll_softpc_machine_vm_driver_create(&adapter, machine) == LIB_STATUS_OK);
     dll_softpc_machine_vm_driver_describe(adapter, &driver);
-    for (pass = 0; pass < 2; ++pass)
     for (index = 0; index < sizeof(modes) / sizeof(modes[0]); ++index) {
         const lib_u8 *bits;
         unsigned long width, height;
@@ -850,22 +849,17 @@ static void dll_softpc_machine_test_verify_driver_geometry(dll_softpc_machine *m
         assert(dll_softpc_machine_test_copy_driver_frame(&driver, frame));
         assert(frame->frame.graphics);
         assert(frame->data.graphics->width == width && frame->data.graphics->height == height);
-        /* A legitimate full-height half repaint must not resize the frame.
-         * Both halves are tested across original mode transitions. */
-        dll_softpc_compat_test_damage(0, (pass ? width / 2u : width) - 1u, height - 1u);
-        assert(dll_softpc_machine_test_copy_driver_frame(&driver, frame));
-        assert(frame->frame.graphics);
-        if (frame->data.graphics->width != width || frame->data.graphics->height != height)
-            fprintf(stderr, "mode %02x pass %u: DIB %lux%lu, frame %ux%u\n",
-                modes[index], pass, width, height,
-                frame->data.graphics->width, frame->data.graphics->height);
-        assert(frame->data.graphics->width == width && frame->data.graphics->height == height);
-        assert(frame->data.graphics->stride == width);
-        dll_softpc_machine_test_verify_rgb_pixels(&frame->frame, bits);
-        dll_softpc_compat_test_damage(width / 2u, width - 1u, height - 1u);
-        assert(dll_softpc_machine_test_copy_driver_frame(&driver, frame));
-        assert(frame->data.graphics->width == width);
-        dll_softpc_machine_test_verify_rgb_pixels(&frame->frame, bits);
+        /* One mode selection covers full, left-half and right-half damage. */
+        const unsigned mid = width / 2u;
+        const unsigned spans[][2] = {{0, width - 1u}, {0, mid - 1u}, {mid, width - 1u}};
+        for (unsigned i = 0; i < 3; ++i) {
+            dll_softpc_compat_test_damage(spans[i][0], spans[i][1], height - 1u);
+            assert(dll_softpc_machine_test_copy_driver_frame(&driver, frame));
+            assert(frame->frame.graphics);
+            assert(frame->data.graphics->width == width && frame->data.graphics->height == height);
+            assert(frame->data.graphics->stride == width);
+            dll_softpc_machine_test_verify_rgb_pixels(&frame->frame, bits);
+        }
         /* A graphics route with no complete dirty frame must publish nothing.
            It must never substitute the text surface: restoration relies on
            this same rule while the indexed painter is being rebuilt. */

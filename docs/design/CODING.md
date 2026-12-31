@@ -194,11 +194,9 @@ then replace the manifest. Validate inputs, coverage, commands and executable
 digests on reuse. A partial refresh cannot claim a larger scope.
 Only application programs are published. After the build and any required publication,
 selected L0 runs with four slots in the original CTest tree in parallel with
-App preparation and global checks. Only successful checks admit the App
-queue. Both branches must finish successfully before handoff. Each CTest
-tree has its own parallel budget. Global checks and the application queue
-retain eight slots each. Application
-cases have private run directories. CTest admits L1 before L2 without a
+a single eight-slot queue for repository checks and App tests. All checks
+are mandatory before handoff. Both trees must finish successfully.
+Local cases have private run directories. CTest admits L1 before L2 without a
 completion barrier. Keep locks, multi-slot reservations and
 timeouts. Verify application starts and exact JUnit membership per phase.
 
@@ -261,8 +259,8 @@ and reserves two of eight slots. Keep the guest deadlines and process CPU
 idle bound unchanged under parallel load. The preset
 excludes native desktop and audio tests. To include the latter, keep an interactive
 Windows desktop or RDP session connected with the required audio/MIDI devices
-available. The two native package tests run the build-tree candidate with an
-overlay disk fixture. They use the pinned headless-run v2.0.0 x64 supervisor:
+available. The native package test covers compact and normal geometry in one
+child with an overlay disk fixture. It uses the pinned headless-run v2.0.0 x64 supervisor:
 
 ```bat
 cmake -P tools/Headless-Run.cmake

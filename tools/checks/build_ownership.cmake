@@ -1,6 +1,6 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../../src/lib/verify_system_links.cmake")
 function(softpc_check_build_target target)
-    if(NOT target MATCHES "^(dll-softpc-(cvid-sources|runtime(-spc386)?|machine|ccpu-core|devices|compat|check-inner|publish-product|tests|product(-(firmware|stamp|entry|config|extensions|composed-machine))?)|dll-softpc-(ccpu-core|devices)-spc(386|486)|(integration-)?dll-softpc-test-[a-z0-9]+(-[a-z0-9]+)*)$")
+    if(NOT target MATCHES "^(dll-softpc-(cvid-sources|runtime(-spc386)?|machine|ccpu-core|devices|compat|check-inner|publish-product|package|tests|product(-(firmware|stamp|entry|config|extensions|composed-machine))?)|dll-softpc-(ccpu-core|devices)-spc(386|486)|(integration-)?dll-softpc-test-[a-z0-9]+(-[a-z0-9]+)*)$")
         lib_reject("Build ownership: invalid App target: ${target}")
     endif()
 endfunction()

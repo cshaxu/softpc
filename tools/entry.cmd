@@ -14,14 +14,17 @@ if not defined KIT (
 set "PATH=%KIT%;%PATH%"
 set "CONFIGURE=ninja-ccache-gcc-x86-release"
 if "%~1"=="delivery" for %%S in (test publish review commit push commit-push) do if "%~2"=="%%S" goto node
-for %%T in (ninja ccache i686-w64-mingw32-gcc) do (
-    where.exe %%T.exe >>"%RUN_DIR%\tools.log" || goto failed
-    %%T.exe --version >>"%RUN_DIR%\tools.log" || goto failed
+for %%T in (ninja.exe ccache.exe i686-w64-mingw32-gcc.exe) do (
+    if "%%~$PATH:T"=="" goto failed
+    >>"%RUN_DIR%\tools.log" echo "%%~$PATH:T"
+    "%%~$PATH:T" --version >>"%RUN_DIR%\tools.log" || goto failed
 )
 if "%~1"=="build" goto product
 :node
-where.exe node.exe >>"%RUN_DIR%\tools.log" || goto failed
-where.exe git.exe >>"%RUN_DIR%\tools.log" || goto failed
+for %%T in (node.exe git.exe) do (
+    if "%%~$PATH:T"=="" goto failed
+    >>"%RUN_DIR%\tools.log" echo "%%~$PATH:T"
+)
 node.exe tools\qualify.mjs %*
 goto finish
 :product

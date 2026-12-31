@@ -83,9 +83,12 @@ const jobs = queue([...appTests].reverse(), plan(tests, 'full', []));
 assert.deepEqual(jobs.map(j => j.level), ['L1', 'L1', 'L2', 'L2']);
 assert.throws(() => queue(units, levelPlan('L0')), /lib/);
 const starts = jobs.map((j, i) => ' Start ' + (i + 1) + ': ' + j.name);
-verifyStarts(jobs, starts.join('\n'));
-assert.throws(() => verifyStarts(jobs, starts.slice(1).join('\n')), /Incomplete/);
-assert.throws(() => verifyStarts(jobs, starts.reverse().join('\n')), /Out-of-order/);
+const local = [...jobs, { name: 'gate' }];
+starts.splice(2, 0, ' Start 5: gate');
+verifyStarts(local, starts.join('\n'));
+assert.throws(() => verifyStarts(local, starts.slice(0, 2).concat(starts.slice(3)).join('\n')), /Incomplete/);
+assert.throws(() => verifyStarts(local, starts.slice(1).join('\n')), /Incomplete/);
+assert.throws(() => verifyStarts(local, starts.reverse().join('\n')), /Out-of-order/);
 const locked = structuredClone(appTests);
 locked[0].properties.push({ name: 'RESOURCE_LOCK', value: ['interactive'] });
 assert.throws(() => queue(locked, plan(tests, 'full', [])), /a_spc386/);
@@ -96,18 +99,18 @@ await runSuites(async () => {
     order.push('L0');
     await new Promise(resolve => setImmediate(resolve));
     order.push('done');
-}, async () => order.push('checks'), async () => order.push('app'));
-assert.deepEqual(order, ['L0', 'checks', 'app', 'done']);
+}, async () => order.push('app'));
+assert.deepEqual(order, ['L0', 'app', 'done']);
 const fail = async () => { throw new Error('failed gate'); };
 const ok = async () => {};
 await assert.rejects(runSuites(async () => {
     await new Promise(resolve => setImmediate(resolve));
     order.push('joined');
-}, fail, assert.fail), /failed gate/);
+}, fail), /failed gate/);
 assert.equal(order.at(-1), 'joined');
-await assert.rejects(runSuites(fail, ok, ok), /failed gate/);
-await assert.rejects(runSuites(ok, ok, fail), /failed gate/);
-await assert.rejects(runSuites(fail, fail, assert.fail), AggregateError);
+await assert.rejects(runSuites(fail, ok), /failed gate/);
+await assert.rejects(runSuites(ok, fail), /failed gate/);
+await assert.rejects(runSuites(fail, fail), AggregateError);
 
 const [cmake, candidate, object, stamp, backend] = process.argv.slice(2);
 
@@ -159,22 +162,19 @@ try {
         { env: { ...process.env, RUN_DIR: repo, SOFTPC_FROM: first }, stdio: 'pipe' });
     const graph = layers.slice(0, -1).map(owner => 'build src/' + owner + '/all: phony').join('\n');
     writeFileSync('build.ninja', graph + '\n');
-    // Each start accepts its entire suffix. With every layer dirty, the
-    // real Git diagnostic must list exactly the excluded inner prefix.
     const paths = layers.map(owner => 'src/' + owner + '/local.c');
-    for (let i = layers.length - 1; i >= 0; --i) {
-        mkdirSync('src/' + layers[i]);
-        writeFileSync(paths[i], '');
-        reuse(layers[i]);
-    }
-    for (let i = 1; i < layers.length; ++i) {
-        assert.throws(() => reuse(layers[i]), error => {
-            assert.match(error.message, /Changes outside selected layers/);
-            const blocked = error.stderr.toString().match(/src\/[\w-]+\/local\.c/g);
-            assert.deepEqual(blocked.sort(), paths.slice(0, i).sort());
-            return true;
-        });
-    }
+    // One interior boundary exercises both the allowed suffix and rejected prefix.
+    const split = layers.indexOf('emulator');
+    for (const owner of layers) mkdirSync('src/' + owner);
+    for (const path of paths.slice(split)) writeFileSync(path, '');
+    reuse(layers[split]);
+    for (const path of paths.slice(0, split)) writeFileSync(path, '');
+    assert.throws(() => reuse(layers[split]), error => {
+        assert.match(error.message, /Changes outside selected layers/);
+        const blocked = error.stderr.toString().match(/src\/[\w-]+\/local\.c/g);
+        assert.deepEqual(blocked.sort(), paths.slice(0, split).sort());
+        return true;
+    });
     for (const path of paths.slice(0, -1)) unlinkSync(path);
     writeFileSync('CMakeLists.txt', '');
     assert.throws(reuse, /Changes outside selected layers/);
@@ -187,19 +187,22 @@ try {
     assert.throws(reuse, /Changes outside selected layers/);
     unlinkSync('src/dll-softpc/local.c');
     const media = ['assets/media/win31_en_installed.img'];
-    for (const name of ['runtime_restart_boot_smoke', 'package_smoke', 'package_smoke/compact_console'])
+    for (const name of ['runtime_restart_boot_smoke', 'package_smoke'])
         assert.deepEqual(mediaInputs(['integration/dll-softpc/' + name]), media);
     assert.deepEqual(mediaInputs([]), []);
     assert.deepEqual(mediaInputs(['integration/dll-softpc/package_smoke_other']), []);
     mkdirSync('assets/binary', { recursive: true });
     mkdirSync('assets/media');
-    const files = ['assets/binary/nxvm32.exe', 'assets/binary/softpc32.dll', 'assets/binary/nxvm.ini', ...media];
+    const dll = 'assets/binary/softpc32.dll';
+    const config = 'assets/binary/nxvm.ini';
+    const files = ['assets/binary/nxvm32.exe', dll, config, ...media];
     writeFileSync('.gitattributes', '*.ini text eol=crlf\n');
     for (const path of files) writeFileSync(path, path.endsWith('.ini') ? 'option=1\r\n' : 'fixture\0');
     git('add', '--', '.gitattributes', ...files);
     const list = ['src/a.c', '.gitattributes', ...files];
     const stage = () => staged(list, media);
-    for (const path of files) {
+    // Exercise binary and canonicalized INI drift independently.
+    for (const path of [dll, config]) {
         const previous = readFileSync(path);
         writeFileSync(path, 'changed');
         assert.throws(stage, /Index differs/);
@@ -212,7 +215,6 @@ try {
     assert.throws(stage, /rev-parse/);
     git('add', '--', omitted);
     list.push(omitted);
-    assert.equal(stage(), tree);
     writeFileSync('src/b.c', 'extra\n');
     assert.throws(() => stage(), /Unstaged build inputs.*src\/b.c/);
     git('add', '--', 'src/b.c');

@@ -168,14 +168,13 @@ async function tests(groups, published, raw) {
     }
     assert.equal(shared.length + app.size, groups.unit.length + groups.integration.length, 'Incomplete plan');
     write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
+    const local = [...jobs, ...checks];
     await runSuites(
         async () => shared.length && stage('L0', () => suite('L0', tree, shared, 4)),
         async () => {
-            await stage('prepare', () => prepare([...checks, ...jobs], run, report.product));
-            await stage('checks', () => suite('checks', run, groups.checks));
-        },
-        async () => {
-            if (jobs.length) verifyStarts(jobs, await stage('app', () => suite('app', run, [...app])));
+            await stage('prepare', () => prepare(local, run, report.product, groups.integration.length));
+            const output = await stage('local', () => suite('local', run, [...groups.checks, ...app]));
+            verifyStarts(local, output);
         });
     report.passed = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]));
     console.log(report.passed);

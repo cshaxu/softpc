@@ -4,8 +4,8 @@ import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 // Never return a failed run while the other CTest tree is still in use.
-export async function runSuites(shared, foundation, application) {
-    const results = await Promise.allSettled([shared(), foundation().then(application)]);
+export async function runSuites(shared, local) {
+    const results = await Promise.allSettled([shared(), local()]);
     const failures = results.filter(r => r.status === 'rejected').map(r => r.reason);
     if (failures.length === 1) throw failures[0];
     if (failures.length) throw new AggregateError(failures, failures.map(e => e.message).join('\n'));
@@ -39,9 +39,12 @@ function quote(value) {
 
 // Preserve the registered command and properties in a fresh CTest directory.
 // Per-run cost history must not let a previous failure jump ahead of L1.
-export function prepare(jobs, run, product) {
+export function prepare(jobs, run, product, integrations) {
     const lines = [];
     for (const [i, { name, command, props }] of jobs.entries()) {
+        // CTest backfills free slots ahead of a waiting two-slot guest.
+        // Pair unprioritized background work, leaving native locks intact.
+        if (integrations && !props.COST && !props.RESOURCE_LOCK) props.PROCESSORS ??= 2;
         const work = join(run, 'work', String(i)).replaceAll('\\', '/');
         mkdirSync(work, { recursive: true });
         if (command.some(arg => arg.startsWith('-DSNAPSHOT_WORKING_DIRECTORY=')))
@@ -49,7 +52,7 @@ export function prepare(jobs, run, product) {
         props.WORKING_DIRECTORY = work;
         if (name === 'checks/test_registration')
             command.splice(2, 2, '--inventory', join(run, 'inventory.json'));
-        if (name.startsWith('integration/dll-softpc/package_smoke')) {
+        if (name === 'integration/dll-softpc/package_smoke') {
             copyFileSync(product.exe, join(work, 'nxvm32.exe'));
             copyFileSync(product.dll, join(work, 'softpc32.dll'));
             copyFileSync(join(dirname(product.exe), 'nxvm.ini'), join(work, 'nxvm.ini'));
@@ -69,6 +72,7 @@ export function verifyStarts(jobs, output) {
     for (const [, name] of output.matchAll(/^\s*Start\s+\d+:\s+(\S+)\s*$/gm)) {
         const level = pending.get(name);
         assert(pending.delete(name), 'Unexpected start: ' + name);
+        if (!level) continue; // Repository checks may start in either tier.
         assert(level >= last, 'Out-of-order start: ' + name);
         last = level;
     }

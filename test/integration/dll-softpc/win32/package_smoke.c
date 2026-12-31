@@ -21,7 +21,6 @@
 static char integration_dll_softpc_win32_test_package_last_screen[4096];
 static DWORD integration_dll_softpc_win32_test_package_last_screen_width;
 static DWORD integration_dll_softpc_win32_test_package_last_screen_length;
-static int integration_dll_softpc_win32_test_package_compact_console;
 
 static int integration_dll_softpc_win32_test_absolute_path(const char *path, WCHAR *resolved)
 {
@@ -530,13 +529,6 @@ static int integration_dll_softpc_win32_test_prepare_console(HANDLE output)
         maximum = GetLargestConsoleWindowSize(output);
         if (maximum.X < 80 || maximum.Y < 25) return 21;
     }
-    if (integration_dll_softpc_win32_test_package_compact_console) {
-        SMALL_RECT viewport = {0, 0, 29, 11};
-        COORD extent = {30, 12};
-        /* Only this test-owned child Console is resized, never the parent. */
-        if (!SetConsoleWindowInfo(output, TRUE, &viewport) ||
-            !SetConsoleScreenBufferSize(output, extent)) return 19;
-    }
     return 0;
 }
 
@@ -550,13 +542,19 @@ static int integration_dll_softpc_win32_test_start_monitor(PROCESS_INFORMATION *
     if (!integration_dll_softpc_win32_test_package_check_viewport()) return 22;
     /* Exercise the shipping CLI provider, not only the debug library link.
        Entering before start must leave the machine stopped and permit help. */
-    if (!integration_dll_softpc_win32_test_package_compact_console && (!integration_dll_softpc_win32_test_package_send_text(input, "debug\r") ||
+    if (!integration_dll_softpc_win32_test_package_send_text(input, "debug\r") ||
         !integration_dll_softpc_win32_test_package_wait_debug_prompt(output) ||
         !integration_dll_softpc_win32_test_package_send_text(input, "r\r") ||
         !integration_dll_softpc_win32_test_package_wait_for_text(output, "Machine must be paused", 5000u) ||
         !integration_dll_softpc_win32_test_package_send_text(input, "?\r") ||
         !integration_dll_softpc_win32_test_package_wait_for_text(output, "debug32", 5000u) ||
-        !integration_dll_softpc_win32_test_package_send_text(input, "q\r"))) return 17;
+        !integration_dll_softpc_win32_test_package_send_text(input, "q\r") ||
+        !integration_dll_softpc_win32_test_package_wait_monitor_prompt(output, process->hProcess, 5000u)) return 17;
+    /* Exercise the first raw takeover in a compact child Console. */
+    SMALL_RECT viewport = {0, 0, 29, 11};
+    COORD extent = {30, 12};
+    if (!SetConsoleWindowInfo(output, TRUE, &viewport) ||
+        !SetConsoleScreenBufferSize(output, extent)) return 19;
     if (!integration_dll_softpc_win32_test_package_send_text(input, "start\r")) return 4;
     return 0;
 }
@@ -578,9 +576,13 @@ static int integration_dll_softpc_win32_test_restart_console(PROCESS_INFORMATION
        the visible proof is its rearmed cooked prompt, not text written while
        the former VM Console was still Current. */
     if (!integration_dll_softpc_win32_test_package_wait_monitor_prompt(output, process->hProcess, 5000u)) return 7;
-    /* Debugger column-layout assertions belong to the normal-size route. */
     if (!integration_dll_softpc_win32_test_package_send_text(input, "stop\r")) return 8;
     if (!integration_dll_softpc_win32_test_package_wait_for_text(output, "Machine stopped.", 5000u)) return 9;
+    /* Restore a full text grid for the second boot and debugger. */
+    SMALL_RECT viewport = {0, 0, 79, 24};
+    COORD extent = {80, 25};
+    if (!SetConsoleScreenBufferSize(output, extent) ||
+        !SetConsoleWindowInfo(output, TRUE, &viewport)) return 20;
     if (!integration_dll_softpc_win32_test_package_send_text(input, "start\r")) return 10;
     /* The Console screen retains its last cells until the new raw renderer
        writes.  Require the former DOS prompt to disappear, then observe the
@@ -629,7 +631,7 @@ static int integration_dll_softpc_win32_test_verify_package_monitor_restart(PROC
     stage = integration_dll_softpc_win32_test_prepare_console(output);
     if (!stage) stage = integration_dll_softpc_win32_test_start_monitor(process, input, output);
     if (!stage) stage = integration_dll_softpc_win32_test_restart_console(process, input, output);
-    if (!stage && !integration_dll_softpc_win32_test_package_compact_console) {
+    if (!stage) {
         if (!integration_dll_softpc_win32_test_package_window_restart(process, input, output)) stage = 16;
         remove(SOFTPC_PACKAGE_DIRECTORY "/ui-test.spcs");
     }
@@ -645,16 +647,13 @@ done:
     return stage == 0;
 }
 
-int main(int argc, char **argv)
+int main(void)
 {
     STARTUPINFOA startup = { sizeof(startup) };
     PROCESS_INFORMATION process = { 0 };
     DWORD wait_result;
     DWORD error = ERROR_SUCCESS;
     int stage = 0;
-
-    integration_dll_softpc_win32_test_package_compact_console = argc == 2 && lib_text_compare(argv[1], "--compact-console") == 0;
-    if (argc != 1 && !integration_dll_softpc_win32_test_package_compact_console) return 1;
 
     if (!integration_dll_softpc_win32_test_verify_fixed_ini()) {
         fputs("softpc-package-smoke: invalid fixed package configuration\n", stderr);

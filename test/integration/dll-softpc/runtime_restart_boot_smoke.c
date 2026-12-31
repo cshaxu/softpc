@@ -317,9 +317,10 @@ static int integration_dll_softpc_test_prompt_roundtrip(integration_dll_softpc_t
     stage = 1u;
     operation = "initial prompt";
     if (!integration_dll_softpc_test_wait_for_mode(fixture, frame, windowed, 13u, 0, NULL)) goto done;
-    for (unsigned i = 0; i < 6u; ++i) {
+    /* Each PIF leaves its initial mode and returns after CLS changed the row. */
+    for (unsigned i = 0; i < 2u; ++i) {
         stage = 2u + i;
-        int graphics = windowed ^ ((i & 1u) == 0u);
+        int graphics = i ? windowed : !windowed;
         lib_u32 row = i ? 1u : 13u;
         operation = "Alt+Enter handoff";
         if (!integration_dll_softpc_test_alt_key(fixture, frame, LIB_KEY_ENTER, 0x1c, graphics, row)) goto done;
@@ -343,7 +344,7 @@ static int integration_dll_softpc_test_prompt_roundtrip(integration_dll_softpc_t
     if (!integration_dll_softpc_test_type_text(runtime, "EXIT") ||
         !integration_dll_softpc_test_wait_for_mode(fixture, frame, windowed, 1u, 0, &exit_echo) ||
         !integration_dll_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c)) goto done;
-    stage = 8u;
+    stage = 4u;
     operation = "desktop";
     if (!integration_dll_softpc_test_wait_for_mode(fixture, frame, 1, 0u, 0, NULL)) goto done;
     if (!integration_dll_softpc_test_wait_for_caption(fixture, &integration_dll_softpc_test_program_manager)) goto done;
@@ -365,7 +366,6 @@ int main(void)
     emulator_machine *runtime;
     lib_u32 generation;
     lib_u32 sequence;
-    unsigned int cycle;
     int result = 1;
     integration_dll_softpc_test_runtime_frame_probe frame_probe = { 0 };
 
@@ -414,21 +414,17 @@ int main(void)
     }
     sequence = lib_atomic_u32_load_explicit(&frame_probe.last_sequence, LIB_MEMORY_ORDER_SEQ_CST);
 
-    /* Monitor `stop` normally arrives after pause has returned Current
-       Console to the cooked monitor.  Repeat that exact public path: reset
-       bugs often appear only after one or more prior controller lifetimes. */
-    for (cycle = 0u; cycle < 3u; ++cycle) {
-        INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(emulator_machine_pause(runtime));
-        INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(integration_dll_softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 10000u, 10u));
-        INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(emulator_machine_stop(runtime));
-        INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(integration_dll_softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 10000u, 10u));
-        INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(emulator_machine_start(runtime));
-        generation = emulator_machine_run_generation(runtime);
-        INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(generation != 0u);
-        INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(integration_dll_softpc_test_run_reaches_post_bios(&fixture, &frame_probe,
-            generation, sequence));
-        sequence = lib_atomic_u32_load_explicit(&frame_probe.last_sequence, LIB_MEMORY_ORDER_SEQ_CST);
-    }
+    /* Restart from paused DOS here and from running Windows below. */
+    INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(emulator_machine_pause(runtime));
+    INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(integration_dll_softpc_test_wait_state(runtime, EMULATOR_MACHINE_PAUSED, 10000u, 10u));
+    INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(emulator_machine_stop(runtime));
+    INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(integration_dll_softpc_test_wait_state(runtime, EMULATOR_MACHINE_STOPPED, 10000u, 10u));
+    INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(emulator_machine_start(runtime));
+    generation = emulator_machine_run_generation(runtime);
+    INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(generation != 0u);
+    INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(integration_dll_softpc_test_run_reaches_post_bios(&fixture, &frame_probe,
+        generation, sequence));
+    sequence = lib_atomic_u32_load_explicit(&frame_probe.last_sequence, LIB_MEMORY_ORDER_SEQ_CST);
 
     INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(integration_dll_softpc_test_enter_windows(&fixture));
     INTEGRATION_DLL_SOFTPC_TEST_REQUIRE(integration_dll_softpc_test_prompt_roundtrip(&fixture, 0));

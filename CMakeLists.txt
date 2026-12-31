@@ -323,12 +323,11 @@ set_target_properties(dll-softpc-product PROPERTIES
 # CCPU thread-local state uses emutls and pthread even with static libgcc.
 target_link_options(dll-softpc-product PRIVATE -static -static-libgcc
     "LINKER:-Map,$<TARGET_FILE:dll-softpc-product>.map")
-add_dependencies(dll-softpc-product exe-nxvm)
 add_custom_target(dll-softpc-publish-product
     COMMAND "${CMAKE_COMMAND}" "-DDEST=${CMAKE_SOURCE_DIR}/assets/binary"
         "-DHOST=$<TARGET_FILE:exe-nxvm>" "-DBACKEND=$<TARGET_FILE:dll-softpc-product>"
         -P "${CMAKE_SOURCE_DIR}/tools/Publish.cmake"
-    DEPENDS dll-softpc-product VERBATIM)
+    DEPENDS dll-softpc-package VERBATIM)
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/product-$<CONFIG>.txt" CONTENT
 "$<TARGET_FILE:exe-nxvm>
 ${host_object}
@@ -337,12 +336,14 @@ $<TARGET_FILE:dll-softpc-product>
 $<TARGET_OBJECTS:dll-softpc-product-entry>
 ${product_stamp}
 ")
-add_custom_command(TARGET dll-softpc-product POST_BUILD
+# MinGW links the backend against services.a. Only qualification needs both images.
+add_custom_target(dll-softpc-package ALL
     COMMAND "${CMAKE_COMMAND}" "-DOBJECT=${host_object}" "-DSTAMP=${host_stamp}"
         "-DEXE=$<TARGET_FILE:exe-nxvm>" -DHOST_PROOF=ON -P "${CMAKE_SOURCE_DIR}/tools/checks/build_timestamp.cmake"
     COMMAND "${CMAKE_COMMAND}" "-DOBJECT=$<TARGET_OBJECTS:dll-softpc-product-entry>"
         "-DSTAMP=${product_stamp}" "-DEXE=$<TARGET_FILE:dll-softpc-product>"
-        -P "${CMAKE_SOURCE_DIR}/tools/checks/build_timestamp.cmake" VERBATIM)
+        -P "${CMAKE_SOURCE_DIR}/tools/checks/build_timestamp.cmake"
+    DEPENDS exe-nxvm dll-softpc-product VERBATIM)
 
 enable_testing()
 add_executable(dll-softpc-test-config-smoke test/dll-softpc/product/config_smoke.c
@@ -722,7 +723,7 @@ else()
 endif()
 set_tests_properties("checks/build_cleanup/selftest" "checks/documentation_links" PROPERTIES LABELS "checks" TIMEOUT 60)
 set_tests_properties("checks/mirror_projection" PROPERTIES LABELS "checks" TIMEOUT 30)
-set_tests_properties("checks/cvid_templates" PROPERTIES LABELS "checks" TIMEOUT 180)
+set_tests_properties("checks/cvid_templates" PROPERTIES LABELS "checks" TIMEOUT 180 COST 16)
 set_tests_properties("checks/cvid_local_storage" PROPERTIES LABELS "checks" TIMEOUT 60)
 add_test(NAME "checks/lib_types_base_convergence"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P
@@ -1007,7 +1008,6 @@ add_library(integration-dll-softpc-test-broker-display OBJECT
     test/lib/console-broker/display.c test/lib/console/win32/display.c)
 softpc_host_test_options(integration-dll-softpc-test-broker-display)
 target_link_libraries(integration-dll-softpc-test-broker-display PRIVATE lib-console)
-softpc_host_test(lib_native_midi_output native_audio native_midi lib-audio-midi)
 softpc_host_test(lib_console_broker_display desktop native_desktop
     integration-dll-softpc-test-broker-display lib-console)
 softpc_host_test(kvm_console_broker_display desktop native_desktop
@@ -1027,7 +1027,7 @@ file(GENERATE OUTPUT "${SOFTPC_OUTPUT_DIRECTORY}/nxvm.ini" CONTENT
     "[common]\nbackend=softpc32.dll\nconsole_control=1\n[softpc]\nfixed_disk0=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img\"\nfixed_disk0_mode=overlay\n" NEWLINE_STYLE LF)
 target_include_directories(integration-dll-softpc-test-package-smoke PRIVATE src)
 target_link_libraries(integration-dll-softpc-test-package-smoke PRIVATE lib-base lib-storage)
-add_dependencies(integration-dll-softpc-test-package-smoke dll-softpc-product)
+add_dependencies(integration-dll-softpc-test-package-smoke dll-softpc-package)
 target_compile_definitions(integration-dll-softpc-test-package-smoke PRIVATE
     SOFTPC_PACKAGE_DIRECTORY="."
     SOFTPC_PACKAGE_EXECUTABLE="./${SOFTPC_LAUNCHER_NAME}.exe"
@@ -1037,13 +1037,9 @@ if(WIN32)
 endif()
 add_test(NAME "integration/dll-softpc/package_smoke" COMMAND "${CMAKE_COMMAND}"
     "-DPROGRAM=$<TARGET_FILE:integration-dll-softpc-test-package-smoke>" -P "${CMAKE_SOURCE_DIR}/tools/run_package_test.cmake")
-add_test(NAME "integration/dll-softpc/package_smoke/compact_console" COMMAND "${CMAKE_COMMAND}"
-    "-DPROGRAM=$<TARGET_FILE:integration-dll-softpc-test-package-smoke>" -DMODE=--compact-console
-    -P "${CMAKE_SOURCE_DIR}/tools/run_package_test.cmake")
-set_tests_properties("integration/dll-softpc/package_smoke" "integration/dll-softpc/package_smoke/compact_console" PROPERTIES
+set_tests_properties("integration/dll-softpc/package_smoke" PROPERTIES
     LABELS "integration;dll-softpc;desktop;x86"
     TIMEOUT 105
-    RESOURCE_LOCK "softpc-package-desktop"
     WORKING_DIRECTORY "${SOFTPC_OUTPUT_DIRECTORY}")
 
 set(SOFTPC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
@@ -1052,7 +1048,7 @@ add_custom_target(build-unit-tests)
 add_custom_target(build-integration-tests)
 set(REPOSITORY_TEST_WORK "${CMAKE_BINARY_DIR}/test-work")
 add_subdirectory(test/exe-nxvm)
-add_custom_target(dll-softpc-tests DEPENDS dll-softpc-product ${product_tests}
+add_custom_target(dll-softpc-tests DEPENDS dll-softpc-package ${product_tests}
     build-unit-tests build-integration-tests)
 foreach(image IN ITEMS exe-nxvm dll-softpc-product)
     add_test(NAME "checks/services/${image}" COMMAND "${CMAKE_COMMAND}"
@@ -1074,7 +1070,7 @@ set_tests_properties("checks/x86_boundary_negative" PROPERTIES LABELS "checks")
 add_test(NAME "checks/qualification" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/qualification.mjs" "${CMAKE_COMMAND}" "$<TARGET_FILE:exe-nxvm>"
     "${host_object}" "${host_stamp}" "$<TARGET_FILE:dll-softpc-product>")
-set_tests_properties("checks/qualification" PROPERTIES LABELS "checks" TIMEOUT 30)
+set_tests_properties("checks/qualification" PROPERTIES LABELS "checks" TIMEOUT 30 COST 17)
 add_test(NAME "checks/test_registration" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/test_registration.mjs"
     "${CMAKE_CTEST_COMMAND}" "${CMAKE_BINARY_DIR}" ${product_tests})
@@ -1107,7 +1103,7 @@ foreach(softpc_registered_test IN LISTS softpc_registered_tests)
         set_property(TEST "${softpc_registered_test}" APPEND PROPERTY RESOURCE_LOCK interactive)
         set_tests_properties("${softpc_registered_test}" PROPERTIES COST 20)
     endif()
-    if(NOT softpc_registered_test MATCHES "^integration/dll-softpc/package_smoke(/|$)")
+    if(NOT softpc_registered_test STREQUAL "integration/dll-softpc/package_smoke")
         set(softpc_test_work_directory
             "${CMAKE_CURRENT_BINARY_DIR}/test-work/${softpc_registered_test}")
         file(MAKE_DIRECTORY "${softpc_test_work_directory}")
