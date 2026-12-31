@@ -433,7 +433,6 @@ void dll_softpc_machine_vm_driver_destroy(dll_softpc_machine_vm_driver *driver)
 void dll_softpc_machine_vm_driver_describe(dll_softpc_machine_vm_driver *driver,
     emulator_machine_driver *out_driver)
 {
-    if (out_driver == NULL) return;
     *out_driver = (emulator_machine_driver) { 0 };
     if (driver == NULL) return;
     out_driver->context = driver;

@@ -27,8 +27,8 @@ lib_status dll_softpc_machine_snapshot_image_capture(dll_softpc_machine_snapshot
     const softpc_ccpu_entry *entry);
 /* Apply CPU and devices after machine reset installed the image media. */
 lib_status dll_softpc_machine_snapshot_image_restore(dll_softpc_machine_snapshot_image *image);
-/* VM-private canonical image container. It composes the independently owned
-   core and device streams; paths/files remain outside this boundary. */
+/* Write a successful capture to the writer admitted by Emulator Machine.
+   Paths and files remain outside this boundary. */
 lib_status dll_softpc_machine_snapshot_image_write(const dll_softpc_machine_snapshot_image *image,
     dll_softpc_compat_snapshot_bytes_write write, void *context);
 

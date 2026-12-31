@@ -2,28 +2,28 @@
 
 ## Current Work
 
-Owner reopened S46 for P14 after [P1–P13](../proposals/qualification-time.md). P14 delivered at b5aee989. P15–P21 delivered for owner acceptance. Full run-8860-27948 passed 259/259 in 27.455 s. T107 open. Shared packages frozen.
+Owner admitted S47 after [S46](../history/M9-T107-S46-qualification-time.md) delivered at aeca4578 (259/259). T107 open. S47 P1–P9 verified for owner acceptance. Shared packages frozen.
 
-## M9 T107 S46 Packet
+## M9 T107 S47 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner resumed the same S for P14 and authorized the execution rule change here. Owner approved P15–P21 to remove redundant delivery work. |
-| Objective | Remove redundant timestamp, publish, package, supervisor, Git and input checks. One cached build per delivery. Move consecutive build proof to focused verification of build mechanism changes. |
-| Non-goals | No production, public package, guest, configuration or ABI changes. |
-| Reference Baseline | b5aee989. Previous full 259/259 in 26.526 s. |
-| Candidate Proposal | [Single build](../proposals/qualification-time.md) |
-| Files And ABI Surface | Qualification, timestamp proof, checks and documents. |
+| Admission And Approval | Owner approved S47 P1–P9 including affected shared contracts and tests for this review only. |
+| Objective | Remove checks and repeated initialization already guaranteed by actual callers. |
+| Non-goals | No guest, mirror, ABI, user configuration or external repository changes. |
+| Reference Baseline | aeca4578, 259/259 full in 27.455 s. |
+| Candidate Proposal | [Contract review](../proposals/contract-review.md) |
+| Files And ABI Surface | Lib through PC packages, host, backend, checks and their tests. Preserve external contracts. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Isolate P18–P20 before adoption, verify phase ownership, stale negatives, global full and remote verification. |
-| Expected Markers | Fresh objects and embedded literals, both publications, same inventory. |
-| Asset Needs | build/s46 and owned run directories, 2 GiB, five minutes without progress. |
-| Reporting Requirements | Timings, coverage, eight areas and limitations. |
-| Stop Conditions | Stop on drift, stale proof or lost coverage. |
-| Exit Criteria | One ordinary build, successful focused and global verification. |
-| Original Owner Request | 请你重开本s治理！特批 S46 P14 同步修改规范。好 你来执行 |
-| Similar-Issue Sweep | Inspect build, package, test, small, full, staged reuse and rule references. |
+| Verification | Isolated frame benchmark, targeted boundary tests and full from Lib with both destinations. |
+| Expected Markers | Invalid frames rejected, valid rendering, commands, snapshots and cleanup unchanged. |
+| Asset Needs | Agent-owned build/s47 and run directories, 2 GiB and five minutes without progress. |
+| Reporting Requirements | Per-owner decisions, measurements, eight areas, covered cases and remote revision. |
+| Stop Conditions | Drift, lost validation or product behavior changes. |
+| Exit Criteria | Full suite, both releases, review, push and clean worktree. |
+| Original Owner Request | 再次审查所有的防御性编程 包括公共组件和生产代码。批准执行 |
+| Similar-Issue Sweep | Trace required inputs, output resets, resource checks and proof dependencies from Lib through delivery. |
 
 Owner closed [S39 through S45](../history/M9-T107-S45-host-migration.md) at 67da0f8a.
 
@@ -59,7 +59,9 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S46 P14 [Full delivery](../proposals/qualification-time.md#p14-verification-and-review) 259/259 in 26.526 s before Git. Single-slot tests throughout. Use nxvm32.exe, softpc32.dll and nxvm.ini together.
+M9 T107 S47 P1–P9 [review](../proposals/contract-review.md#p9-eight-areas) 259/259 in 27.909 s before Git. Independent shared suite 145/145.
+
+M9 T107 S46 P14 [Full delivery](../history/M9-T107-S46-qualification-time.md#p14-verification-and-review) 259/259 in 26.526 s before Git. Single-slot tests throughout. Use nxvm32.exe, softpc32.dll and nxvm.ini together.
 
 M9 T107 S37 P12 [Two suites](../history/M9-T107-S37-test-tiers.md#p12-two-suites-and-early-l0-trial) small 233/233 and full 254/254. Keep P11 scheduling after the isolated comparison.
 

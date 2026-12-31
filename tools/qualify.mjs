@@ -25,7 +25,15 @@ const read = file => readFileSync(file, 'utf8');
 const write = (file, data) => writeFileSync(join(run, file), JSON.stringify(data, null, 2));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const hash = file => digest(readFileSync(file));
-const ini = dir => existsSync(join(dir, 'nxvm.ini')) ? hash(join(dir, 'nxvm.ini')) : null;
+function optionalHash(file) {
+    try {
+        return hash(file);
+    } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+        return null;
+    }
+}
+const ini = dir => optionalHash(join(dir, 'nxvm.ini'));
 const presets = JSON.parse(read('CMakePresets.json'));
 const configure = name => presets.configurePresets.find(p => p.name === name);
 const buildPreset = presets.buildPresets.find(p => p.name === 'ninja-ccache-tests-x86');
@@ -58,15 +66,7 @@ function inputs() {
     const paths = command('git', ['ls-files', '-co', '--exclude-standard', '-z', '--',
         ...inputRoots]).split('\0').filter(Boolean);
     const inputHash = createHash('sha256');
-    for (const file of paths.sort()) {
-        inputHash.update(file);
-        try {
-            inputHash.update(hash(file));
-        } catch (error) {
-            if (error.code !== 'ENOENT') throw error;
-            inputHash.update('-');
-        }
-    }
+    for (const file of paths.sort()) inputHash.update(file).update(optionalHash(file) ?? '-');
     return inputHash.digest('hex');
 }
 

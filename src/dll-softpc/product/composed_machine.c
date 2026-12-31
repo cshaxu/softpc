@@ -18,8 +18,6 @@ lib_status dll_softpc_product_compose_machine(const dll_softpc_product_startup_c
     dll_softpc_machine_vm_driver *driver;
     lib_status status;
 
-    if (config == LIB_NULL || out_machine == LIB_NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
     *out_machine = (emulator_product_machine){0};
     status = dll_softpc_machine_vm_create(&(dll_softpc_machine_options){
         .floppy_path = dll_softpc_product_optional_path(config->floppy_path),

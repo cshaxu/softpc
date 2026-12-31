@@ -80,8 +80,6 @@ lib_status dll_softpc_machine_snapshot_image_write(const dll_softpc_machine_snap
 {
     lib_u64 core = 0, devices = 0, media = 0;
     lib_status status;
-    if (!dll_softpc_machine_image_complete(image) || write == NULL)
-        return LIB_STATUS_INVALID_ARGUMENT;
     const lib_u32 header[] = { DLL_SOFTPC_MACHINE_SNAPSHOT_FORMAT, image->ccpu.sas.memory_bytes };
     const lib_u32 entry[] = { (lib_u32)image->entry.halted, (lib_u32)image->entry.trap };
     status = dll_softpc_compat_ccpu_archive_write_core(&image->ccpu,

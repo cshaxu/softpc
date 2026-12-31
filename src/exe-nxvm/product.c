@@ -57,8 +57,7 @@ lib_bool exe_nxvm_pause(void *context, emulator_session_machine_state state,
 {
     if (lib_text_compare((const char *)identifier, "pause-toggle")) return LIB_FALSE;
     emulator_session_request request;
-    if (!emulator_session_request_pause_toggle(state, &request))
-        request = EMULATOR_SESSION_REQUEST_PAUSE;
+    (void)emulator_session_request_pause_toggle(state, &request);
     return emulator_product_monitor_request_lifecycle(context,
         request == EMULATOR_SESSION_REQUEST_RESUME ? EMULATOR_PRODUCT_MONITOR_COMMAND_RESUME :
             EMULATOR_PRODUCT_MONITOR_COMMAND_PAUSE, state, out);
