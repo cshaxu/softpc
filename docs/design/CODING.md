@@ -190,6 +190,18 @@ for tool versions, build logs, exit status and applicable test plans and results
 | `delivery.cmd small` | 小全套 · One cached build, two releases, unit and checks. |
 | `delivery.cmd` or `delivery.cmd full` | 大全套 · One cached build, two releases and entire inventory. |
 
+Test project contracts only. Do not create test cases for Git, CMake,
+Ninja, Node, command shells, OS components or other third-party tools.
+Use those tools to build, run and observe the actual project. Keep external
+tool selection and real release, source and artifact checks in place.
+
+L1 retains repository gates. Tool regression probes follow staged, unstaged
+and untracked changes to their owners. Changes to the shared selector or
+root build definitions enable all probes. For an already committed change,
+set `SOFTPC_ALL_SELFTESTS=1` before qualification to include every project
+probe. CI includes them automatically. The run report lists omissions
+separately. Never count an unselected probe as a pass.
+
 The generated assets/test package is local to the checkout and Ninja tree.
 It is excluded from Git. Publish one copy per target, including helpers,
 then replace the manifest. Validate inputs, coverage, commands and executable

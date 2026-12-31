@@ -705,7 +705,7 @@ if(SOFTPC_NODE_EXECUTABLE)
         COMMAND "${SOFTPC_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/checks/cvid_local_storage.mjs" "${cvid_output}")
     add_test(NAME "checks/cvid_templates"
         COMMAND "${SOFTPC_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/checks/cvid_templates.mjs"
-            "${cvid_output}" "${CMAKE_GENERATOR}")
+            "${cvid_output}")
     add_test(NAME "checks/build_cleanup/selftest"
         COMMAND "${SOFTPC_NODE_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tools/checks/build_cleanup_selftest.mjs")
 else()

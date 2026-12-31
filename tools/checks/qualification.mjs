@@ -7,8 +7,17 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { mediaInputs, staged } from '../handoff.mjs';
-import { baseOwner, plan, reconcile, request, selection, layers } from '../coverage.mjs';
+import { mediaInputs } from '../handoff.mjs';
+import { baseOwner, plan, reconcile, request, selection, selectChecks, layers } from '../coverage.mjs';
+
+const gates = ['checks/xp_mirror', 'checks/xp_mirror/selftest', 'checks/qualification'];
+assert.deepEqual(selectChecks(gates, ['src/dll-softpc/machine/debug.c']), gates.slice(0, 1));
+assert.deepEqual(selectChecks(gates, ['tools/checks/xp_mirror.cmake']), gates.slice(0, 2));
+assert.deepEqual(selectChecks(gates, ['tools/Publish.cmake']), [gates[0], gates[2]]);
+assert.deepEqual(selectChecks(gates, ['CMakeLists.txt']), gates);
+assert.deepEqual(selectChecks(gates, []), gates.slice(0, 1));
+assert.deepEqual(selectChecks(['checks/build_cleanup/selftest', ...gates], ['tools/Clean-Build.mjs']),
+    ['checks/build_cleanup/selftest', gates[0]]);
 
 const layoutTest = 'lib.types-layout-selftest';
 assert.equal(baseOwner(true, [layoutTest]), 'configure');
@@ -159,111 +168,11 @@ try {
     process.chdir(root);
     rmSync(pkg, { recursive: true, force: true });
 }
-const repo = mkdtempSync(resolve('handoff-'));
-const environment = process.env;
-try {
-    process.env = Object.fromEntries(Object.entries(environment).filter(([k]) => !k.startsWith('GIT_')));
-    process.chdir(repo);
-    const git = (...args) => execFileSync('git', args, { stdio: 'pipe' });
-    git('init', '--quiet');
-    mkdirSync('src');
-    // Use the actual scope guard and a tiny disposable Ninja graph.
-    const guard = fileURLToPath(new URL('layers.cmake', import.meta.url));
-    const reuse = (first = 'dll-softpc') => execFileSync(cmake, ['-DROOT=' + repo, '-DNINJA=ninja', '-P', guard],
-        { env: { ...process.env, RUN_DIR: repo, SOFTPC_FROM: first }, stdio: 'pipe' });
-    const graph = ['exe-nxvm-config', 'exe-nxvm-storage', 'exe-nxvm-product'].map(t => 'build ' + t + ': phony').concat(layers.slice(0, -1).map(owner => 'build src/' + owner + '/all: phony')).join('\n');
-    writeFileSync('build.ninja', graph + '\n');
-    const paths = layers.map(owner => 'src/' + owner + '/local.c');
-    // One interior boundary exercises both the allowed suffix and rejected prefix.
-    const split = layers.indexOf('emulator');
-    for (const owner of layers) mkdirSync('src/' + owner);
-    for (const path of paths.slice(split)) writeFileSync(path, '');
-    reuse(layers[split]);
-    for (const path of paths.slice(0, split)) writeFileSync(path, '');
-    assert.throws(() => reuse(layers[split]), error => {
-        assert.match(error.message, /Changes outside selected layers/);
-        const blocked = error.stderr.toString().match(/src\/[\w-]+\/local\.c/g);
-        assert.deepEqual(blocked.sort(), paths.slice(0, split).sort());
-        return true;
-    });
-    for (const path of paths.slice(0, -1)) unlinkSync(path);
-    for (const dir of ['test/exe-nxvm', 'test/integration/exe-nxvm', 'test/integration/dll-softpc',
-        'test/exe-nxvm-extra', 'cmake']) {
-        mkdirSync(dir, { recursive: true });
-        const path = dir + '/probe.cmake';
-        writeFileSync(path, '');
-        if (dir.startsWith('test/integration/')) reuse();
-        else {
-            assert.throws(reuse, /Changes outside selected layers/);
-            if (dir === 'test/exe-nxvm') {
-                reuse('exe-nxvm');
-                assert.throws(() => reuse('x86-debug'), /Changes outside selected layers/);
-            }
-            else assert.throws(() => reuse('exe-nxvm'), /Changes outside selected layers/);
-        }
-        unlinkSync(path);
-    }
-    writeFileSync('CMakeLists.txt', '');
-    assert.throws(reuse, /Changes outside selected layers/);
-    unlinkSync('CMakeLists.txt');
-    writeFileSync('build.ninja', 'rule probe\n  command = cmake -E false\nbuild missing: probe\n' +
-        graph.replace(': phony', ': phony missing') + '\n');
-    assert.throws(reuse, /Prepare inner products/);
-    writeFileSync('src/a.c', 'first\n');
-    git('add', '--', 'src/a.c');
-    assert.throws(reuse, /Changes outside selected layers/);
-    unlinkSync('src/dll-softpc/local.c');
-    const media = ['assets/media/win31_en_installed.img'];
-    for (const name of ['runtime_restart_boot_smoke', 'package_smoke'])
-        assert.deepEqual(mediaInputs(['integration/dll-softpc/' + name]), media);
-    assert.deepEqual(mediaInputs([]), []);
-    assert.deepEqual(mediaInputs(['integration/dll-softpc/package_smoke_other']), []);
-    mkdirSync('assets/binary', { recursive: true });
-    mkdirSync('assets/media');
-    const dll = 'assets/binary/softpc32.dll';
-    const config = 'assets/binary/nxvm.ini';
-    const files = ['assets/binary/nxvm32.exe', dll, config, ...media];
-    writeFileSync('.gitattributes', '*.ini text eol=crlf\n');
-    for (const path of files) writeFileSync(path, path.endsWith('.ini') ? 'option=1\r\n' : 'fixture\0');
-    git('add', '--', '.gitattributes', ...files);
-    const list = ['src/a.c', '.gitattributes', ...files];
-    const fixture = createHash('sha256').update('fixture\0').digest('hex');
-    const binary = { [files[0]]: fixture, [dll]: fixture, [media[0]]: fixture };
-    const stage = () => staged(list, binary);
-    // Exercise binary and canonicalized INI drift independently.
-    for (const path of [dll, ...media, config]) {
-        const previous = readFileSync(path);
-        writeFileSync(path, 'changed');
-        assert.throws(stage, path === config ? /Index differs/ : /Qualified file changed/);
-        writeFileSync(path, previous);
-    }
-    writeFileSync(dll, 'index only');
-    git('add', '--', dll);
-    writeFileSync(dll, 'fixture\0');
-    assert.throws(stage, /Index differs/);
-    git('add', '--', dll);
-    writeFileSync('notes.md', 'unrelated');
-    const tree = stage();
-    const omitted = list.pop();
-    git('rm', '--cached', '--', omitted);
-    assert.throws(stage, /rev-parse/);
-    git('add', '--', omitted);
-    list.push(omitted);
-    writeFileSync('src/b.c', 'extra\n');
-    assert.throws(() => stage(), /Unstaged build inputs.*src\/b.c/);
-    git('add', '--', 'src/b.c');
-    assert.throws(() => stage(), /Review the exact index/);
-    list.push('src/b.c');
-    assert.notEqual(stage(), tree);
-    writeFileSync('src/b.c', 'modified\n');
-    assert.throws(() => stage(), /Unstaged build inputs.*src\/b.c/);
-    unlinkSync('src/b.c');
-    assert.throws(() => stage(), /Unstaged build inputs.*src\/b.c/);
-} finally {
-    process.env = environment;
-    process.chdir(root);
-    rmSync(repo, { recursive: true });
-}
+const media = ['assets/media/win31_en_installed.img'];
+for (const name of ['runtime_restart_boot_smoke', 'package_smoke'])
+    assert.deepEqual(mediaInputs(['integration/dll-softpc/' + name]), media);
+assert.deepEqual(mediaInputs([]), []);
+assert.deepEqual(mediaInputs(['integration/dll-softpc/package_smoke_other']), []);
 
 const publish = fileURLToPath(new URL('../Publish.cmake', import.meta.url));
 const dest = resolve('fixture');

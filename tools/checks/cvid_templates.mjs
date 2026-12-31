@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const [built, generator] = process.argv.slice(2);
+const [built] = process.argv.slice(2);
 const templates = 'src/dll-softpc/cvidc';
 const renderer = 'tools/mvdm-templates/render.cmake';
 const read = fs.readFileSync;
@@ -58,53 +58,15 @@ try {
     cmake(['-DINPUT=' + join(root, templates, 'new'), '-DOUTPUT=' + actual, '-P', renderer]);
     verify(actual, 2);
 
-    // Drive the real build rule with disposable inputs for destructive probes.
-    const input = join(fixture, templates, 'new');
-    const sample = 'sevid016.c';
-    const unit = join(input, sample + '.in');
-    const fragment = join(input, 'probe.tpl');
-    const rule = join(root, 'tools/cvid_sources.cmake').replaceAll('\\', '/');
-    fs.mkdirSync(input, { recursive: true });
-    const body = '@probe()@\n';
-    const value = '/* initial */\n';
-    for (const name of names) fs.writeFileSync(join(input, name + '.in'), body);
-    fs.writeFileSync(fragment, value);
-    fs.writeFileSync(join(fixture, 'CMakeLists.txt'),
-        'cmake_minimum_required(VERSION 3.23)\nproject(roundtrip NONE)\ninclude("' + rule + '")\n');
-    const build = join(fixture, 'build');
-    const output = join(build, 'generated/cvidc');
-    const file = join(output, sample);
-    const verifyProbes = () => {
-        for (const name of names) assert.equal(read(join(output, name), 'utf8'), value);
-    };
-    const compile = failure => cmake(['--build', build, '--target', 'dll-softpc-cvid-sources'], failure);
-    cmake(['-S', fixture, '-B', build, '-G', generator]);
-    compile();
-    verifyProbes();
-    const times = () => names.map(name => fs.statSync(join(output, name)).mtimeMs);
-    const before = times();
-    compile();
-    assert.deepEqual(times(), before);
-    fs.unlinkSync(file);
-    compile();
-    verifyProbes();
-    fs.appendFileSync(unit, '/* probe */\n');
-    compile();
-    assert.match(read(file, 'utf8'), /\/\* probe \*\/\s*$/);
-    fs.writeFileSync(unit, body);
-    compile();
-    verifyProbes();
-    fs.appendFileSync(unit, '@unknown()@\n');
-    compile(/Unresolved template/);
-    fs.writeFileSync(unit, body);
-    fs.unlinkSync(fragment);
-    compile(/Incomplete template directory/);
-    fs.writeFileSync(fragment, value);
-    compile();
-    verifyProbes();
-    fs.unlinkSync(unit);
-    compile(/Expected 34 C-VID/);
-    console.log('C-VID XP, LF compiler inputs, regeneration, cache and negative controls passed');
+    // Exercise renderer diagnostics directly, without a second build graph.
+    const input = join(fixture, 'input');
+    fs.mkdirSync(input);
+    fs.writeFileSync(join(input, 'probe.c.in'), '@unknown()@\n');
+    const args = ['-DINPUT=' + input, '-DOUTPUT=' + join(fixture, 'probe'), '-P', renderer];
+    cmake(args, /Incomplete template directory/);
+    fs.writeFileSync(join(input, 'known.tpl'), 'fragment\n');
+    cmake(args, /Unresolved template/);
+    console.log('C-VID XP and current outputs, LF and renderer diagnostics passed');
 } finally {
     fs.rmSync(fixture, { recursive: true, force: true });
 }

@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { handoff, inputRoots, mediaInputs } from './handoff.mjs';
-import { baseOwner, plan, reconcile, request, selection, layers } from './coverage.mjs';
+import { baseOwner, plan, reconcile, request, selection, selectChecks, layers } from './coverage.mjs';
 import { buildTimestamp } from './checks/build_timestamp.mjs';
 import { publishTests, loadTests } from './test_package.mjs';
 import { prepare, queue, runSuites, verifyStarts } from './test_queue.mjs';
@@ -270,6 +270,14 @@ async function main() {
     if (reused && !previous && owners.length !== layers.length) await checkInner();
     const buildOnly = scope === 'build' || entry === 'package';
     const groups = plan(raw.tests, buildOnly ? 'full' : scope, names, report.owners);
+    if (!buildOnly && groups.checks.length && !process.env.CI && process.env.SOFTPC_ALL_SELFTESTS !== '1') {
+        const changes = command('git', ['status', '--porcelain=v1', '--no-renames', '-z', '-uall', '--',
+            ...inputRoots]).split('\0').filter(Boolean).map(record => record.slice(3));
+        const selected = selectChecks(groups.checks, changes);
+        report.deferredSelftests = groups.checks.filter(name => !selected.includes(name));
+        if (report.deferredSelftests.length) console.log('Unchanged tool self-tests omitted:', report.deferredSelftests);
+        groups.checks = selected;
+    }
     const published = reused ?? await stage('package', () => publishTests(tree, raw, run, report.owners, identity()));
     if (scope === 'build') return;
     if (entry === 'package') {

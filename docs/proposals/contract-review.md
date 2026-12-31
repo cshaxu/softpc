@@ -236,3 +236,40 @@ execution keep separate responsibilities and no new dependencies. Existing
 tests cover retired selectors, duplicate levels, selection and admission
 order. Independent public execution and local parallelism remain intact.
 CLI names, queue labels, summary and architecture now agree.
+
+## P26 external tools and repository self-tests
+
+Owner requested removal of tests of third-party behavior. Review covered
+test and tools/checks invocations, CTest registration, scope and delivery.
+Use external tools as drivers. Assert SoftPC behavior only. The public
+test invoking CMake with an expanded outward dependency asserts Lib's
+rejection. Native cases exercise project adapters, lifecycle and IO.
+
+1. Performance. On 06d7e944 a hot run spent 31.35 slot seconds on checks.
+   The isolated qualification probe launched Git directly 45 times, the
+   layer script 14 times and the publisher seven times. C-VID configured
+   a separate project and requested nine builds.
+2. Complexity. Removed both disposable project lifecycles. Selection is
+   a path filter with no retained state. Production control flow unchanged.
+3. Boundaries. Check actual layer pathspecs and provider lists directly.
+   Keep release transaction, cleanup, generated output and diagnostic
+   contracts. Dropped isolated index drift, Git path matching and Ninja
+   rebuild demonstrations. Real index and provider checks still apply.
+4. Size. No changes to products or public packages. Removed the second
+   build graph and Git fixture rather than maintaining emulators for tools.
+5. Dependencies. One local status query selects owner probes. No extra
+   toolchain or persistent cache. Clean committed revisions need CI or
+   explicit opt-in for the eight tool probes.
+6. Coverage. Preserve all 243 public, local and integration cases plus
+   twelve current repository gates. Probe selection tests include empty,
+   local, checker, publisher, cleanup and global changes.
+7. Execution. Full run-21326-17081 qualified all 263 in 25.914 s with
+   both releases and unchanged INIs. Slot seconds / wall seconds from
+   JUnit and first-start to last-finish observations: setup 0.017/0.017,
+   gates 22.64/8.78, L0 23.83/6.19, L1 28.48/8.70, L2 40.39/17.03.
+   Concurrent test stage 18.756 s. Qualification 4.19 and templates 1.58
+   slot seconds, previously 9.57 and 5.92. Host SHA-256
+   b217c4a27a5b39f1514b7d78951ff39c2964493283bcc0cf7b12344ca20e326f
+   and backend c074191355150f1a53dde6937ee0e594cbcd63effc0ac029cd867474a00124e3.
+8. Consistency. Both delivery scopes and standalone local test runs
+   use the same selector. Unselected probes are listed separately.

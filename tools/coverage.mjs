@@ -14,6 +14,25 @@ export function selection(args) {
     return { args: args.slice(0, index).concat(args.slice(index + 2)), owners: scopes[first] };
 }
 
+// The repository gates inspect the candidate. These probes inspect the
+// tools themselves, so an ordinary product edit need not exercise them.
+const toolTests = new Map([
+    ['checks/qualification', /^tools\/(?:(?:handoff|test_package|test_queue)\.mjs|[^/]+\.cmd|Publish\.cmake|layers\.txt|checks\/(?:qualification|build_timestamp)\.)/],
+    ['checks/build_cleanup/selftest', /^tools\/(?:Clean-Build|checks\/build_cleanup_selftest)\./],
+    ['checks/documentation_governance/selftest', /^tools\/Verify-DocumentationGovernance\./],
+    ['checks/build_ownership_negative', /^(?:tools\/layers\.txt|(?:tools|test\/integration)\/.*\.cmake|src\/lib\/verify_system_links\.)/],
+    ['checks/x86_boundary_negative', /^tools\/checks\/x86_boundary[_.]/],
+    ['checks/inward_component_boundaries/selftest', /^tools\/checks\/inward_component_boundaries[_.]/],
+    ['checks/lib_types_base_convergence_negative', /^tools\/checks\/lib_types_base_convergence[_.]/],
+    ['checks/xp_mirror/selftest', /^tools\/checks\/xp_mirror[_.]/]
+]);
+
+export function selectChecks(checks, changes) {
+    if (changes.some(path => /^(?:CMakeLists\.txt$|CMakePresets\.json$|cmake\/|tools\/(?:coverage\.mjs|qualify\.mjs|checks\/fixture_check\.cmake)$|(?:src|test)\/lib\/(?:support\/)?verify_diagnostic\.cmake$)/.test(path)))
+        return checks;
+    return checks.filter(name => !toolTests.has(name) || changes.some(path => toolTests.get(name).test(path)));
+}
+
 const suites = ['small', 'full'];
 const testScopes = [...suites, 'unit', 'integration'];
 
