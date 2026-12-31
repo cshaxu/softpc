@@ -238,7 +238,7 @@ owning product and bypass compiler launchers/caches. Incremental dependency
 skipping is also caching: disabling ccache alone is insufficient. Keep normal
 objects cached; never clear whole build trees or touch tracked sources to
 refresh a banner. Publication must verify the fresh object's compiler date/time
-in the published EXE, not merely its filesystem modification time. Qualification includes
+in each published image (host and backend), not merely its filesystem modification time. Qualification includes
 an unchanged-source rebuild and rejection of an older published timestamp.
 
 ### Long-running execution
@@ -255,9 +255,9 @@ result.
 
 ## User Package Configuration
 
-`assets/binary/softpc.ini` is user-owned package configuration. An agent
+`assets/binary/nxvm.ini` is user-owned package configuration. An agent
 must not create, rewrite, copy over, normalize, or otherwise modify it. Builds
-and packaging may refresh only `softpc32.exe` in that directory. When the owner has changed the INI, an agent must stage, commit,
+and packaging may refresh only the matched `nxvm32.exe` and `softpc32.dll` pair in that directory. When the owner has changed the INI, an agent must stage, commit,
 and push that change with the current completed task; only the owner may edit
 its contents.
 

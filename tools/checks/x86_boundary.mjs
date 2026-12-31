@@ -3,7 +3,7 @@ import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const app = 'src/app-softpc/';
+const app = 'src/dll-softpc/';
 const mirror = app + 'softpc.new/';
 const compat = app + 'compat/';
 const defaults = [app, 'src', compat, compat + 'ccpu', mirror + 'host/inc', mirror + 'base/inc'];
@@ -21,14 +21,14 @@ for (const mode of ['cga', 'ega', 'graph', 'munge', 'vga']) {
 }
 
 function owner(file) {
-    return file.replace(/^(src|test)\//, '').match(/^(app-softpc\/(compat|machine|product|softpc\.new)|integration\/[^/]+|[^/]+)/)[0];
+    return file.replace(/^(src|test)\//, '').match(/^(dll-softpc\/(compat|machine|product|softpc\.new)|integration\/[^/]+|[^/]+)/)[0];
 }
 
 const adapter = /^(?:src|test)\/(lib\/ini|emulator\/snapshot)\//;
 
 // Root fixtures shared by Machine and integration tests do not grant lower
 // layers access to Machine. A probe is private to its provider and driver.
-const appTest = /^test\/(integration\/)?app-softpc\//;
+const appTest = /^test\/(integration\/)?dll-softpc\//;
 const hostDrivers = new Map([
     ['test/lib/console-broker/display_interface.h', /^(lib|kvm)_console_broker_display$/],
     ['test/lib/window/desktop_interface.h', /^kvm_(frontend|window_modal)$/],
@@ -69,11 +69,11 @@ function allowed(file, token, target) {
         return fixtureUsers.get(target.replace(appTest, '$1'))?.test(file.replace(appTest, '$1'));
     }
     if (to === 'app-utils') return false;
-    const driver = /^test\/integration\/app-softpc\/(\w+)_smoke\.c$/.exec(file);
+    const driver = /^test\/integration\/dll-softpc\/(\w+)_smoke\.c$/.exec(file);
     if (driver && hostDrivers.get(target)?.test(driver[1])) return true;
     const service = adapter.exec(target)?.[1];
     if (service) return adapter.exec(file)?.[1] === service ||
-        (file === app + 'product/config.c' && dependency === 'lib/ini/ini_interface.h') ||
+        (['src/exe-nxvm/config.c', 'test/dll-softpc/product/config_smoke.c'].includes(file) && dependency === 'lib/ini/ini_interface.h') ||
         (file === app + 'product/extensions.c' && dependency === 'emulator/snapshot/snapshot_interface.h');
     if (adapter.test(file)) {
         if (from === 'lib') return /^src\/lib\/types\/[^/]+_interface\.h$/.test(target);
@@ -81,42 +81,42 @@ function allowed(file, token, target) {
             (test && /^src\/lib\/types\/(file|test)_interface\.h$/.test(target));
     }
     if (target === 'test/lib/storage/file_probe_interface.h')
-        return /^test\/app-softpc\/(product\/extensions|machine\/(printer|serial))_smoke\.c$/.test(file);
+        return /^test\/dll-softpc\/(product\/extensions|machine\/(printer|serial))_smoke\.c$/.test(file);
     if (target.startsWith('test/'))
         return target === 'test/lib/audio/pcm/probe_interface.h' &&
-            (file === 'test/app-softpc/compat/audio_first_delivery_smoke.c' || file === 'test/app-softpc/machine/sound_smoke.c');
+            (file === 'test/dll-softpc/compat/audio_first_delivery_smoke.c' || file === 'test/dll-softpc/machine/sound_smoke.c');
     if (test && (target === compat + 'dib_surface_interface.h' || target === compat + 'console_interface.h'))
-        return /^test\/app-softpc\/compat\/win32\/(dib_probe|text_console_compat_smoke)\.c$/.test(file) ||
-            (file === 'test/app-softpc/softpc.new/video_probe.c' && target === compat + 'dib_surface_interface.h');
+        return /^test\/dll-softpc\/compat\/win32\/(dib_probe|text_console_compat_smoke)\.c$/.test(file) ||
+            (file === 'test/dll-softpc/softpc.new/video_probe.c' && target === compat + 'dib_surface_interface.h');
     if (file.startsWith(mirror))
         return target.startsWith(mirror) || (target.startsWith(compat) &&
             (target.endsWith('_interface.h') || overlays.get(file.slice(mirror.length) + ' ' + token) === target.slice(compat.length)));
     if (test || file.startsWith(app)) {
         if (from !== to && !target.startsWith(mirror) && !target.endsWith('_interface.h')) return false;
         if (to === 'kvm') {
-            if (from === 'app-softpc/compat') return dependency === 'kvm/types/frame_interface.h';
-            if (from === 'app-softpc/machine')
+            if (from === 'dll-softpc/compat') return dependency === 'kvm/types/frame_interface.h';
+            if (from === 'dll-softpc/machine')
                 return /^kvm\/(types\/event|base\/(window|console)_frame)_interface\.h$/.test(dependency);
-            return from === 'integration/app-softpc' && dependency === 'kvm/base/publisher_interface.h';
+            return from === 'integration/dll-softpc' && dependency === 'kvm/base/publisher_interface.h';
         }
         if (/^lib\/(base\/input_adapter|console\/binding)_interface\.h$/.test(dependency)) return false;
     }
     switch (from) {
-    case 'app-softpc/product':
-        if (/^src\/app-softpc\/product\/config(_interface)?[.][ch]$/.test(file))
+    case 'dll-softpc/product':
+        if (/^src\/dll-softpc\/product\/config(_interface)?[.][ch]$/.test(file))
             return (to === 'lib' && target.startsWith('src/lib/')) || target === app + 'sb_config_interface.h' ||
-                target === app + 'product/config.h' || target === app + 'product/config_interface.h';
+                target === app + 'product/config_interface.h';
         if (target === 'src/ibmpc-product/entry_interface.h') return file === app + 'product/main.c';
         return !dependency.startsWith('host/') &&
-            (!/^app-softpc\/(machine|compat|softpc\.new)\//.test(dependency) ||
+            (!/^dll-softpc\/(machine|compat|softpc\.new)\//.test(dependency) ||
              (file === app + 'product/composed_machine.c' && target === app + 'machine/vm_interface.h'));
-    case 'app-softpc/machine':
+    case 'dll-softpc/machine':
         if (/^(emulator|x86-debug|ibmpc-product)$/.test(to))
             return /^((emulator\/machine\/machine)|(x86-debug\/product\/(protocol|linear)))_interface\.h$/.test(dependency);
-        return to !== 'app-softpc/product' && !(file === app + 'machine/vm_interface.h' && target.startsWith(app));
-    case 'app-softpc/softpc.new':
-    case 'app-softpc/compat':
-        return !/^(app-softpc\/(machine|product)|emulator|x86-debug|ibmpc-product)$/.test(to);
+        return to !== 'dll-softpc/product' && !(file === app + 'machine/vm_interface.h' && target.startsWith(app));
+    case 'dll-softpc/softpc.new':
+    case 'dll-softpc/compat':
+        return !/^(dll-softpc\/(machine|product)|emulator|x86-debug|ibmpc-product)$/.test(to);
     case 'lib':
         return to === 'lib';
     case 'kvm':
@@ -213,7 +213,7 @@ function checkNames(files) {
     for (const tree of ['src', 'test']) {
         const test = tree === 'test';
         for (const [file, source] of files) {
-            const product = /^(src|test)\/(integration\/)?app-softpc\/(?!softpc\.new\/).+\.[ch]$/.test(file);
+            const product = /^(src|test)\/(integration\/)?dll-softpc\/(?!softpc\.new\/).+\.[ch]$/.test(file);
             if (!file.startsWith(tree + '/') || !product && !/^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file)) continue;
             const exempt = /^src\/(lib\/types|x86-debug)\//.test(file);
             const dir = dirname(file).slice(tree.length + 1).replace(/[-/]/g, '_');
@@ -254,8 +254,8 @@ function checkNames(files) {
 // provider can name the native bindings. XP declarations remain owned by XP.
 // These two frozen host providers predate platform subdirectories.
 const hostImplementations = new Map([
-    ['test/app-softpc/compat/win32/platform_failure_smoke.c', compat + 'platform.c'],
-    ['test/app-softpc/softpc.new/host/src/win32/sound_state_smoke.c', mirror + 'host/src/nt_sound.c']
+    ['test/dll-softpc/compat/win32/platform_failure_smoke.c', compat + 'platform.c'],
+    ['test/dll-softpc/softpc.new/host/src/win32/sound_state_smoke.c', mirror + 'host/src/nt_sound.c']
 ]);
 const nativeHeader = /(?:^|\/)(windows|winnt|winuser|winbase|wincon|wingdi|winmm|mmsystem|winsock2?|processthreadsapi|synchapi|io|direct|process|conio|pthread|unistd|sys\/[^/]+|os_\w+_interface)\.h$/;
 const nativeUse = /\b(?:_?WIN(?:32|64)|__linux__|__unix__|lib_(?:win32|linux)_\w+|_w(?:remove|fopen)|GetTickCount(?:64)?|GetProcessTimes|GetCurrentProcess|Sleep|WaitFor(?:Single|Multiple)Objects?|SetEvent|ResetEvent|CloseHandle|Create(?:Thread|Event|Process)[AW]?|Interlocked\w+|pthread_\w+)\b/;
@@ -265,14 +265,14 @@ const nativeDisplay = /\b(?:(?:LP|P)?(?:BITMAP(?:INFO(?:HEADER)?)?|RGBQUAD|SMALL
 // XP's insignia.h requires the Windows ABI. These joint tests still set up
 // guest state or use the original painter. Never inherit that permission
 // from a shared executable, test fixture or a production adapter.
-const guestProbes = /^test\/app-softpc\/machine\/(checkpoint|dual_media|pit|fdc|printer|serial|mouse|bop|sound|vga_frame|cpu_profile|tss_debug|device_contract)_smoke\.c$/;
-const compatProbes = /^test\/app-softpc\/compat\/(ccpu\/host_environment|audio_failure|audio_first_delivery|audio_first_tone|gfi_image_failure|hdd_media_failure|mirror_types|parallel_failure|quick_time)_smoke\.c$/;
+const guestProbes = /^test\/dll-softpc\/machine\/(checkpoint|dual_media|pit|fdc|printer|serial|mouse|bop|sound|vga_frame|cpu_profile|tss_debug|device_contract)_smoke\.c$/;
+const compatProbes = /^test\/dll-softpc\/compat\/(ccpu\/host_environment|audio_failure|audio_first_delivery|audio_first_tone|gfi_image_failure|hdd_media_failure|mirror_types|parallel_failure|quick_time)_smoke\.c$/;
 function portableApp(file) {
-    if (file.startsWith('src/')) return /^src\/app-softpc\/(machine|product)\/.*\.[ch]$/.test(file);
+    if (file.startsWith('src/')) return /^src\/dll-softpc\/(machine|product)\/.*\.[ch]$/.test(file);
     return appTest.test(file) && !/\/(softpc\.new|win32|linux)\//.test(file) &&
         !guestProbes.test(file) && !compatProbes.test(file);
 }
-const drivers = /^test\/integration\/app-softpc\/(command_provider|snapshot_transaction)_smoke\.c$/;
+const drivers = /^test\/integration\/dll-softpc\/(command_provider|snapshot_transaction)_smoke\.c$/;
 
 function checkDriver(source, command, release) {
     const flags = command.split(/\s+/);
@@ -335,15 +335,15 @@ export function checkBoundary({ root, key, files, commands }, release = true) {
             const native = code.match(nativeUse) || code.match(nativeDisplay);
             if (native) fail('native operation ' + native[0]);
         }
-        if (/^(src|test)\/(app-softpc|integration)\//.test(file) &&
+        if (/^(src|test)\/(dll-softpc|integration)\//.test(file) &&
             /\b(lib_console_write_text_frame|kvm_base_frame_exchange_publish)\b/.test(
                 text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' '))) fail('uncontrolled frame writer');
-        if (['app-softpc/product', 'app-softpc/compat', 'app-softpc/softpc.new'].includes(owner(file)) && /\b(?:app_)?softpc_machine_(?!vm_(?:create|destroy|driver_describe)\b)\w+\s*\(/.test(text)) fail('raw machine call');
-        if (file.startsWith('src/') && owner(file) !== 'app-softpc/machine' && /\b(?:app_softpc_machine_)?vm_driver_(create|destroy)\s*\(/.test(text)) fail('non-owning VM wrapper');
+        if (['dll-softpc/product', 'dll-softpc/compat', 'dll-softpc/softpc.new'].includes(owner(file)) && /\b(?:dll_)?softpc_machine_(?!vm_(?:create|destroy|driver_describe)\b)\w+\s*\(/.test(text)) fail('raw machine call');
+        if (file.startsWith('src/') && owner(file) !== 'dll-softpc/machine' && /\b(?:dll_softpc_machine_)?vm_driver_(create|destroy)\s*\(/.test(text)) fail('non-owning VM wrapper');
         // Other public test imports are checked by each standalone package.
         const peerTest = !adapter.test(file) && /^test\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.test(file);
         for (const [, token] of text.matchAll(/^[ \t]*#[ \t]*include\b[ \t]*("[^"\n]+"|<[^>\n]+>|\w+)/gm)) {
-            if (file.startsWith(app) && owner(file) === 'app-softpc') fail('nonempty value dependencies');
+            if (file.startsWith(app) && owner(file) === 'dll-softpc') fail('nonempty value dependencies');
             if (!/^["<]/.test(token)) {
                 if (!file.startsWith(mirror) && !(file === compat + 'device_bop.c' && /^(CpuH|TypesH)$/.test(token))) fail(token);
                 continue;
@@ -362,14 +362,19 @@ export function checkBoundary({ root, key, files, commands }, release = true) {
                     hostImplementations.get(file) !== target)
                     fail('foreign implementation ' + target);
             }
+            const host = /^(src|test)\/exe-nxvm\//.test(file);
+            if (/^src\/nxvm_(backend|storage)_interface\.h$/.test(target) &&
+                !host && owner(file) !== 'dll-softpc/product') fail(token);
+            if (!host && target.startsWith('src/exe-nxvm/')) fail(token);
+            if (host && (target.startsWith(app) || /^src\/(ibmpc-product|x86-debug)\//.test(target))) fail(token);
             if (peerTest && !appTest.test(target) && !adapter.test(target) && owner(target) !== 'app-utils') {
                 if (target.startsWith(app)) fail(token + ' -> ' + target);
                 if (owner(target) === owner(file)) inspect(target, search);
                 continue;
             }
-            if (!/^(src\/(app-softpc|lib|kvm|emulator|x86-debug|ibmpc-product|app-utils|host)\/|test\/)/.test(target)) continue;
+            if (!/^(src\/(dll-softpc|lib|kvm|emulator|x86-debug|ibmpc-product|app-utils|host)\/|test\/)/.test(target)) continue;
             if (!allowed(file, token, target)) fail(token + ' -> ' + target);
-            if (search.driver || adapter.test(target) || /^(src|test)\/app-softpc\//.test(target)) inspect(target, search);
+            if (search.driver || adapter.test(target) || /^(src|test)\/dll-softpc\//.test(target)) inspect(target, search);
         }
     }
 

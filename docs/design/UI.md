@@ -2,15 +2,22 @@
 
 ## Direct Launch
 
-`softpc32.exe` reads only the adjacent `softpc.ini`. It does
+`nxvm32.exe` reads only the adjacent `nxvm.ini`. It does
 not accept command-line arguments. Startup opens the monitor console and does
 not automatically run the guest.
 
 Use `;` at the start of a trimmed line for comments. Put comments on
-separate lines. Section headings do not scope settings. Unquoted values
+separate lines. The host reads [common]. Only [softpc] configures this backend. Unquoted values
 retain `#` and `;`. A value starting with a double quote must end with
 one. Replace old `#` comments and trailing comments with separate
 `;` lines. Malformed records cause configuration loading to fail.
+
+Select backend=softpc32.dll in [common]. Set console_control=1 for the running monitor.
+Use initial_full_screen=1 to start in fullscreen. Omission disables these two flags.
+In [softpc], memory_kib accepts whole MiB multiples from 1024 to 4193280.
+Use floppy_disk0 and fixed_disk0 with optional floppy_disk0_mode and fixed_disk0_mode.
+Relative paths resolve beside nxvm.ini. The default mode is overlay.
+Only host build time is shown. Snapshot hardware remains independent.
 
 ### Sound Blaster resources
 
@@ -300,8 +307,7 @@ component toggles its selection on release of I. The KVM matcher consumes
 repeats before Session processes the queued identifier. Session asks KVM to
 toggle and follows KVM Session routing through Broker and component
 completions. Neither the guest nor its snapshot owns that selection. Start,
-stop, reset, pause, resume and load leave it intact. Legacy INI values
-`display=console` and `display=window` are accepted and ignored.
+stop, reset, pause, resume and load leave it intact. The retired display key is rejected.
 
 The selected interface is independent of the active component set
 `{window_enabled, console_enabled}`, and the one Current Console Object bound

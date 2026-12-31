@@ -26,15 +26,15 @@ Clone the repository, then launch the checked-in package on Windows:
 ```bat
 git clone https://github.com/cshaxu/softpc.git
 cd softpc
-assets\binary\softpc32.exe
+assets\binary\nxvm32.exe
 ```
 
-SoftPC loads the adjacent `softpc.ini` and accepts no command-line arguments. Relative media
+The host loads softpc32.dll as selected by the adjacent `nxvm.ini` and accepts no command-line arguments. Relative media
 paths in the INI are resolved from its directory.
 
-At the monitor prompt, enter `start`. See the [package INI](assets/binary/softpc.ini)
+At the monitor prompt, enter `start`. See the [package INI](assets/binary/nxvm.ini)
 for the current startup disk, access mode and memory size.
-Console is the default. Set `initial_full_screen=1` in `softpc.ini` to start the
+Console is the default. Set `initial_full_screen=1` in `nxvm.ini` to start the
 first running guest in a fullscreen window. The Monitor stays available for
 `start` or `load` and `resume`. Press **Ctrl+Alt+I** in the guest view to switch
 between Console and Window. The choice lasts until SoftPC exits, including
@@ -76,7 +76,7 @@ base image even when the INI selects `overlay`.
 
 ### Media and devices
 
-`softpc.ini` selects memory, floppy/hard-disk images, independent attachment
+`nxvm.ini` selects memory, floppy/hard-disk images, independent attachment
 modes, [Sound Blaster resources](docs/design/UI.md#sound-blaster-resources),
 Console control and optional serial/printer output files. The floppy drive exists
 even when no image is inserted. Boot order is A: then C:.
@@ -107,7 +107,7 @@ The original serial and printer controllers can write to files configured with
 
 Double-click [tools/Build.cmd](tools/Build.cmd) for a cached x86 product
 build. Use `tools\build.cmd --no-pause` for automation. It refreshes the
-embedded timestamp and publishes assets/binary/softpc32.exe without tests.
+embedded timestamp and publishes nxvm32.exe and softpc32.dll together without tests.
 Use the test or all argument to publish App tests only or both local packages.
 
 Put Kitware CMake and CTest 4.4.1, Ninja, ccache with command-line
@@ -125,9 +125,9 @@ tools\delivery.cmd
 ```
 
 To reuse unchanged inner layers, append `--from OWNER`, for example
-`tools\test.cmd small --from app-softpc`. Select the innermost changed
+`tools\test.cmd small --from dll-softpc`. Select the innermost changed
 [owner](tools/layers.txt). Its consumers and repository checks stay included.
-Use `tools\Build.cmd --from app-softpc --no-pause` for the product alone.
+Use `tools\Build.cmd --from dll-softpc --no-pause` for the product alone.
 
 Tests reuse or refresh the local assets/test package and run in private
 build directories. They never install a product. L0 selects shared units,
@@ -155,10 +155,10 @@ audio and MIDI devices.
 
 | Directory | Responsibility |
 | --- | --- |
-| `src/app-softpc/softpc.new/` | Preserved XP SP1 source subset and embedded firmware, with reviewed local differences. |
-| `src/app-softpc/compat/` | Host callbacks, media/audio/video adaptation and original ABI support. |
-| `src/app-softpc/machine/` | SoftPC driver, frame/input conversion, debugger and snapshot integration. |
-| `src/app-softpc/product/` | Configuration, composition and product commands. |
+| `src/dll-softpc/softpc.new/` | Preserved XP SP1 source subset and embedded firmware, with reviewed local differences. |
+| `src/dll-softpc/compat/` | Host callbacks, media/audio/video adaptation and original ABI support. |
+| `src/dll-softpc/machine/` | SoftPC driver, frame/input conversion, debugger and snapshot integration. |
+| `src/dll-softpc/product/` | Configuration, composition and product commands. |
 | `src/lib/` | Platform services, neutral input values, logical Console, Broker, INI records, storage and audio. |
 | `src/kvm/` | Reusable display, input and frontend session. |
 | `src/emulator/` | Shared executor, optional snapshot files, session and product/UI composition. |

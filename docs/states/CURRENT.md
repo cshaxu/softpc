@@ -2,28 +2,30 @@
 
 ## Current Work
 
-S38 P1 isolated investigation complete, awaiting owner review. No production migration admitted.
+S39 through S44 complete. S45 qualified, pending owner acceptance. T107 open. Shared components frozen.
 
-## M9 T107 S38 Packet
+## M9 T107 S45 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admitted S38 only. P1 isolated qualification. |
-| Objective | Verify the complete x86 host and backend migration candidate. |
-| Non-goals | No production changes, release, shared edits or XP delta. |
-| Reference Baseline | SoftPC 968cb4f4 and read-only NXVM e5105398d5. |
+| Admission And Approval | Owner authorized S39 through S45 in order, including rule changes and conversion of both original INIs. |
+| Objective | Qualify both releases, old guests, shared imports and the final change ledger. |
+| Non-goals | No new CPU, XP changes, peer edits, media writes or shared production edits. |
+| Reference Baseline | SoftPC 28711cc9 and read-only NXVM 48aafd0e55. |
 | Candidate Proposal | [Host migration](../proposals/host-migration.md) |
-| Files And ABI Surface | Task documents and disposable build/s38 only. Host imports and backend query. |
+| Files And ABI Surface | Product, host imports, tests, scripts, docs and release pair. ABI 0.5.620.7. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | PE and negative loader probes, ROM ownership, POST and guest runs. Documentation checks only on main. Full production regression reserved for implementation. |
-| Expected Markers | Correct x86 ABI, resolved imports, DLL ROM bytes, guest output. |
-| Asset Needs | Disposable media copies or overlays only. |
-| Reporting Requirements | Record measurements, limitations, eight checks and recommendations in the brief. |
-| Stop Conditions | Stop on risk to media, frozen sources or peer repository. Report failed experiments. |
-| Exit Criteria | Review evidence and migration costs with owner before implementation. |
-| Original Owner Request | 好，准入T107 S38，按照你的建议将S38至S45写入proposal。先采用多agent并行预研，隔离构建nxvm32.exe和softpc32.dll完整候选，验证ABI、链接、ROM、POST及真实客体运行。保持公共十组件冻结，XP镜像diff零增长，NXVM只读，严格落实八项质量规范，给我完整的实测报告和迁移建议，暂不修改生产代码。 |
-| Similar-Issue Sweep | Inspect host exports, backend imports, resource lookup, configuration, release and test ownership. |
+| Verification | Targeted checks per step, final full suite for the coordinated candidate. |
+| Expected Markers | i386 pair, clean service maps, unchanged firmware and working guests. |
+| Asset Needs | Convert adjacent INIs once. Overlay only. Disposable build/host-import. |
+| Reporting Requirements | Eight areas, measured tests, change scope, failures and limitations. |
+| Stop Conditions | Stop on unexpected changes to user data or frozen code. |
+| Exit Criteria | Record focused proof, review final pair and verify main. |
+| Original Owner Request | 审计最新公共十组件看看是否可以原样导入 然后导入exe-nxum，并且开始按照你的路线适配实现重构。授权整轮推进并同步规范。现有的softpc.ini不用保留了，直接给我转换成新的nxvm.ini |
+| Similar-Issue Sweep | Inspect registrations, path and symbol owners, exports, loaders, stamps, configuration, packaging and service imports. |
+
+Owner accepted and closed [S38](../history/M9-T107-S38-host-probe.md) at 28711cc9.
 
 Owner accepted and closed [S37](../history/M9-T107-S37-test-tiers.md) at e74ecf42. Public packages remain frozen.
 
@@ -54,6 +56,8 @@ Owner accepted and closed [S25](../history/M9-T107-S25-test-driver-costs.md) at 
 Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.md) at 8d0d13b7. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
 
 ## Current Technical Baseline
+
+M9 T107 S45 P1 [Host and backend](../proposals/host-migration.md#s45-qualification) full 261/261 in 67.16 s. Use nxvm32.exe, softpc32.dll and nxvm.ini together.
 
 M9 T107 S37 P12 [Two suites](../history/M9-T107-S37-test-tiers.md#p12-two-suites-and-early-l0-trial) small 233/233 and full 254/254. Keep P11 scheduling after the isolated comparison.
 

@@ -14,7 +14,7 @@ for (const name of ['checks/standalone_source_boundary', 'checks/kvm_naming']) {
 const registered = new Set();
 const invocations = new Set();
 for (const { name, command } of tests) {
-    if (!command || !/^(integration\/)?app-softpc\//.test(name)) continue;
+    if (!command || !/^(integration\/)?dll-softpc\//.test(name)) continue;
     if (command[0].endsWith('-tests.exe') && (command.length !== 2 || command[1] !== name))
         throw new Error('Expected a single exact test selector: ' + name);
     const invocation = JSON.stringify(command);

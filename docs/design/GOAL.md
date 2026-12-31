@@ -9,7 +9,7 @@ virtual PC and a [debugger](UI.md#debugger) for inspecting its paused state.
 SoftPC does not host NTVDM or expose its DOS, WOW, BaseSrv, VDD, CSR,
 session, or product-service behavior.
 
-Each process owns one machine and reads the adjacent `softpc.ini` at
+Each process owns one machine and reads the adjacent `nxvm.ini` at
 launch. There are no command-line configuration options. The operator
 can start the configured hardware or load the [hardware saved with a
 snapshot](UI.md#snapshot-hardware) in that same process. Display and

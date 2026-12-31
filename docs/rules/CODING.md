@@ -93,7 +93,7 @@ including white-box probes, and check these eight properties.
 ## XP mirror
 
 Keep original SoftPC source formatting and behavior intact. New standalone
-code is C17 and belongs outside `src/app-softpc/softpc.new/`. A narrow source-level
+code is C17 and belongs outside `src/dll-softpc/softpc.new/`. A narrow source-level
 portability adjustment may be made directly at its affected point only for a
 mechanical compiler, declaration, calling-ABI, or pointer-representation
 correction. Record the reason, current target evidence and
@@ -108,7 +108,7 @@ permitted for such portability corrections.
 
 ## Selected mirror conditional branches
 
-For every retained `src/app-softpc/softpc.new/` source subset, preserve the
+For every retained `src/dll-softpc/softpc.new/` source subset, preserve the
 original conditional-compilation structure, including the applicable `#if`,
 `#ifdef`, `#ifndef`, `#elif`, `#else`, and `#endif` directives. Restore any
 such structure previously removed from a retained file when reconciling that

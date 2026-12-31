@@ -1,5 +1,6 @@
 import { queue, runSuites, verifyStarts } from '../test_queue.mjs';
 import { publishTests, loadTests } from '../test_package.mjs';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -21,7 +22,7 @@ assert.throws(() => request('delivery', 'publish', []));
 const tests = ['unit', 'unit', 'checks', 'integration', 'integration'].map((kind, i) => ({
     name: ['a_spc386', 'a_spc486', 'gate', 'desktop', 'native_audio'][i],
     command: ['test'],
-    properties: [{ name: 'LABELS', value: [kind, 'app-softpc', i === 3 ? 'desktop' : i === 4 ? 'native_audio' : 'x86'] }]
+    properties: [{ name: 'LABELS', value: [kind, 'dll-softpc', i === 3 ? 'desktop' : i === 4 ? 'native_audio' : 'x86'] }]
 }));
 const select = (scope, ...names) => Object.values(plan(tests, scope, names)).flat();
 const small = ['gate', 'a_spc386', 'a_spc486'];
@@ -33,7 +34,7 @@ assert.deepEqual(select('full'), [...small, 'desktop', 'native_audio']);
 assert.deepEqual(select('integration'), ['gate', 'desktop', 'native_audio']);
 assert.throws(() => select('medium', 'gate'));
 assert.throws(() => plan(tests.slice(0, -1), 'full', []));
-assert.deepEqual(layers, ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'app-softpc']);
+assert.deepEqual(layers, ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'dll-softpc']);
 assert.throws(() => selection(['--from', 'app-utils']));
 const units = layers.map(owner => ({ ...tests[0], name: owner,
     properties: [{ name: 'LABELS', value: ['unit', owner] }] }));
@@ -46,9 +47,9 @@ for (const [index, owner] of layers.entries()) {
     assert.deepEqual(groups.integration, ['desktop', 'native_audio']);
 }
 assert.throws(() => selection(['--from', 'unknown']));
-assert.throws(() => plan([...tests, inner], 'full', [], ['app-softpc']), /Shared integration/);
+assert.throws(() => plan([...tests, inner], 'full', [], ['dll-softpc']), /Shared integration/);
 for (const label of ['desktop', 'native_audio']) {
-    const native = { ...tests[0], name: 'misplaced', properties: [{ name: 'LABELS', value: ['unit', 'app-softpc', label] }] };
+    const native = { ...tests[0], name: 'misplaced', properties: [{ name: 'LABELS', value: ['unit', 'dll-softpc', label] }] };
     assert.throws(() => plan([...tests, native], 'small', []), /Native resource outside integration/);
 }
 assert.throws(() => plan([...tests, { name: 'unknown', properties: [{ name: 'LABELS', value: ['unit'] }] }], 'full', []));
@@ -67,7 +68,7 @@ assert.throws(() => plan(tests, 'levels', ['L0']), /Missing L0/);
 assert.throws(() => levelPlan('L0', 'l0'));
 assert.throws(() => levelPlan('L2', 'L3'));
 assert.deepEqual(levelPlan('L0').unit, layers.slice(0, -1));
-assert.deepEqual(levelPlan('L1').unit, [...small.slice(1), 'app-softpc']);
+assert.deepEqual(levelPlan('L1').unit, [...small.slice(1), 'dll-softpc']);
 assert.deepEqual(levelPlan('L2').unit, []);
 assert.deepEqual(levelPlan('L2', 'L1').integration, ['desktop', 'native_audio']);
 assert.deepEqual(levelPlan('L0', 'L1', 'L2'), plan([...tests, ...units], 'full', []));
@@ -102,7 +103,7 @@ await assert.rejects(runSuites(fail, ok, ok), /failed gate/);
 await assert.rejects(runSuites(ok, ok, fail), /failed gate/);
 await assert.rejects(runSuites(fail, fail, assert.fail), AggregateError);
 
-const [cmake, candidate, object, stamp] = process.argv.slice(2);
+const [cmake, candidate, object, stamp, backend] = process.argv.slice(2);
 
 // A valid path list must describe all tested inputs, not just selected files.
 const root = process.cwd();
@@ -122,7 +123,7 @@ try {
     assert.equal(installed.tests.length, 2);
     assert.deepEqual(load(), installed);
     assert.equal(installed.tests[1].command[1], '-DPROGRAM=' + installed.tests[0].command[0]);
-    assert.match(installed.tests[0].command[0], /assets\/test\/app-softpc\/test\.exe$/);
+    assert.match(installed.tests[0].command[0], /assets\/test\/dll-softpc\/test\.exe$/);
     publish();
     const { count, copied } = JSON.parse(readFileSync('test-package.json'));
     assert.equal(count, 1);
@@ -148,7 +149,7 @@ try {
     mkdirSync('src');
     // Use the actual scope guard and a tiny disposable Ninja graph.
     const guard = fileURLToPath(new URL('layers.cmake', import.meta.url));
-    const reuse = (first = 'app-softpc') => execFileSync(cmake, ['-DROOT=' + repo, '-DNINJA=ninja', '-P', guard],
+    const reuse = (first = 'dll-softpc') => execFileSync(cmake, ['-DROOT=' + repo, '-DNINJA=ninja', '-P', guard],
         { env: { ...process.env, RUN_DIR: repo, SOFTPC_FROM: first }, stdio: 'pipe' });
     const graph = layers.slice(0, -1).map(owner => 'build src/' + owner + '/all: phony').join('\n');
     writeFileSync('build.ninja', graph + '\n');
@@ -178,15 +179,15 @@ try {
     writeFileSync('src/a.c', 'first\n');
     git('add', '--', 'src/a.c');
     assert.throws(reuse, /Changes outside selected layers/);
-    unlinkSync('src/app-softpc/local.c');
+    unlinkSync('src/dll-softpc/local.c');
     const media = ['assets/media/win31_en_installed.img'];
     for (const name of ['runtime_restart_boot_smoke', 'package_smoke', 'package_smoke/compact_console'])
-        assert.deepEqual(mediaInputs(['integration/app-softpc/' + name]), media);
+        assert.deepEqual(mediaInputs(['integration/dll-softpc/' + name]), media);
     assert.deepEqual(mediaInputs([]), []);
-    assert.deepEqual(mediaInputs(['integration/app-softpc/package_smoke_other']), []);
+    assert.deepEqual(mediaInputs(['integration/dll-softpc/package_smoke_other']), []);
     mkdirSync('assets/binary', { recursive: true });
     mkdirSync('assets/media');
-    const files = ['assets/binary/softpc32.exe', 'assets/binary/softpc.ini', ...media];
+    const files = ['assets/binary/nxvm32.exe', 'assets/binary/softpc32.dll', 'assets/binary/nxvm.ini', ...media];
     writeFileSync('.gitattributes', '*.ini text eol=crlf\n');
     for (const path of files) writeFileSync(path, path.endsWith('.ini') ? 'option=1\r\n' : 'fixture\0');
     git('add', '--', '.gitattributes', ...files);
@@ -225,10 +226,10 @@ try {
 const publish = fileURLToPath(new URL('../Publish.cmake', import.meta.url));
 const dest = resolve('fixture');
 mkdirSync(dest, { recursive: true });
-const old = resolve(dest, 'softpc32.exe');
+const old = resolve(dest, 'nxvm32.exe');
 const deploy = (path, target = dest, work = resolve('work')) => execFileSync(cmake, [
     '-DDEST=' + target, '-DWORK=' + work,
-    '-DCANDIDATE32=' + path, '-P', publish], { stdio: 'pipe' });
+    '-DHOST=' + path, '-DBACKEND=' + backend, '-P', publish], { stdio: 'pipe' });
 writeFileSync(old, 'previous');
 assert.throws(() => deploy(old), /Expected a PE i386 candidate/);
 assert.equal(readFileSync(old, 'utf8'), 'previous');
@@ -236,19 +237,37 @@ assert.equal(readFileSync(old, 'utf8'), 'previous');
 const second = resolve('second');
 const transaction = resolve('second-work');
 const blocked = resolve(transaction, 'journal');
-const ini = resolve(second, 'softpc.ini');
-const other = resolve(second, 'softpc32.exe');
+const ini = resolve(second, 'nxvm.ini');
+const other = resolve(second, 'nxvm32.exe');
 mkdirSync(second, { recursive: true });
 mkdirSync(transaction, { recursive: true });
 writeFileSync(other, 'previous');
 writeFileSync(ini, 'keep');
 writeFileSync(blocked, 'fixture');
+assert.throws(() => deploy(backend), /Unexpected PE role/);
 deploy(candidate);
+assert.deepEqual(readFileSync(resolve(dest, 'softpc32.dll')), readFileSync(backend));
 assert.throws(() => deploy(candidate, second, transaction), /Interrupted publication requires/);
 assert.deepEqual(readFileSync(old), readFileSync(candidate));
 assert.equal(readFileSync(other, 'utf8'), 'previous');
 unlinkSync(blocked);
 deploy(candidate, second, transaction);
+assert.deepEqual(readFileSync(other), readFileSync(candidate));
+assert.equal(readFileSync(ini, 'utf8'), 'keep');
+
+// Reconstruct an interruption after the DLL move and before the EXE backup.
+const recovery = mkdtempSync(resolve('recovery-'));
+const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const library = resolve(second, 'softpc32.dll');
+const before = Buffer.from('previous module');
+writeFileSync(resolve(recovery, 'softpc32.dll.old'), before);
+writeFileSync(resolve(recovery, 'nxvm32.exe.new'), readFileSync(candidate));
+writeFileSync(resolve(recovery, 'journal'), [
+    hash(second.replaceAll('\\', '/').toLowerCase()), hash(readFileSync(other)),
+    hash(readFileSync(candidate)), hash(before), hash(readFileSync(backend)), ''
+].join('\n'));
+execFileSync(cmake, ['-DDEST=' + second, '-DWORK=' + recovery, '-DRECOVER=ON', '-P', publish]);
+assert.deepEqual(readFileSync(library), before);
 assert.deepEqual(readFileSync(other), readFileSync(candidate));
 assert.equal(readFileSync(ini, 'utf8'), 'keep');
 

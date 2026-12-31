@@ -1,6 +1,6 @@
 include("${CMAKE_CURRENT_LIST_DIR}/../../src/lib/verify_system_links.cmake")
 function(softpc_check_build_target target)
-    if(NOT target MATCHES "^(app-softpc-(cvid-sources|runtime(-spc386)?|machine|ccpu-core|devices|compat|check-inner|publish-product|tests|product(-(firmware|stamp|entry|config|extensions|composed-machine))?)|app-softpc-(ccpu-core|devices)-spc(386|486)|(integration-)?app-softpc-test-[a-z0-9]+(-[a-z0-9]+)*)$")
+    if(NOT target MATCHES "^(dll-softpc-(cvid-sources|runtime(-spc386)?|machine|ccpu-core|devices|compat|check-inner|publish-product|tests|product(-(firmware|stamp|entry|config|extensions|composed-machine))?)|dll-softpc-(ccpu-core|devices)-spc(386|486)|(integration-)?dll-softpc-test-[a-z0-9]+(-[a-z0-9]+)*)$")
         lib_reject("Build ownership: invalid App target: ${target}")
     endif()
 endfunction()
@@ -19,11 +19,11 @@ endfunction()
 # Case names retain the source owner, including in a multi-case executable.
 # Native helper sources have their own exact consumer check below.
 function(softpc_check_case_owner path)
-    if(path MATCHES "/(win32|linux)/" OR NOT path MATCHES "^test/((integration/)?app-softpc/.+)_smoke[.]c$")
+    if(path MATCHES "/(win32|linux)/" OR NOT path MATCHES "^test/((integration/)?dll-softpc/.+)_smoke[.]c$")
         return()
     endif()
     set(stem "${CMAKE_MATCH_1}")
-    if(stem STREQUAL "app-softpc/machine/device_contract")
+    if(stem STREQUAL "dll-softpc/machine/device_contract")
         set(case "${stem}_dma")
     else()
         set(case "${stem}_smoke")
@@ -43,47 +43,47 @@ function(softpc_check_test_input target path)
         endif()
     endif()
     string(REPLACE "-spc386-" "-" profile "${target}")
-    if(NOT path MATCHES "/(win32|linux)/" AND path MATCHES "^test/(integration/)?app-softpc/(.*/)?([a-z0-9_]+_smoke)[.]c$")
+    if(NOT path MATCHES "/(win32|linux)/" AND path MATCHES "^test/(integration/)?dll-softpc/(.*/)?([a-z0-9_]+_smoke)[.]c$")
         string(REPLACE "/" "-" prefix "${CMAKE_MATCH_1}")
         string(REPLACE "_" "-" driver "${CMAKE_MATCH_3}")
-        if(path STREQUAL "test/app-softpc/compat/sb_midi_smoke.c")
+        if(path STREQUAL "test/dll-softpc/compat/sb_midi_smoke.c")
             set(driver sb-midi-output-smoke)
         endif()
-        if(profile STREQUAL "${prefix}app-softpc-test-${driver}")
+        if(profile STREQUAL "${prefix}dll-softpc-test-${driver}")
             return()
         endif()
     endif()
-    set(allowed_app-softpc-test-extensions-smoke test/lib/storage/win32/file_probe.c)
+    set(allowed_dll-softpc-test-extensions-smoke test/lib/storage/win32/file_probe.c)
     set(machine_drivers
-        test/app-softpc/machine/event_queue_driver.c
-        test/app-softpc/machine/keyboard_driver.c
-        test/app-softpc/machine/instruction_driver.c
-        test/app-softpc/softpc.new/base/system/irq_probe.c)
-    set(allowed_app-softpc-test-machine-spc386-tests ${machine_drivers})
-    set(allowed_app-softpc-test-machine-tests ${machine_drivers}
-        test/lib/storage/win32/file_probe.c test/app-softpc/compat/ccpu/observer_probe.c)
-    set(allowed_app-softpc-test-sound-smoke test/lib/audio/pcm/probe.c)
-    set(allowed_app-softpc-test-audio-first-delivery-smoke test/lib/audio/pcm/probe.c)
-    set(allowed_app-softpc-test-keycode-smoke test/app-softpc/softpc.new/host/src/win32/keycode_smoke.c)
-    set(allowed_app-softpc-test-sound-state-smoke test/app-softpc/softpc.new/host/src/win32/sound_state_smoke.c)
-    set(allowed_app-softpc-test-text-console-compat-smoke test/app-softpc/compat/win32/text_console_compat_smoke.c)
-    set(allowed_app-softpc-test-platform-failure-smoke test/app-softpc/compat/win32/platform_failure_smoke.c)
-    set(allowed_app-softpc-test-vga-frame-smoke test/app-softpc/compat/win32/dib_probe.c test/app-softpc/softpc.new/video_probe.c)
-    set(allowed_integration-app-softpc-test-runtime-tests test/integration/app-softpc/win32/process.c)
-    set(allowed_integration-app-softpc-test-broker-display
+        test/dll-softpc/machine/event_queue_driver.c
+        test/dll-softpc/machine/keyboard_driver.c
+        test/dll-softpc/machine/instruction_driver.c
+        test/dll-softpc/softpc.new/base/system/irq_probe.c)
+    set(allowed_dll-softpc-test-machine-spc386-tests ${machine_drivers})
+    set(allowed_dll-softpc-test-machine-tests ${machine_drivers}
+        test/lib/storage/win32/file_probe.c test/dll-softpc/compat/ccpu/observer_probe.c)
+    set(allowed_dll-softpc-test-sound-smoke test/lib/audio/pcm/probe.c)
+    set(allowed_dll-softpc-test-audio-first-delivery-smoke test/lib/audio/pcm/probe.c)
+    set(allowed_dll-softpc-test-keycode-smoke test/dll-softpc/softpc.new/host/src/win32/keycode_smoke.c)
+    set(allowed_dll-softpc-test-sound-state-smoke test/dll-softpc/softpc.new/host/src/win32/sound_state_smoke.c)
+    set(allowed_dll-softpc-test-text-console-compat-smoke test/dll-softpc/compat/win32/text_console_compat_smoke.c)
+    set(allowed_dll-softpc-test-platform-failure-smoke test/dll-softpc/compat/win32/platform_failure_smoke.c)
+    set(allowed_dll-softpc-test-vga-frame-smoke test/dll-softpc/compat/win32/dib_probe.c test/dll-softpc/softpc.new/video_probe.c)
+    set(allowed_integration-dll-softpc-test-runtime-tests test/integration/dll-softpc/win32/process.c)
+    set(allowed_integration-dll-softpc-test-broker-display
         test/lib/console-broker/display.c test/lib/console/win32/display.c)
-    set(allowed_integration-app-softpc-test-kvm-frontend-smoke test/lib/window/win32/desktop.c)
-    set(allowed_integration-app-softpc-test-kvm-window-modal-smoke test/lib/window/win32/desktop.c)
-    set(allowed_integration-app-softpc-test-kvm-window-retirement-smoke
+    set(allowed_integration-dll-softpc-test-kvm-frontend-smoke test/lib/window/win32/desktop.c)
+    set(allowed_integration-dll-softpc-test-kvm-window-modal-smoke test/lib/window/win32/desktop.c)
+    set(allowed_integration-dll-softpc-test-kvm-window-retirement-smoke
         test/lib/window/win32/retirement.c test/kvm/window/retirement.c)
-    set(allowed_integration-app-softpc-test-package-smoke test/integration/app-softpc/win32/package_smoke.c)
-    set(allowed_integration-app-softpc-test-sb-midi-native-smoke test/integration/app-softpc/win32/sb_midi_native_smoke.c)
-    set(allowed_app-softpc-test-pcm test/app-softpc/fixture_pcm.c)
-    set(allowed_app-softpc-test-midi test/app-softpc/fixture_midi.c)
-    set(allowed_app-softpc-test-mirror-driver test/app-softpc/machine/mirror_driver.c)
-    set(allowed_app-softpc-test-machine test/integration/app-softpc/machine_fixture.c)
-    set(allowed_app-softpc-test-config-smoke test/app-softpc/fixture_vm.c)
-    if(profile MATCHES "^app-softpc-test-(vga-frame|platform-failure)-smoke$")
+    set(allowed_integration-dll-softpc-test-package-smoke test/integration/dll-softpc/win32/package_smoke.c)
+    set(allowed_integration-dll-softpc-test-sb-midi-native-smoke test/integration/dll-softpc/win32/sb_midi_native_smoke.c)
+    set(allowed_dll-softpc-test-pcm test/dll-softpc/fixture_pcm.c)
+    set(allowed_dll-softpc-test-midi test/dll-softpc/fixture_midi.c)
+    set(allowed_dll-softpc-test-mirror-driver test/dll-softpc/machine/mirror_driver.c)
+    set(allowed_dll-softpc-test-machine test/integration/dll-softpc/machine_fixture.c)
+    set(allowed_dll-softpc-test-config-smoke test/dll-softpc/fixture_vm.c)
+    if(profile MATCHES "^dll-softpc-test-(vga-frame|platform-failure)-smoke$")
         set(target "${profile}")
     endif()
     if(NOT path IN_LIST allowed_${target})
@@ -93,7 +93,7 @@ endfunction()
 
 # One compiled VM source owner, independent of static archive extraction order.
 function(softpc_check_build_source target source)
-    if(source MATCHES "^[$]<TARGET_OBJECTS:(app-softpc-[a-z0-9-]+)>$")
+    if(source MATCHES "^[$]<TARGET_OBJECTS:(dll-softpc-[a-z0-9-]+)>$")
         if(NOT CMAKE_SCRIPT_MODE_FILE)
             get_target_property(kind "${CMAKE_MATCH_1}" TYPE)
             if(NOT kind STREQUAL "OBJECT_LIBRARY")
@@ -101,8 +101,8 @@ function(softpc_check_build_source target source)
             endif()
         endif()
         return()
-    elseif(source STREQUAL "$<FILTER:$<TARGET_OBJECTS:app-softpc-devices>,INCLUDE,/nt_keycd[.]c[.]>" OR
-           source STREQUAL "$<FILTER:$<TARGET_OBJECTS:app-softpc-devices>,INCLUDE,/nt_sound[.]c[.]>")
+    elseif(source STREQUAL "$<FILTER:$<TARGET_OBJECTS:dll-softpc-devices>,INCLUDE,/nt_keycd[.]c[.]>" OR
+           source STREQUAL "$<FILTER:$<TARGET_OBJECTS:dll-softpc-devices>,INCLUDE,/nt_sound[.]c[.]>")
         return()
     elseif(source MATCHES "[$]<")
         lib_reject("Build ownership: unverified source expression ${source}")
@@ -117,17 +117,17 @@ function(softpc_check_build_source target source)
     elseif(path MATCHES "^test/(lib|kvm|emulator|x86-debug|ibmpc-product)/")
         lib_reject("Build ownership: unauthorized test source for ${target}: ${path}")
     endif()
-    if(path MATCHES "^test/app-softpc/(.+)/[^/]+[.][ch]$")
+    if(path MATCHES "^test/dll-softpc/(.+)/[^/]+[.][ch]$")
         string(REGEX REPLACE "/(win32|linux)$" "" provider "${CMAKE_MATCH_1}")
-        if(NOT IS_DIRECTORY "${SOFTPC_SOURCE_DIR}/src/app-softpc/${provider}")
+        if(NOT IS_DIRECTORY "${SOFTPC_SOURCE_DIR}/src/dll-softpc/${provider}")
             lib_reject("Build ownership: test directory has no source owner: ${path}")
         endif()
     endif()
     if(path MATCHES "^src/(lib|kvm|emulator|x86-debug|ibmpc-product|app-utils)/" OR
        path MATCHES "^test/app-utils/" OR
-       (path MATCHES "^src/app-softpc/machine/" AND NOT target STREQUAL "app-softpc-machine") OR
-       (target STREQUAL "app-softpc-machine" AND NOT path MATCHES "^src/app-softpc/machine/") OR
-       (target STREQUAL "app-softpc-product" AND NOT path MATCHES "^src/app-softpc/product/"))
+       (path MATCHES "^src/dll-softpc/machine/" AND NOT target STREQUAL "dll-softpc-machine") OR
+       (target STREQUAL "dll-softpc-machine" AND NOT path MATCHES "^src/dll-softpc/machine/") OR
+       (target STREQUAL "dll-softpc-product" AND NOT path MATCHES "^src/dll-softpc/product/"))
         lib_reject("Build ownership: ${target} compiles ${path}")
     endif()
 endfunction()
@@ -138,8 +138,8 @@ function(softpc_check_display_links target)
         if(TARGET "${edge}")
             get_target_property(edge "${edge}" NAME)
         endif()
-        if(edge MATCHES "integration-app-softpc-test-broker-display" AND
-           NOT target MATCHES "^integration-app-softpc-test-(lib|kvm)-console-broker-display-smoke$")
+        if(edge MATCHES "integration-dll-softpc-test-broker-display" AND
+           NOT target MATCHES "^integration-dll-softpc-test-(lib|kvm)-console-broker-display-smoke$")
             lib_reject("Build ownership: unauthorized Broker display fixture for ${target}")
         endif()
     endforeach()
@@ -147,10 +147,10 @@ endfunction()
 
 function(softpc_check_product_links target)
     set(entry ibmpc-product lib-types lib-storage)
-    set(config lib-base lib-storage lib-ini)
-    set(composed-machine app-softpc-machine emulator-machine lib-types)
+    set(config lib-base lib-storage)
+    set(composed-machine dll-softpc-machine emulator-machine lib-types)
     set(extensions ibmpc-product-floppy emulator-snapshot lib-types)
-    string(REPLACE "app-softpc-product-" "" part "${target}")
+    string(REPLACE "dll-softpc-product-" "" part "${target}")
     foreach(link IN LISTS ARGN)
         if(NOT link IN_LIST ${part})
             lib_reject("Build ownership: ${target} cannot consume ${link}")
@@ -166,90 +166,90 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
     lib_test_verify("Build ownership:" softpc_check_helper_names softpc "Macro(softpc2_publish)")
     lib_test_verify("Build ownership:" softpc_check_helper_names softpc "function(hash out value)")
     file(GLOB_RECURSE helpers "${SOFTPC_SOURCE_DIR}/tools/*.cmake"
-        "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/*.cmake")
+        "${SOFTPC_SOURCE_DIR}/test/integration/dll-softpc/*.cmake")
     list(APPEND helpers "${SOFTPC_SOURCE_DIR}/CMakeLists.txt")
     foreach(path IN LISTS helpers)
         file(READ "${path}" contents)
         if(path MATCHES "/test/integration/")
-            softpc_check_helper_names(integration_app_softpc_test "${contents}")
+            softpc_check_helper_names(integration_dll_softpc_test "${contents}")
         else()
             softpc_check_helper_names(softpc "${contents}")
         endif()
     endforeach()
-    lib_test_verify("" softpc_check_product_links app-softpc-product-extensions emulator-snapshot)
-    lib_test_verify("" softpc_check_display_links integration-app-softpc-test-lib-console-broker-display-smoke
-        integration-app-softpc-test-broker-display)
-    lib_test_verify("unauthorized Broker display fixture" softpc_check_display_links app-softpc-test-machine
-        "$<LINK_ONLY:integration-app-softpc-test-broker-display>")
-    lib_test_verify("Build ownership:" softpc_check_product_links app-softpc-product-extensions app-softpc-machine)
-    lib_test_verify("Build ownership:" softpc_check_product_links app-softpc-product-composed-machine ibmpc-product-floppy)
-    lib_test_verify("Direct platform library" lib_reject_native_links app-softpc-machine -lgdi32)
-    lib_test_verify("" softpc_check_build_target app-softpc-product)
-    lib_test_verify("" softpc_check_build_target integration-app-softpc-test-runtime-tests)
+    lib_test_verify("" softpc_check_product_links dll-softpc-product-extensions emulator-snapshot)
+    lib_test_verify("" softpc_check_display_links integration-dll-softpc-test-lib-console-broker-display-smoke
+        integration-dll-softpc-test-broker-display)
+    lib_test_verify("unauthorized Broker display fixture" softpc_check_display_links dll-softpc-test-machine
+        "$<LINK_ONLY:integration-dll-softpc-test-broker-display>")
+    lib_test_verify("Build ownership:" softpc_check_product_links dll-softpc-product-extensions dll-softpc-machine)
+    lib_test_verify("Build ownership:" softpc_check_product_links dll-softpc-product-composed-machine ibmpc-product-floppy)
+    lib_test_verify("Direct platform library" lib_reject_native_links dll-softpc-machine -lgdi32)
+    lib_test_verify("" softpc_check_build_target dll-softpc-product)
+    lib_test_verify("" softpc_check_build_target integration-dll-softpc-test-runtime-tests)
     foreach(driver IN ITEMS kvm-frontend kvm-window-modal)
-        lib_test_verify("" softpc_check_build_source integration-app-softpc-test-${driver}-smoke
+        lib_test_verify("" softpc_check_build_source integration-dll-softpc-test-${driver}-smoke
             test/lib/window/win32/desktop.c)
         lib_test_verify("unauthorized test source" softpc_check_build_source
-            integration-app-softpc-test-${driver}-smoke test/kvm/window/retirement.c)
+            integration-dll-softpc-test-${driver}-smoke test/kvm/window/retirement.c)
     endforeach()
-    foreach(bad IN ITEMS softpcvm app-softpc-test- app-softpc-machine2 app-softpc-test-bad_name)
+    foreach(bad IN ITEMS softpcvm dll-softpc-test- dll-softpc-machine2 dll-softpc-test-bad_name)
         lib_test_verify("Build ownership:" softpc_check_build_target "${bad}")
     endforeach()
-    set(softpc_registered app-softpc/product/config_smoke app-softpc/softpc.new/base/ccpu386/x87_page_spc486)
-    lib_test_verify("" softpc_check_case_owner test/app-softpc/product/config_smoke.c)
-    lib_test_verify("" softpc_check_case_owner test/app-softpc/softpc.new/base/ccpu386/x87_page_smoke.c)
-    lib_test_verify("no case registered under source owner" softpc_check_case_owner test/app-softpc/machine/x87_page_smoke.c)
-    lib_test_verify("no case registered under source owner" softpc_check_case_owner test/app-softpc/machine/config_smoke.c)
+    set(softpc_registered dll-softpc/product/config_smoke dll-softpc/softpc.new/base/ccpu386/x87_page_spc486)
+    lib_test_verify("" softpc_check_case_owner test/dll-softpc/product/config_smoke.c)
+    lib_test_verify("" softpc_check_case_owner test/dll-softpc/softpc.new/base/ccpu386/x87_page_smoke.c)
+    lib_test_verify("no case registered under source owner" softpc_check_case_owner test/dll-softpc/machine/x87_page_smoke.c)
+    lib_test_verify("no case registered under source owner" softpc_check_case_owner test/dll-softpc/machine/config_smoke.c)
     foreach(directory IN ITEMS unit/machine unknown unknown/win32)
         lib_test_verify("test directory has no source owner" softpc_check_build_source
-            test-owner "test/app-softpc/${directory}/probe.c")
+            test-owner "test/dll-softpc/${directory}/probe.c")
     endforeach()
     foreach(file IN ITEMS machine/instruction_driver.c machine/event_queue_driver.c
             machine/keyboard_driver.c softpc.new/base/system/irq_probe.c)
         foreach(profile IN ITEMS machine-tests machine-spc386-tests)
-            lib_test_verify("" softpc_check_build_source app-softpc-test-${profile} "test/app-softpc/${file}")
+            lib_test_verify("" softpc_check_build_source dll-softpc-test-${profile} "test/dll-softpc/${file}")
         endforeach()
         lib_test_verify("unauthorized test source" softpc_check_build_source
-            app-softpc-test-config-smoke "test/app-softpc/${file}")
+            dll-softpc-test-config-smoke "test/dll-softpc/${file}")
     endforeach()
     foreach(foreign IN ITEMS lib/audio/pcm/probe.c lib/console-broker/display.c
             kvm/window/kvm_input_admission_smoke.c emulator/session/session_monitor_smoke.c
             x86-debug/product/machine_smoke.c ibmpc-product/command_smoke.c
-            app-softpc/compat/win32/dib_probe.c)
+            dll-softpc/compat/win32/dib_probe.c)
         lib_test_verify("unauthorized test source" softpc_check_build_source
-            app-softpc-test-config-smoke "test/${foreign}")
+            dll-softpc-test-config-smoke "test/${foreign}")
     endforeach()
-    foreach(sample IN ITEMS "app-softpc-machine|src/app-softpc/machine/driver.c|0"
-        "app-softpc-product|src/app-softpc/product/composed_machine.c|0" "test-owner|test/app-softpc/machine/machine_smoke.c|0"
-        "app-softpc-test-vga-frame-smoke|test/app-softpc/machine/vga_frame_smoke.c|0"
-        "integration-app-softpc-test-snapshot-transaction-smoke|test/integration/app-softpc/snapshot_transaction_smoke.c|0"
-        "app-softpc-test-config-smoke|test/app-softpc/machine/vga_frame_smoke.c|1"
-        "app-softpc-test-config-smoke|test/integration/app-softpc/config_smoke.c|1"
-        "interface|test/app-softpc/fixture_vm.c|1"
-        "app-softpc-test-machine-spc386-tests|test/lib/storage/win32/file_probe.c|1"
-        "app-softpc-product|src/app-softpc/machine/driver.c|1" "probe|src/app-softpc/machine/debug.c|1"
-        "app-softpc-test-runtime-smoke|src/emulator/session/event_queue.c|1"
+    foreach(sample IN ITEMS "dll-softpc-machine|src/dll-softpc/machine/driver.c|0"
+        "dll-softpc-product|src/dll-softpc/product/composed_machine.c|0" "test-owner|test/dll-softpc/machine/machine_smoke.c|0"
+        "dll-softpc-test-vga-frame-smoke|test/dll-softpc/machine/vga_frame_smoke.c|0"
+        "integration-dll-softpc-test-snapshot-transaction-smoke|test/integration/dll-softpc/snapshot_transaction_smoke.c|0"
+        "dll-softpc-test-config-smoke|test/dll-softpc/machine/vga_frame_smoke.c|1"
+        "dll-softpc-test-config-smoke|test/integration/dll-softpc/config_smoke.c|1"
+        "interface|test/dll-softpc/fixture_vm.c|1"
+        "dll-softpc-test-machine-spc386-tests|test/lib/storage/win32/file_probe.c|1"
+        "dll-softpc-product|src/dll-softpc/machine/driver.c|1" "probe|src/dll-softpc/machine/debug.c|1"
+        "dll-softpc-test-runtime-smoke|src/emulator/session/event_queue.c|1"
         "helper|src/kvm/session/session.c|1" "helper|src/Lib/storage/medium.c|1"
         "helper|src/x86-debug/product/debug.c|1" "helper|src/ibmpc-product/hotkey.c|1"
-        "helper|src/app-softpc/../App-Utils/ini.c|1" "probe|test/lib/ini/ini.c|1"
-        "helper|src/app-softpc/../Lib/ini/ini.c|1" "probe|test/emulator/snapshot/snapshot.c|1"
+        "helper|src/dll-softpc/../App-Utils/ini.c|1" "probe|test/lib/ini/ini.c|1"
+        "helper|src/dll-softpc/../Lib/ini/ini.c|1" "probe|test/emulator/snapshot/snapshot.c|1"
         "helper|$<$<CONFIG:Release>:src/emulator/session/event_queue.c>|1"
-        "helper|$<TARGET_OBJECTS:app-softpc-product-entry>|0"
-        "helper|$<FILTER:$<TARGET_OBJECTS:app-softpc-devices>,INCLUDE,/nt_sound[.]c[.]>|0"
+        "helper|$<TARGET_OBJECTS:dll-softpc-product-entry>|0"
+        "helper|$<FILTER:$<TARGET_OBJECTS:dll-softpc-devices>,INCLUDE,/nt_sound[.]c[.]>|0"
         "helper|$<TARGET_OBJECTS:lib-window>|1"
-        "app-softpc-runtime|src/app-softpc/machine/input.c|1" "app-softpc-machine|src/app-softpc/compat/platform.c|1"
-        "app-softpc-product|src/app-softpc/product/../core/compat/platform.c|1"
-        "app-softpc-test-sound-smoke|test/lib/audio/pcm/probe.c|0"
-        "app-softpc-test-audio-first-delivery-smoke|test/lib/audio/pcm/probe.c|0"
-        "app-softpc-test-extensions-smoke|test/lib/storage/win32/file_probe.c|0"
-        "app-softpc-test-machine-tests|test/lib/storage/win32/file_probe.c|0"
-        "app-softpc-test-extensions-smoke|test/app-softpc/../Lib/audio/pcm/probe.c|1"
-        "app-softpc-test-vga-frame-smoke|test/app-softpc/compat/win32/dib_probe.c|0"
-        "app-softpc-test-vga-frame-spc386-smoke|test/app-softpc/compat/win32/dib_probe.c|0"
-        "app-softpc-test-platform-failure-smoke|test/app-softpc/compat/win32/platform_failure_smoke.c|0"
-        "app-softpc-test-config-smoke|test/app-softpc/compat/win32/platform_failure_smoke.c|1"
+        "dll-softpc-runtime|src/dll-softpc/machine/input.c|1" "dll-softpc-machine|src/dll-softpc/compat/platform.c|1"
+        "dll-softpc-product|src/dll-softpc/product/../core/compat/platform.c|1"
+        "dll-softpc-test-sound-smoke|test/lib/audio/pcm/probe.c|0"
+        "dll-softpc-test-audio-first-delivery-smoke|test/lib/audio/pcm/probe.c|0"
+        "dll-softpc-test-extensions-smoke|test/lib/storage/win32/file_probe.c|0"
+        "dll-softpc-test-machine-tests|test/lib/storage/win32/file_probe.c|0"
+        "dll-softpc-test-extensions-smoke|test/dll-softpc/../Lib/audio/pcm/probe.c|1"
+        "dll-softpc-test-vga-frame-smoke|test/dll-softpc/compat/win32/dib_probe.c|0"
+        "dll-softpc-test-vga-frame-spc386-smoke|test/dll-softpc/compat/win32/dib_probe.c|0"
+        "dll-softpc-test-platform-failure-smoke|test/dll-softpc/compat/win32/platform_failure_smoke.c|0"
+        "dll-softpc-test-config-smoke|test/dll-softpc/compat/win32/platform_failure_smoke.c|1"
         "probe|test/lib/storage/linux/probe.c|1"
-        "test-owner|test/app-softpc/softpc.new/base/ccpu386/probe.c|0")
+        "test-owner|test/dll-softpc/softpc.new/base/ccpu386/probe.c|0")
         string(REPLACE "|" ";" parts "${sample}")
         list(GET parts 0 target)
         list(GET parts 1 source)
@@ -261,7 +261,7 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
         lib_test_verify("${expected}" softpc_check_build_source "${target}" "${source}")
     endforeach()
 else()
-    get_target_property(machine_profile app-softpc-runtime INTERFACE_COMPILE_DEFINITIONS)
+    get_target_property(machine_profile dll-softpc-runtime INTERFACE_COMPILE_DEFINITIONS)
     if(NOT "SOFTPC_STANDALONE=1" IN_LIST machine_profile)
         message(FATAL_ERROR "Build ownership: machine consumers lack the standalone profile")
     endif()
@@ -274,17 +274,17 @@ else()
             softpc_check_display_links("${target}" ${links})
         endforeach()
         get_target_property(kind "${target}" TYPE)
-        if(kind STREQUAL "EXECUTABLE" AND NOT target STREQUAL "app-softpc-product")
+        if(kind STREQUAL "EXECUTABLE" AND NOT target STREQUAL "dll-softpc-product")
             list(APPEND product_tests "$<TARGET_FILE:${target}>")
         endif()
-        if(target MATCHES "^app-softpc-product-(entry|config|extensions|composed-machine)$")
+        if(target MATCHES "^dll-softpc-product-(entry|config|extensions|composed-machine)$")
             get_property(links TARGET "${target}" PROPERTY LINK_LIBRARIES)
             softpc_check_product_links("${target}" ${links})
         endif()
-        if(target MATCHES "app-softpc-test-|^app-softpc-(machine|product.*)$")
+        if(target MATCHES "dll-softpc-test-|^dll-softpc-(machine|product.*)$")
             foreach(property IN ITEMS LINK_LIBRARIES INTERFACE_LINK_LIBRARIES LINK_OPTIONS INTERFACE_LINK_OPTIONS)
                 get_property(links TARGET "${target}" PROPERTY "${property}")
-                if(target STREQUAL "integration-app-softpc-test-package-smoke" AND property STREQUAL "LINK_LIBRARIES")
+                if(target STREQUAL "integration-dll-softpc-test-package-smoke" AND property STREQUAL "LINK_LIBRARIES")
                     list(REMOVE_ITEM links user32)
                 endif()
                 lib_reject_native_links("${target}" "${links}")
@@ -298,15 +298,15 @@ else()
         get_target_property(sources "${target}" SOURCES)
         foreach(source IN LISTS sources)
             softpc_check_build_source("${target}" "${source}")
-            if(source MATCHES "^test/(app-softpc|integration/app-softpc)/.*\\.c$")
+            if(source MATCHES "^test/(dll-softpc|integration/dll-softpc)/.*\\.c$")
                 list(APPEND product_test_inputs "${source}")
             endif()
         endforeach()
     endforeach()
     file(GLOB_RECURSE product_test_files RELATIVE "${SOFTPC_SOURCE_DIR}"
-        "${SOFTPC_SOURCE_DIR}/test/app-softpc/*.c"
-        "${SOFTPC_SOURCE_DIR}/test/app-softpc/*.h"
-        "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/*.c")
+        "${SOFTPC_SOURCE_DIR}/test/dll-softpc/*.c"
+        "${SOFTPC_SOURCE_DIR}/test/dll-softpc/*.h"
+        "${SOFTPC_SOURCE_DIR}/test/integration/dll-softpc/*.c")
     get_property(softpc_registered DIRECTORY PROPERTY TESTS)
     foreach(source IN LISTS product_test_files)
         softpc_check_case_owner("${source}")
@@ -319,8 +319,8 @@ else()
     if(NOT product_test_inputs STREQUAL product_test_files)
         message(FATAL_ERROR "Build ownership: product tests are unregistered or missing")
     endif()
-    file(GLOB expected RELATIVE "${SOFTPC_SOURCE_DIR}" "${SOFTPC_SOURCE_DIR}/src/app-softpc/machine/*.c")
-    get_target_property(actual app-softpc-machine SOURCES)
+    file(GLOB expected RELATIVE "${SOFTPC_SOURCE_DIR}" "${SOFTPC_SOURCE_DIR}/src/dll-softpc/machine/*.c")
+    get_target_property(actual dll-softpc-machine SOURCES)
     list(SORT expected)
     list(SORT actual)
     if(NOT actual STREQUAL expected)

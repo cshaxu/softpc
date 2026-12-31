@@ -1,6 +1,6 @@
 # Host migration
 
-Only the first investigation is admitted. Subsequent numbers are proposed sequence positions.
+Owner delegated sequential S39 through S45 with coordinated rule changes. Keep the executable and module together for qualification. See [S38](../history/M9-T107-S38-host-probe.md).
 
 | Step | Scope and acceptance |
 | --- | --- |
@@ -13,54 +13,33 @@ Only the first investigation is admitted. Subsequent numbers are proposed sequen
 | S44 | Publish both files together with rollback and verification at both destinations. Agree on configuration migration before changing any user file. |
 | S45 | Run full delivery and Windows 3.1, 95 and Me regression. Review eight areas and frozen hashes before owner acceptance. |
 
-## S38 P1 experiment
+## Migration ledger
 
-The question is whether the x86 product can run behind the existing NXVM ABI without changing the ten shared trees or firmware. No shipping targets, user files or release directories are changed. The probe is limited to the production pair and focused tests. Stop if original media require writes.
+[S39 outcome](../history/M9-T107-S39-package-identity.md)
 
-### Inputs and method
+[S40 outcome](../history/M9-T107-S40-host-import.md)
 
-- Export SoftPC 968cb4f4 and copy the 17 files from NXVM e5105398d5 under src/exe-nxvm, test/exe-nxvm, the two src/nxvm_*_interface.h contracts and cmake/VmBackend.cmake into the disposable tree. Git tree identities match for all five shared src/test pairs. Both mirror and template directory comparisons against the isolated tree returned zero differences.
-- Use the local Release x86 Ninja graph, GCC 16.1.0, CMake 4.4.1, eight jobs. Keep the existing app name during the trial. Build exe-nxvm and app-softpc-product only. Use the MODULE target with NXVM_BACKEND TRUE, empty prefix, softpc32 output, exe-nxvm-services, map output and repository_bind_services. Exclude legacy executable packaging, stamp verification and aggregate test tail from the experimental graph. A complete production pair does not qualify the old packaging or test targets.
-- Launch synchronously via NXVM_BACKEND_DEFINE with identity Insignia SoftPC. Borrow host name, banner and timestamp and call show_machine on bind. Keep the driver and host identity together on the launch stack until product destruction. Use the image base of the DLL for all three resource operations. Do not add a DLL entry hook.
-- Use adjacent nxvm.ini with [common] backend=softpc32.dll, console_control=1, initial_full_screen=0 and [softpc] memory_kib=16384, fixed_disk0 pointing to win31_en_installed.img and fixed_disk0_mode=overlay. Other machine sections are ignored. No display setting. Explicit console_control preserves the former enabled default. The proposed memory key retains whole MiB granularity. Snapshots select their own hardware.
+[S41 outcome](../history/M9-T107-S41-backend-request.md)
 
-### Link and loader evidence
+[S42 outcome](../history/M9-T107-S42-service-binding.md)
 
-The first build took 63.62 s including configuration. The original DLL link flag -static-libgcc alone produced a 2,519,416 byte DLL importing libwinpthread-1.dll. Isolated launch failed with Win32 126 and host exit 3. The map traces lifecycle.c thread-local storage through __emutls_get_address and libgcc_eh.a to pthread. Keep the thread-local state. Adding -static on this MODULE resolved the dependency. Reconfigure and incremental build took 3.87 s. Use the pinned Kitware paths for delivery. The trial used the WinLibs copy of CMake 4.4.1 on the compiler path.
+[S43 outcome](../history/M9-T107-S43-host-tests.md)
 
-| Image | Bytes | SHA-256 |
-| --- | ---: | --- |
-| nxvm32.exe | 347378 | f2c5e50a807bbc143bcc7cae78b20d9dc8c10d14f29cc3717e7e73f2788a63d2 |
-| softpc32.dll | 2571484 | 997e1be854cf93eb29381bd6134fb0b032bc9ae229eda782c2bba3d0eeb82e2d |
+[S44 outcome](../history/M9-T107-S44-pair-publication.md)
 
-Host config and both verify_services checks passed. ABI 0.5.620.7 uses 36 byte request and 40 byte descriptor on x86. The EXE exports 273 services and has no App or XP code in its map. The DLL exports only nxvm_backend_query and imports 70 host services (53 Lib, 2 KVM, 15 Emulator). No private A archives or external toolchain DLL needed. The host loader fixture passed 15 checks including 13 rejections and two successful calls with the extra opposite-width image. Wrong ABI, old layout, absent query, path and selection errors were rejected. Six probes against the real pair rejected display and duplicate DMA with code 2 and memory_mb, memory_kib=16385, sb_irq=9 and invalid disk mode with code 1.
+## S45 qualification
 
-The resource directory and independent Win32 data-file reads agreed. Only the DLL contains RCDATA 101 bios1.rom (28420 bytes), 102 bios4.rom (8191) and 103 v7vga.rom (18832). All three match the production ROMs byte for byte.
+Run run-29703-12764 from Lib on the final candidate. All 261 passed. L0 143 in 8.53 s parallel with checks 22 in 15.23 s. L1 74 and L2 22 together in 34.18 s including Windows 3.1, desktop, native audio and the loader. Shared packages in isolation passed 146/146 including the three checks delegated in embedded mode. Earlier failures caught CRLF in a generated package fixture, a redundant CRT include and the loader workspace suffix. Fixed all three without changing imported tests.
 
-### Actual guest observations
+Both release directories matched by SHA-256. Host 6ac09c05205c7cee60f6b23b5d34fc64c40cfbfadd0219b48dcee3aed8ae9714 and backend 9a5819468474acaad72dddef3ed0f9633ce221d41e06d562e9860411f4bb768c. Converted both INIs before qualification, retained separate overlay paths and 16/48 MiB settings, retired the identified old executable and INI after verification. Isolated copies of the final pair with the external INI loaded snapshot.95 and snapshot.me. Both resumed, showed changing 640x480 client pixels over 1.3 s (95 b97009d8 to 7652ae38, Me b324b158 to 2060308c), paused via monitor, stopped and exited with code zero. This checks guest progress, not every device or subjective audio quality.
 
-New processes ran on isolated desktops through headless-run with a console probe derived from the package fixture. The host prompt showed one host build time and the selected machine. Cold start displayed the Insignia firmware copyright and Starting MS-DOS, reached the prompt and answered ver with MS-DOS 6.22. Running win displayed Windows 3.1 Program Manager and Main. This proves passage through POST without tracing each POST instruction.
+### Eight checks
 
-Read-only input snapshots used overlay media. From load to paused and resume to Running were respectively 1469 and 47 ms for snapshot.95 and 3125 and 31 ms for snapshot.me in successful samples. Two 960 by 720 client captures showed the Chinese Win95 desktop and player (6ae31a81 to ba2f41ef) and Windows Me player TOWN (494b0521 to 764b5ea7). These are changing display checksums, not audio qualification. The Win3.1 desktop was stable (5939a6d0). All three reached pause, stop and exit code zero.
-
-Twice on Win95 the synthetic P-only message with a modifier mask failed to observe Paused. A separate old EXE trial on Win3.1 also timed out using this shortcut. Win95 passed both cooked pause and explicit Ctrl, Alt, P make and reverse breaks at 25 ms intervals. Retain complete key events in future tests. This does not establish the cause of the shortened injection failure.
-
-### Eight-area review
-
-1. Performance. Same disk overlay, 16 MiB, isolated desktop, same probe with cooked pause, order ABBAAB. A is the published EXE matching the cached package (05848399561dad1c03bf716dd2974743ff786af29a9f721917870629966e798d). B is the corrected pair. All six exited zero. Milliseconds below are smoke measurements only. Ranges overlap and no throughput or equivalence claim follows.
-
-| Interval | A samples | B samples | A/B median |
-| --- | --- | --- | --- |
-| Process to prompt | 734 688 719 | 812 766 687 | 719/766 |
-| Start to DOS startup text | 969 906 891 | 985 906 860 | 906/906 |
-| Start to DOS prompt | 3032 2984 2953 | 3063 3015 2922 | 2984/3015 |
-| Start to ver response | 3328 3266 3266 | 3360 3343 3250 | 3266/3343 |
-| Whole probe including waits | 9500 9344 9328 | 9625 9547 9312 | 9344/9547 |
-
-2. Complexity. Four Product C files, physical definitions 17 to 15, lexical CC 68 to 59, peak 18 to 15. Count one per function plus if, for, while, case, logical AND/OR and conditional operators outside comments and strings. Query macro expansion adds one trivial function. Host parsing moved out of this count.
-3. Ownership. Keep host config, loader and services together. SoftPC owns machine settings, driver and firmware. No change to XP or shared packages. Remove the residual empty config.h during migration.
-4. Simplicity. Experimental Product six files +56/-83, Compat platform.c +5/-3. The temporary CMake cut +10/-73 omits shipping rules and is not a saving. Imported host bundle 17 files, 1141 lines including tests and build scripts. Tracked production and tests +0/-0.
-5. Dependencies. Actual PE and map checks replace estimates from undefined archive symbols. Keep A on the host and B in the DLL. The local export bundle is a pinned import, never a live cross-repository dependency.
-6. Test correspondence. Keep config, export, loader, embedded ROM and guest cases. Adapt config_smoke, presentation_shutdown_smoke and package_smoke. Require a clean directory without compiler runtime helpers. No exhaustive snapshot round trip, audio, fullscreen, rollback or full suite claim.
-7. Execution. Parallel product, guest and ABI preparation. Only the DLL needed relinking. Keep S37 caching and scheduling. Extend test packaging to include host fixtures and DLLs without disturbing shared tests.
-8. Consistency. Keep the peer ABI and service binding unchanged. The target-specific static link flag is required by observed TLS usage. Coordinate path rules and publication authority before renaming or deploying. Preserve both existing user INIs and avoid silently overwriting an existing nxvm.ini. Require matched EXE and DLL rollback and independent host timestamp verification.
+- Performance. Verified live guest progress. No throughput claim. No additional guest execution loop or polling.
+- Complexity. Local product C/H 342 to 307 lines. C functions 17 to 15. Lexical CC estimate (one per function plus if, for, while, case, logical operators and ternary) 68 to 59, peak 18 to 15.
+- Composition. Host owns common options and loading. Backend owns machine, ROM and product settings.
+- Simplicity. Removed standalone parser and duplicate banner. No legacy entry or configuration fallback.
+- Dependencies. Ten shared directory trees and imported host, tests, ABI headers and CMake binding match NXVM 48aafd0e55 by Git object. No external build inputs. XP tree unchanged at 7be1817ef2862ccaf43350bdc15193f419fb98df. Templates unchanged.
+- Correspondence. Host config and loader fixtures follow host ownership. Backend tests retain machine, monitor and package coverage. Negative checks reject host access to machine internals and reverse imports.
+- Efficiency. Cached passes 3.64 and 3.21 s, publication 2.03 s, tests 49.47 s, technical wall 67.16 s. Combined handoff for the coupled replacement.
+- Consistency. Matching source and test roots, owner prefixes and release checks at both destinations. Only the host displays its build stamp.

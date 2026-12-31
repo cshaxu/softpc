@@ -29,11 +29,11 @@ goto finish
 cmake.exe --preset %CONFIGURE% >"%RUN_DIR%\configure.log" 2>&1
 if errorlevel 1 goto finish
 if defined SOFTPC_FROM (
-    cmake.exe --build --preset ninja-ccache-package-x86 --target app-softpc-check-inner >>"%RUN_DIR%\configure.log" 2>&1
+    cmake.exe --build --preset ninja-ccache-package-x86 --target dll-softpc-check-inner >>"%RUN_DIR%\configure.log" 2>&1
     if errorlevel 1 goto finish
 )
 >>"%RUN_DIR%\tools.log" echo Compile %time%
-cmake.exe --build --preset ninja-ccache-package-x86 --target app-softpc-publish-product >"%RUN_DIR%\build.log" 2>&1
+cmake.exe --build --preset ninja-ccache-package-x86 --target dll-softpc-publish-product >"%RUN_DIR%\build.log" 2>&1
 :finish
 set "rc=%errorlevel%"
 if "%~1"=="build" (

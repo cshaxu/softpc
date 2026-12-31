@@ -15,10 +15,10 @@ endforeach()
 
 # All owned file exits use Storage's UTF-8 boundary, not a locale opener.
 file(GLOB_RECURSE owned_file_sources
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/sb_config_interface.h"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/machine/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*.[ch]")
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/sb_config_interface.h"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/product/*.[ch]"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/machine/*.[ch]"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/*.[ch]")
 foreach(source IN LISTS owned_file_sources)
     file(READ "${source}" body)
     if(body MATCHES "(^|[^A-Za-z0-9_])(fopen|freopen|_wfopen|CreateFileA|CreateFileW|lib_c_fopen|lib_win32_wfopen|lib_win32_create_file_[aw])[ \t\r\n]*\\(")
@@ -29,10 +29,10 @@ endforeach()
 # New host code has one concrete ownership taxonomy.  No compatibility or
 # convenience aggregate may appear beside these seven owners.
 set(allowed_host_taxonomies bios ccpu cmos cvidc devices keymouse system)
-file(GLOB host_entries RELATIVE "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*")
+file(GLOB host_entries RELATIVE "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/*")
 foreach(host_entry IN LISTS host_entries)
-    if(IS_DIRECTORY "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/${host_entry}")
+    if(IS_DIRECTORY "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/${host_entry}")
         list(FIND allowed_host_taxonomies "${host_entry}" host_taxonomy_index)
         if(host_taxonomy_index EQUAL -1)
             message(FATAL_ERROR "Standalone host has no taxonomy owner: ${host_entry}")
@@ -87,22 +87,22 @@ foreach(component_platform_source IN ITEMS
 endforeach()
 
 set(standalone_sources
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/ccpu/facade.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/cvidc/sascdef.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/support/ios.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/disks/fdisk.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/gfi_image.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/hdd_media.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/video.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/v7_pointer.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/memory.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/keymouse/keybd_io.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/system/idetect.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/device_bop.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/platform.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/machine/machine.c")
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/ccpu/facade.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/softpc.new/base/cvidc/sascdef.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/softpc.new/base/support/ios.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/softpc.new/base/disks/fdisk.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/gfi_image.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/hdd_media.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/video.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/v7_pointer.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/memory.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/softpc.new/base/keymouse/keybd_io.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/softpc.new/base/system/idetect.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/device_bop.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/platform.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/machine/machine.c")
 
-if(EXISTS "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/softpc_compat")
+if(EXISTS "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/softpc_compat")
     message(FATAL_ERROR "Standalone host retains the obsolete softpc_compat taxonomy")
 endif()
 
@@ -115,34 +115,34 @@ foreach(retired_root IN ITEMS mvdm vm compat)
         message(FATAL_ERROR "Standalone retains retired source root: ${retired_root}")
     endif()
 endforeach()
-file(GLOB product_entries RELATIVE "${SOFTPC_SOURCE_DIR}/src/app-softpc"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/*")
+file(GLOB product_entries RELATIVE "${SOFTPC_SOURCE_DIR}/src/dll-softpc"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/*")
 if(NOT product_entries STREQUAL "compat;machine;product;sb_config_interface.h;softpc.new")
     message(FATAL_ERROR "Unexpected App root layout: ${product_entries}")
 endif()
 foreach(app_source IN ITEMS
-    "src/app-softpc/product/main.c"
-    "src/app-softpc/machine/driver.c"
-    "src/app-softpc/product/composed_machine.c"
-    "src/app-softpc/product/extensions.c"
+    "src/dll-softpc/product/main.c"
+    "src/dll-softpc/machine/driver.c"
+    "src/dll-softpc/product/composed_machine.c"
+    "src/dll-softpc/product/extensions.c"
     "src/ibmpc-product/hotkey.c")
     if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/${app_source}")
         message(FATAL_ERROR "Standalone application source is missing: ${app_source}")
     endif()
 endforeach()
 foreach(retired_machine_source IN ITEMS
-    "src/app-softpc/compat/machine.c"
-    "src/app-softpc/compat/machine.h"
-    "src/app-softpc/product/command_binding.c"
-    "src/app-softpc/product/command_binding.h"
-    "src/app-softpc/product/machine_driver.c"
-    "src/app-softpc/product/machine_driver.h"
-    "src/app-softpc/product/prompt_trace.c"
-    "src/app-softpc/product/prompt_trace.h"
-    "src/app-softpc/product/runtime.c"
-    "src/app-softpc/product/runtime.h"
-    "src/app-softpc/product/input_queue.c"
-    "src/app-softpc/product/input_queue.h")
+    "src/dll-softpc/compat/machine.c"
+    "src/dll-softpc/compat/machine.h"
+    "src/dll-softpc/product/command_binding.c"
+    "src/dll-softpc/product/command_binding.h"
+    "src/dll-softpc/product/machine_driver.c"
+    "src/dll-softpc/product/machine_driver.h"
+    "src/dll-softpc/product/prompt_trace.c"
+    "src/dll-softpc/product/prompt_trace.h"
+    "src/dll-softpc/product/runtime.c"
+    "src/dll-softpc/product/runtime.h"
+    "src/dll-softpc/product/input_queue.c"
+    "src/dll-softpc/product/input_queue.h")
     if(EXISTS "${SOFTPC_SOURCE_DIR}/${retired_machine_source}")
         message(FATAL_ERROR "Application retains a second machine implementation: ${retired_machine_source}")
     endif()
@@ -157,14 +157,14 @@ if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/emulator/session/session.c")
     message(FATAL_ERROR "Emulator session source is missing")
 endif()
 foreach(retired_session_source IN ITEMS
-    "src/app-softpc/product/control.c"
-    "src/app-softpc/product/control.h"
-    "src/app-softpc/product/control_state.c"
-    "src/app-softpc/product/control_state.h"
-    "src/app-softpc/product/reconciler.c"
-    "src/app-softpc/product/reconciler.h"
-    "src/app-softpc/product/presentation_plan.c"
-    "src/app-softpc/product/presentation_plan.h")
+    "src/dll-softpc/product/control.c"
+    "src/dll-softpc/product/control.h"
+    "src/dll-softpc/product/control_state.c"
+    "src/dll-softpc/product/control_state.h"
+    "src/dll-softpc/product/reconciler.c"
+    "src/dll-softpc/product/reconciler.h"
+    "src/dll-softpc/product/presentation_plan.c"
+    "src/dll-softpc/product/presentation_plan.h")
     if(EXISTS "${SOFTPC_SOURCE_DIR}/${retired_session_source}")
         message(FATAL_ERROR "Application retains a second session implementation: ${retired_session_source}")
     endif()
@@ -237,7 +237,7 @@ foreach(source IN LISTS shared_neutral_corpus)
         endif()
     elseif(shared_path MATCHES "^kvm/(base|window|console)/.*[.][ch]$")
         if(shared_neutral_contents MATCHES
-            "${id_start}((app_softpc|softpc_machine|app_runtime)(_|${id_end})|(KeyMsgToKeyCode|EGA_planes)${id_end}|host_machine_)")
+            "${id_start}((dll_softpc|softpc_machine|app_runtime)(_|${id_end})|(KeyMsgToKeyCode|EGA_planes)${id_end}|host_machine_)")
             message(FATAL_ERROR "Shared Win32 presentation leaks project ownership: ${source}")
         endif()
     endif()
@@ -266,9 +266,9 @@ endforeach()
 # same-component inline helper where the canonical corpus needs its declarations
 # to compile; that transitive implementation detail is not a x86 include.
 file(GLOB_RECURSE product_lib_consumers
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/sb_config_interface.h"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*.[ch]")
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/sb_config_interface.h"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/product/*.[ch]"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/*.[ch]")
 foreach(source IN LISTS product_lib_consumers)
     file(STRINGS "${source}" include_lines REGEX
         "#[ \t]*include[ \t]+\"(lib|kvm)/[^\"]+\.h\"")
@@ -310,7 +310,7 @@ if(kvm_event_header MATCHES "${id_start}(VK_[A-Za-z0-9_]+|(ENHANCED_KEY|KEY_EVEN
 endif()
 
 # Applications select startup preferences. KVM Session derives the display route.
-file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/main.c" app_main_source)
+file(READ "${SOFTPC_SOURCE_DIR}/src/dll-softpc/product/main.c" app_main_source)
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/session/session.c" kvm_session_source)
 if(EXISTS "${SOFTPC_SOURCE_DIR}/src/lib/ux" OR
    app_main_source MATCHES "${id_start}kvm_(presenter|run)(_|${id_end})" OR
@@ -515,68 +515,68 @@ endif()
 # dropping one of these source files is a regression toward a replacement
 # controller even if the new implementation happens to build.
 set(required_original_controller_sources
-    "src/app-softpc/softpc.new/base/support/ios.c"
-    "src/app-softpc/softpc.new/base/system/ica.c"
-    "src/app-softpc/softpc.new/base/system/quick_ev.c"
-    "src/app-softpc/softpc.new/base/system/at_dma.c"
-    "src/app-softpc/softpc.new/base/system/cmos.c"
-    "src/app-softpc/softpc.new/base/system/dummy_nt.c"
-    "src/app-softpc/softpc.new/base/system/idetect.c"
-    "src/app-softpc/softpc.new/base/system/illegalp.c"
-    "src/app-softpc/softpc.new/base/system/rom.c"
-    "src/app-softpc/softpc.new/base/system/timer.c"
-    "src/app-softpc/softpc.new/base/system/timestrb.c"
-    "src/app-softpc/softpc.new/base/system/unexp_nt.c"
-    "src/app-softpc/softpc.new/base/support/time_day.c"
-    "src/app-softpc/softpc.new/base/bios/cmos_bis.c"
-    "src/app-softpc/softpc.new/base/bios/build_id.c"
-    "src/app-softpc/softpc.new/base/bios/reset.c"
-    "src/app-softpc/softpc.new/base/bios/bootstra.c"
-    "src/app-softpc/softpc.new/base/bios/slave_bs.c"
-    "src/app-softpc/softpc.new/base/bios/tape_io.c"
-    "src/app-softpc/softpc.new/base/bios/equipmnt.c"
-    "src/app-softpc/softpc.new/base/bios/mem_size.c"
-    "src/app-softpc/softpc.new/base/bios/rom_basc.c"
-    "src/app-softpc/softpc.new/base/keymouse/ppi.c"
-    "src/app-softpc/softpc.new/base/keymouse/keyba.c"
-    "src/app-softpc/softpc.new/base/keymouse/keybd_io.c"
-    "src/app-softpc/softpc.new/base/keymouse/mouse.c"
-    "src/app-softpc/softpc.new/base/disks/fla.c"
-    "src/app-softpc/softpc.new/base/disks/gfi.c"
-    "src/app-softpc/softpc.new/base/disks/gfi_mpty.c"
-    "src/app-softpc/softpc.new/base/disks/floppy.c"
-    "src/app-softpc/softpc.new/base/disks/floppy_i.c"
-    "src/app-softpc/softpc.new/base/disks/fdisk.c"
-    "src/app-softpc/softpc.new/base/disks/diskbios.c"
-    "src/app-softpc/softpc.new/base/comms/com.c"
-    "src/app-softpc/softpc.new/base/comms/printer.c"
-    "src/app-softpc/softpc.new/base/comms/printer_.c"
-    "src/app-softpc/softpc.new/base/comms/rs232_io.c"
-    "src/app-softpc/softpc.new/base/video/ega_mode.c"
-    "src/app-softpc/softpc.new/base/video/ega_prts.c"
-    "src/app-softpc/softpc.new/base/video/ega_vide.c"
-    "src/app-softpc/softpc.new/base/video/gfx_updt.c"
-    "src/app-softpc/softpc.new/base/video/video.c"
-    "src/app-softpc/softpc.new/base/video/gvi.c"
-    "src/app-softpc/softpc.new/base/video/video_io.c"
-    "src/app-softpc/softpc.new/base/video/v7_ports.c"
-    "src/app-softpc/softpc.new/base/video/v7_video.c"
-    "src/app-softpc/softpc.new/base/video/vga_mode.c"
-    "src/app-softpc/softpc.new/base/video/vga_prts.c"
-    "src/app-softpc/softpc.new/base/video/vga_vide.c"
-    "src/app-softpc/softpc.new/base/video/ega_read.c"
-    "src/app-softpc/softpc.new/base/video/ega_writ.c"
-    "src/app-softpc/softpc.new/base/video/ega_dmmy.c"
-    "src/app-softpc/softpc.new/base/video/egawrtm0.c"
-    "src/app-softpc/softpc.new/base/video/egwrtm12.c"
-    "src/app-softpc/softpc.new/base/video/cga.c"
-    "src/app-softpc/softpc.new/host/src/nt_cga.c"
-    "src/app-softpc/softpc.new/host/src/nt_ega.c"
-    "src/app-softpc/softpc.new/host/src/nt_vga.c"
-    "src/app-softpc/softpc.new/host/src/nt_munge.c"
-    "src/app-softpc/softpc.new/host/src/nt_graph.c"
-    "src/app-softpc/softpc.new/host/src/nt_keycd.c"
-    "src/app-softpc/softpc.new/host/src/nt_sound.c")
+    "src/dll-softpc/softpc.new/base/support/ios.c"
+    "src/dll-softpc/softpc.new/base/system/ica.c"
+    "src/dll-softpc/softpc.new/base/system/quick_ev.c"
+    "src/dll-softpc/softpc.new/base/system/at_dma.c"
+    "src/dll-softpc/softpc.new/base/system/cmos.c"
+    "src/dll-softpc/softpc.new/base/system/dummy_nt.c"
+    "src/dll-softpc/softpc.new/base/system/idetect.c"
+    "src/dll-softpc/softpc.new/base/system/illegalp.c"
+    "src/dll-softpc/softpc.new/base/system/rom.c"
+    "src/dll-softpc/softpc.new/base/system/timer.c"
+    "src/dll-softpc/softpc.new/base/system/timestrb.c"
+    "src/dll-softpc/softpc.new/base/system/unexp_nt.c"
+    "src/dll-softpc/softpc.new/base/support/time_day.c"
+    "src/dll-softpc/softpc.new/base/bios/cmos_bis.c"
+    "src/dll-softpc/softpc.new/base/bios/build_id.c"
+    "src/dll-softpc/softpc.new/base/bios/reset.c"
+    "src/dll-softpc/softpc.new/base/bios/bootstra.c"
+    "src/dll-softpc/softpc.new/base/bios/slave_bs.c"
+    "src/dll-softpc/softpc.new/base/bios/tape_io.c"
+    "src/dll-softpc/softpc.new/base/bios/equipmnt.c"
+    "src/dll-softpc/softpc.new/base/bios/mem_size.c"
+    "src/dll-softpc/softpc.new/base/bios/rom_basc.c"
+    "src/dll-softpc/softpc.new/base/keymouse/ppi.c"
+    "src/dll-softpc/softpc.new/base/keymouse/keyba.c"
+    "src/dll-softpc/softpc.new/base/keymouse/keybd_io.c"
+    "src/dll-softpc/softpc.new/base/keymouse/mouse.c"
+    "src/dll-softpc/softpc.new/base/disks/fla.c"
+    "src/dll-softpc/softpc.new/base/disks/gfi.c"
+    "src/dll-softpc/softpc.new/base/disks/gfi_mpty.c"
+    "src/dll-softpc/softpc.new/base/disks/floppy.c"
+    "src/dll-softpc/softpc.new/base/disks/floppy_i.c"
+    "src/dll-softpc/softpc.new/base/disks/fdisk.c"
+    "src/dll-softpc/softpc.new/base/disks/diskbios.c"
+    "src/dll-softpc/softpc.new/base/comms/com.c"
+    "src/dll-softpc/softpc.new/base/comms/printer.c"
+    "src/dll-softpc/softpc.new/base/comms/printer_.c"
+    "src/dll-softpc/softpc.new/base/comms/rs232_io.c"
+    "src/dll-softpc/softpc.new/base/video/ega_mode.c"
+    "src/dll-softpc/softpc.new/base/video/ega_prts.c"
+    "src/dll-softpc/softpc.new/base/video/ega_vide.c"
+    "src/dll-softpc/softpc.new/base/video/gfx_updt.c"
+    "src/dll-softpc/softpc.new/base/video/video.c"
+    "src/dll-softpc/softpc.new/base/video/gvi.c"
+    "src/dll-softpc/softpc.new/base/video/video_io.c"
+    "src/dll-softpc/softpc.new/base/video/v7_ports.c"
+    "src/dll-softpc/softpc.new/base/video/v7_video.c"
+    "src/dll-softpc/softpc.new/base/video/vga_mode.c"
+    "src/dll-softpc/softpc.new/base/video/vga_prts.c"
+    "src/dll-softpc/softpc.new/base/video/vga_vide.c"
+    "src/dll-softpc/softpc.new/base/video/ega_read.c"
+    "src/dll-softpc/softpc.new/base/video/ega_writ.c"
+    "src/dll-softpc/softpc.new/base/video/ega_dmmy.c"
+    "src/dll-softpc/softpc.new/base/video/egawrtm0.c"
+    "src/dll-softpc/softpc.new/base/video/egwrtm12.c"
+    "src/dll-softpc/softpc.new/base/video/cga.c"
+    "src/dll-softpc/softpc.new/host/src/nt_cga.c"
+    "src/dll-softpc/softpc.new/host/src/nt_ega.c"
+    "src/dll-softpc/softpc.new/host/src/nt_vga.c"
+    "src/dll-softpc/softpc.new/host/src/nt_munge.c"
+    "src/dll-softpc/softpc.new/host/src/nt_graph.c"
+    "src/dll-softpc/softpc.new/host/src/nt_keycd.c"
+    "src/dll-softpc/softpc.new/host/src/nt_sound.c")
 foreach(source IN LISTS required_original_controller_sources)
     string(FIND "${build_definition}" "${source}" source_location)
     if(source_location EQUAL -1)
@@ -597,7 +597,7 @@ foreach(source IN LISTS standalone_sources)
     endif()
 endforeach()
 
-file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/platform.c"
+file(READ "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/platform.c"
     standalone_platform)
 string(TOLOWER "${standalone_platform}" normalized_platform)
 if(normalized_platform MATCHES "${id_start}host_ata(_|${id_end})")
@@ -651,8 +651,8 @@ if(shared_product_composition MATCHES "${id_start}(x86_debug_|(strcmp|pause-togg
 endif()
 
 # Emulator presentation owns KVM/broker teardown; App/Compat must not add a second owner.
-file(GLOB app_shutdown_sources "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*.c")
+file(GLOB app_shutdown_sources "${SOFTPC_SOURCE_DIR}/src/dll-softpc/product/*.c"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/*.c")
 set(checked_shutdown "kvm_(window|console)_destroy|lib_console_broker_destroy")
 foreach(source IN LISTS app_shutdown_sources)
     file(STRINGS "${source}" shutdown_lines REGEX "(${checked_shutdown})[ \t]*\\(")
@@ -663,7 +663,7 @@ endforeach()
 
 # Host policy stays outside the original type/declaration headers.
 foreach(header IN ITEMS cfpu_def.h nt_graph.h)
-    file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/inc/${header}" original_header)
+    file(READ "${SOFTPC_SOURCE_DIR}/src/dll-softpc/softpc.new/host/inc/${header}" original_header)
     if(original_header MATCHES "${id_start}SOFTPC_STANDALONE${id_end}")
         message(FATAL_ERROR "Host policy returned to the mirror: ${header}")
     endif()
@@ -671,13 +671,13 @@ endforeach()
 
 # GDP/SAS vocabulary comes from the retained original headers, never a copy.
 file(GLOB_RECURSE duplicate_original_headers
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/gdpvar.h"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/sas4gen.h")
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/gdpvar.h"
+    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/sas4gen.h")
 if(duplicate_original_headers OR build_definition MATCHES "compat/ccpu/legacy")
     message(FATAL_ERROR "Compat duplicates original GDP/SAS declarations")
 endif()
 
-set(KVM_NAMING_ROOT "${SOFTPC_SOURCE_DIR}/test/app-softpc")
+set(KVM_NAMING_ROOT "${SOFTPC_SOURCE_DIR}/test/dll-softpc")
 include("${SOFTPC_SOURCE_DIR}/src/kvm/verify_kvm_naming.cmake")
 
 # M8 T1: test tiers are an input boundary, not merely a CTest convention.
@@ -685,20 +685,20 @@ include("${SOFTPC_SOURCE_DIR}/src/kvm/verify_kvm_naming.cmake")
 # source nor their resource scripts may name product artifacts. Integration is
 # deliberately separate because it exercises that package.
 if(EXISTS "${SOFTPC_SOURCE_DIR}/tests" OR
-   EXISTS "${SOFTPC_SOURCE_DIR}/test/app-softpc/unit" OR
+   EXISTS "${SOFTPC_SOURCE_DIR}/test/dll-softpc/unit" OR
    EXISTS "${SOFTPC_SOURCE_DIR}/test/unit" OR EXISTS "${SOFTPC_SOURCE_DIR}/test/support")
     message(FATAL_ERROR "Legacy test directory remains; use the owned test/ directories")
 endif()
 file(GLOB_RECURSE unit_test_sources
-    "${SOFTPC_SOURCE_DIR}/test/app-softpc/product/*"
-    "${SOFTPC_SOURCE_DIR}/test/app-softpc/machine/*"
-    "${SOFTPC_SOURCE_DIR}/test/app-softpc/compat/*"
-    "${SOFTPC_SOURCE_DIR}/test/app-softpc/softpc.new/*"
-    "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/*"
+    "${SOFTPC_SOURCE_DIR}/test/dll-softpc/product/*"
+    "${SOFTPC_SOURCE_DIR}/test/dll-softpc/machine/*"
+    "${SOFTPC_SOURCE_DIR}/test/dll-softpc/compat/*"
+    "${SOFTPC_SOURCE_DIR}/test/dll-softpc/softpc.new/*"
+    "${SOFTPC_SOURCE_DIR}/test/integration/dll-softpc/*"
     "${SOFTPC_SOURCE_DIR}/tools/checks/*.cmake")
 list(REMOVE_ITEM unit_test_sources
-    "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/win32/package_smoke.c"
-    "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/runtime_restart_boot_smoke.c")
+    "${SOFTPC_SOURCE_DIR}/test/integration/dll-softpc/win32/package_smoke.c"
+    "${SOFTPC_SOURCE_DIR}/test/integration/dll-softpc/runtime_restart_boot_smoke.c")
 foreach(source IN LISTS unit_test_sources)
     if(IS_DIRECTORY "${source}")
         continue()
@@ -710,33 +710,33 @@ foreach(source IN LISTS unit_test_sources)
     endif()
 endforeach()
 
-if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/win32/package_smoke.c")
+if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/test/integration/dll-softpc/win32/package_smoke.c")
     message(FATAL_ERROR "Missing fixed-package integration runner")
 endif()
 
 # The original lookup owns both VM key records and Compat Scan-1 ingress.
-file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/src/nt_keycd.c" keycodes)
+file(READ "${SOFTPC_SOURCE_DIR}/src/dll-softpc/softpc.new/host/src/nt_keycd.c" keycodes)
 function(softpc_check_key_lookup source lookup)
     lib_c_tokens(tokens "${${source}}")
     if(NOT tokens MATCHES "${id_start}${lookup}${ws}[(]")
         lib_reject("Missing original key lookup in ${source}")
     endif()
 endfunction()
-file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/keyboard.c" keyboard)
-file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/machine/input.c" input)
+file(READ "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/keyboard.c" keyboard)
+file(READ "${SOFTPC_SOURCE_DIR}/src/dll-softpc/machine/input.c" input)
 lib_test_verify("" softpc_check_key_lookup keyboard KeyMsgToKeyCode)
-lib_test_verify("" softpc_check_key_lookup input app_softpc_compat_platform_keyboard_number)
+lib_test_verify("" softpc_check_key_lookup input dll_softpc_compat_platform_keyboard_number)
 set(bypass "/* KeyMsgToKeyCode(&event) */ OtherKeyMsgToKeyCode(&event)")
 lib_test_verify("Missing original key lookup" softpc_check_key_lookup bypass KeyMsgToKeyCode)
-file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/inc/host_def.h" host_profile)
+file(READ "${SOFTPC_SOURCE_DIR}/src/dll-softpc/softpc.new/host/inc/host_def.h" host_profile)
 if(keycodes MATCHES "${id_start}softpc_host_scan1_to_key${id_end}" OR
    host_profile MATCHES "#[ \t]*define[ \t]+SOFTPC_STANDALONE${id_end}" OR
-   EXISTS "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/input.h")
+   EXISTS "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/input.h")
     message(FATAL_ERROR "Retired standalone lookup/header profile remains")
 endif()
 
 # Unselected C-VID bulk entries retain XP behavior. Review before connecting.
-file(STRINGS "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/ccpu386/ccpusas4.c"
+file(STRINGS "${SOFTPC_SOURCE_DIR}/src/dll-softpc/softpc.new/base/ccpu386/ccpusas4.c"
     sas_bulk REGEX "${id_start}(read_[bw]_(page|fill|move)_ptrs${id_end}|read_pointers[.][A-Za-z_]+)")
 list(FILTER sas_bulk EXCLUDE REGEX "^[ \t]*#define|${id_start}read_pointers[.][bw]_read${id_end}")
 if(sas_bulk)
@@ -758,11 +758,11 @@ endif()
 if(build_definition MATCHES "tests/")
     message(FATAL_ERROR "CMake retains a legacy tests/ source reference")
 endif()
-if(NOT build_definition MATCHES "MATCHES \\\"\\^app-softpc/\\\"" OR
-   NOT build_definition MATCHES "list\\(APPEND softpc_registered_labels unit app-softpc\\)")
+if(NOT build_definition MATCHES "MATCHES \\\"\\^dll-softpc/\\\"" OR
+   NOT build_definition MATCHES "list\\(APPEND softpc_registered_labels unit dll-softpc\\)")
     message(FATAL_ERROR "CMake does not derive the unit test tier from its owner path")
 endif()
-if(NOT build_definition MATCHES "MATCHES \\\"\\^integration/app-softpc/\\\"" OR
-   NOT build_definition MATCHES "list\\(APPEND softpc_registered_labels integration app-softpc\\)")
+if(NOT build_definition MATCHES "MATCHES \\\"\\^integration/dll-softpc/\\\"" OR
+   NOT build_definition MATCHES "list\\(APPEND softpc_registered_labels integration dll-softpc\\)")
     message(FATAL_ERROR "CMake does not derive the integration test tier from its owner path")
 endif()

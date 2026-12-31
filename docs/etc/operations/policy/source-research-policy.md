@@ -9,12 +9,12 @@ distribution promise, or create a runtime dependency.
 
 ## Repository Source Categories
 
-- `src/app-softpc/softpc.new/` is the preserved selected SoftPC source mirror. Its
+- `src/dll-softpc/softpc.new/` is the preserved selected SoftPC source mirror. Its
   historic provenance and retained-diff evidence live in the M8 history and
   indexed evidence records. It is not a place for standalone behavior or an
   unreviewed external copy; changes require an admitted mirror, port-ABI, or
   equivalent owner-approved boundary task.
-- `src/app-softpc/{product,machine,compat}` and the shared components are
+- `src/dll-softpc/{product,machine,compat}` and the shared components are
   repository-maintained standalone code. `src/lib/`
   is the canonical shared corpus and is imported/adopted only through a task
   that records the reviewed upstream revision, source/destination surface,
@@ -66,7 +66,7 @@ and legal/provenance review before code, catalogue, hash list, acquisition
 mechanism, replacement asset, or package behavior is added.
 
 The checked-in package may use only its existing fixed executable artifacts,
-user-owned `assets/binary/softpc.ini`, the existing `assets/media/` inputs, and
+user-owned `assets/binary/nxvm.ini`, the existing `assets/media/` inputs, and
 the established embedded ROM mirror inputs. This statement does not authorize
 redistribution beyond the rights actually established by the owner.
 

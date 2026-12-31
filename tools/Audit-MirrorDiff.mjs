@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { selectedBodies } from './mirror_projection.mjs';
 
-const prefix = 'src/app-softpc/softpc.new/';
+const prefix = 'src/dll-softpc/softpc.new/';
 
 function git(args, { allowDifference, ...options } = {}) {
     const result = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, ...options });

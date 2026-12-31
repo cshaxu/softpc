@@ -44,6 +44,9 @@ export function request(entry, operation, args) {
     return { scope, names, previous };
 }
 
+// The imported host and its selected backend qualify together at the product layer.
+export const productTest = labels => labels.includes('dll-softpc') || labels.includes('host');
+
 function classify(tests, owners) {
     const groups = { checks: [], unit: [], integration: [] };
     const labels = new Set();
@@ -54,10 +57,10 @@ function classify(tests, owners) {
         if (LABELS.includes('desktop') || LABELS.includes('native_audio'))
             assert.equal(kinds[0], 'integration', 'Native resource outside integration: ' + name);
         if (kinds[0] !== 'checks') {
-            const matches = layers.filter(k => LABELS.includes(k));
+            const matches = layers.filter(k => k === 'dll-softpc' ? productTest(LABELS) : LABELS.includes(k));
             assert.equal(matches.length, 1, 'Invalid owner: ' + name);
             if (kinds[0] === 'integration')
-                assert.equal(matches[0], 'app-softpc', 'Shared integration: ' + name);
+                assert.equal(matches[0], 'dll-softpc', 'Shared integration: ' + name);
             if (!owners.includes(matches[0])) continue;
         }
         assert(command?.length && !DISABLED, 'Unavailable test: ' + name);
@@ -76,9 +79,9 @@ export function plan(tests, scope, names, owners = layers) {
     assert([...testScopes, 'levels', 'publish'].includes(scope), 'Invalid test plan');
     const groups = classify(tests, owners);
     if (scope === 'levels') {
-        assert(!names.includes('L0') || owners.some(owner => owner !== 'app-softpc'), 'No L0 in selected scope');
+        assert(!names.includes('L0') || owners.some(owner => owner !== 'dll-softpc'), 'No L0 in selected scope');
         const app = new Set(tests.filter(t => t.properties.some(p =>
-            p.name === 'LABELS' && p.value.includes('app-softpc'))).map(t => t.name));
+            p.name === 'LABELS' && productTest(p.value))).map(t => t.name));
         const level = name => app.has(name) ? 'L1' : 'L0';
         for (const tier of names)
             if (tier !== 'L2') assert(groups.unit.some(name => level(name) === tier), 'Missing ' + tier);

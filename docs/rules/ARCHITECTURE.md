@@ -37,6 +37,13 @@ The concrete SoftPC ownership map is [System Architecture](../design/ARCHITECTUR
   No external source, binary, firmware, or license conclusion crosses into
   product scope without its separately admitted review boundary.
 
+## Host and backend
+
+The executable owns shared A services and configuration parsing. The backend
+owns machine-specific settings and firmware. Only the versioned backend ABI
+and declared host services cross this image boundary. Neither image links
+the other image's private implementations. Publish and recover the pair together.
+
 ## Shared packages
 
 All five source/test pairs use the owner path as the C identifier prefix.

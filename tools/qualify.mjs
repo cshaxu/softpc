@@ -1,3 +1,4 @@
+import { productTest } from './coverage.mjs';
 import assert from 'node:assert/strict';
 import { promisify } from 'node:util';
 import { execFile, execFileSync } from 'node:child_process';
@@ -23,7 +24,7 @@ const read = file => readFileSync(file, 'utf8');
 const write = (file, data) => writeFileSync(join(run, file), JSON.stringify(data, null, 2));
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const hash = file => digest(readFileSync(file));
-const ini = dir => existsSync(join(dir, 'softpc.ini')) ? hash(join(dir, 'softpc.ini')) : null;
+const ini = dir => existsSync(join(dir, 'nxvm.ini')) ? hash(join(dir, 'nxvm.ini')) : null;
 const presets = JSON.parse(read('CMakePresets.json'));
 const configure = name => presets.configurePresets.find(p => p.name === name);
 const buildPreset = presets.buildPresets.find(p => p.name === 'ninja-ccache-tests-x86');
@@ -61,13 +62,14 @@ function inputs() {
 }
 
 function product() {
-    const [exe, object, stamp] = read(layout).trim().split(/\r?\n/);
-    return { exe, object, stamp, digest: hash(exe), compiled: hash(object) };
+    const [exe, object, stamp, dll, dllObject, dllStamp] = read(layout).trim().split(/\r?\n/);
+    return { exe, object, stamp, dll, dllObject, dllStamp, digest: hash(exe), compiled: hash(object),
+        backend: hash(dll), dllCompiled: hash(dllObject) };
 }
 
 async function checkInner() {
     process.env.SOFTPC_FROM = owners[0];
-    await stage('reuse', () => cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'app-softpc-check-inner'));
+    await stage('reuse', () => cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'dll-softpc-check-inner'));
 }
 
 async function build() {
@@ -76,7 +78,7 @@ async function build() {
     const targets = [];
     if (owners.length !== layers.length) {
         await checkInner();
-        targets.push('--target', 'app-softpc-tests', ...owners.slice(0, -1).map(k => 'test/' + k + '/all'));
+        targets.push('--target', 'dll-softpc-tests', ...owners.slice(0, -1).map(k => 'test/' + k + '/all'));
     }
     const compile = name => stage(name, async () => {
         await cmake(name, '--build', '--preset', buildPreset.name, ...targets);
@@ -86,11 +88,14 @@ async function build() {
     if (!delivery) return first;
     const second = await compile('rebuild');
     assert.notEqual(first.compiled, second.compiled, 'Unchanged timestamp object');
+    assert.notEqual(first.dllCompiled, second.dllCompiled, 'Unchanged DLL timestamp object');
     return second;
 }
 
 function timestamp() {
-    const { object, stamp, exe } = report.product;
+    const { object, stamp, exe, dll, dllObject, dllStamp } = report.product;
+    command('cmake.exe', ['-DOBJECT=' + dllObject, '-DSTAMP=' + dllStamp, '-DEXE=' + dll,
+        '-P', 'tools/checks/build_timestamp.cmake']);
     const proof = join(run, 'timestamp');
     command('cmake.exe', ['-DOBJECT=' + object, '-DSTAMP=' + stamp, '-DEXE=' + exe,
         '-DPROOF=' + proof, '-P', 'tools/checks/build_timestamp.cmake']);
@@ -98,10 +103,11 @@ function timestamp() {
 }
 
 function verify(dir, before, value) {
-    const file = join(dir, 'softpc32.exe');
+    const file = join(dir, 'nxvm32.exe');
     const bytes = readFileSync(file);
     const actual = digest(bytes);
     assert.equal(actual, report.product.digest, file);
+    assert.equal(hash(join(dir, 'softpc32.dll')), report.product.backend);
     assert(bytes.includes(value + '\0'), 'Missing build timestamp in ' + file);
     assert.equal(ini(dir), before, 'Configuration changed in ' + dir);
     return { dir, digest: actual, ini: before, timestamp: value };
@@ -116,12 +122,12 @@ async function publish(dirs = destinations) {
     const value = timestamp();
     const before = dirs.map(ini);
     const pending = dirs.map(async (dir, i) => {
-        const file = join(dir, 'softpc32.exe');
+        const file = join(dir, 'nxvm32.exe');
         const old = existsSync(file) && readFileSync(file);
         const stale = !!old && digest(old) !== report.product.digest;
         if (stale) assert(!old.includes(value + '\0'), 'Old EXE contains current timestamp: ' + file);
         await cmake('release' + i, '-DDEST=' + dir, '-DWORK=' + join(run, 'transaction' + i),
-            '-DCANDIDATE32=' + report.product.exe, '-P', 'tools/Publish.cmake');
+            '-DHOST=' + report.product.exe, '-DBACKEND=' + report.product.dll, '-P', 'tools/Publish.cmake');
         return stale;
     });
     const results = await Promise.allSettled(pending);
@@ -157,7 +163,7 @@ async function tests(groups, published, raw) {
     const app = new Set(jobs.map(j => j.name));
     const units = new Set(groups.unit);
     const shared = raw.filter(t => units.has(t.name) && !t.properties.some(p =>
-        p.name === 'LABELS' && p.value.includes('app-softpc'))).map(t => t.name);
+        p.name === 'LABELS' && productTest(p.value))).map(t => t.name);
     const checks = raw.filter(t => groups.checks.includes(t.name)).map(t => ({
         name: t.name, command: [...t.command], props: Object.fromEntries(t.properties.map(p => [p.name, p.value]))
     }));
@@ -198,8 +204,11 @@ function resume(id, expected) {
 function transfer(action, [id, ...params]) {
     const prior = previousRun(id);
     assert(prior.passed?.unit && prior.passed.checks, 'Incomplete qualification');
-    destinations.forEach((dir, i) => assert.equal(hash(join(dir, 'softpc32.exe')), prior.releases[i].digest));
-    assert.equal(ini(destinations[0]), prior.releases[0].ini, 'User INI changed since publication');
+    destinations.forEach((dir, i) => {
+        assert.equal(hash(join(dir, 'nxvm32.exe')), prior.releases[i].digest);
+        assert.equal(hash(join(dir, 'softpc32.dll')), prior.product.backend);
+        assert.equal(ini(dir), prior.releases[i].ini, 'User INI changed since publication');
+    });
     const media = Object.keys(prior.media);
     assert.deepEqual(mediaDigests(media), prior.media, 'Media changed since qualification');
     return handoff(action, join('build', id), prior.git, params, media);
@@ -210,7 +219,7 @@ function inventory() {
 }
 
 function identity() {
-    return [report.inputs, report.product.digest, process.execPath, process.version].join(':');
+    return [report.inputs, report.product.digest, report.product.backend, process.execPath, process.version].join(':');
 }
 
 async function prepareTests(previous) {

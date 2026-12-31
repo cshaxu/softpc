@@ -1,3 +1,4 @@
+import { productTest } from './coverage.mjs';
 import assert from 'node:assert/strict';
 import { copyFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -15,7 +16,7 @@ export function queue(tests, groups) {
     const jobs = [];
     for (const test of tests) {
         const props = Object.fromEntries(test.properties.map(p => [p.name, p.value]));
-        assert(props.LABELS.includes('app-softpc'), test.name);
+        assert(productTest(props.LABELS), test.name);
         const level = props.LABELS.includes('unit') ? 'L1' : 'L2';
         if (level === 'L1') {
             if (!groups.unit.includes(test.name)) continue;
@@ -48,11 +49,13 @@ export function prepare(jobs, run, product) {
         props.WORKING_DIRECTORY = work;
         if (name === 'checks/test_registration')
             command.splice(2, 2, '--inventory', join(run, 'inventory.json'));
-        if (name.startsWith('integration/app-softpc/package_smoke')) {
-            copyFileSync(product.exe, join(work, 'softpc32.exe'));
-            copyFileSync(join(dirname(product.exe), 'softpc.ini'), join(work, 'softpc.ini'));
+        if (name.startsWith('integration/dll-softpc/package_smoke')) {
+            copyFileSync(product.exe, join(work, 'nxvm32.exe'));
+            copyFileSync(product.dll, join(work, 'softpc32.dll'));
+            copyFileSync(join(dirname(product.exe), 'nxvm.ini'), join(work, 'nxvm.ini'));
         }
-        const args = command.map(arg => arg.replace(/^(-D(?:SNAPSHOT_WORKING_DIRECTORY|SELF_TEST_ROOT|PROBE_ROOT|TEST_WORK_DIR)=).+$/, '$1' + work + '/fixture'));
+        const fixture = name === 'host.integration/loader' ? '/host-loader' : '/fixture';
+        const args = command.map(arg => arg.replace(/^(-D(?:SNAPSHOT_WORKING_DIRECTORY|SELF_TEST_ROOT|PROBE_ROOT|WORK|TEST_WORK_DIR)=).+$/, '$1' + work + fixture));
         const options = Object.entries(props).flatMap(([key, value]) => [key, quote(value)]);
         lines.push('add_test(' + [name, ...args].map(quote).join(' ') + ')',
             'set_tests_properties(' + quote(name) + ' PROPERTIES ' + options.join(' ') + ')');

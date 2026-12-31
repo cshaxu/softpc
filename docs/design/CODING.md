@@ -5,7 +5,7 @@ The current source tree follows the [include ownership map](ARCHITECTURE.md#incl
 
 ```text
 src/
-  app-softpc/
+  dll-softpc/
     sb_config_interface.h                        Sound Blaster resource values only
     product/
       main.c, config.c, composed_machine.c, extensions.c, firmware.rc
@@ -57,7 +57,7 @@ platform headers. Compiler selection for atomic primitives remains permitted.
 Other components' `win32/` and `linux/` directories are implementation-only.
 Cross-component declarations belong in root `*_interface.h` files, never in
 platform directories or root headers forwarding to platform implementation.
-`app-softpc/softpc.new` contains the selected repository-owned recovered-source
+`dll-softpc/softpc.new` contains the selected repository-owned recovered-source
 subset moved from the former baseline tree. T92's fixed XP SP1 necessary subset
 is the routine comparison reference; the original OpenNT ledger remains
 historical lineage. The physical mirror keeps original names. C-VID rule units use the
@@ -75,17 +75,17 @@ The C-VID target expands explicit templates into the configuration's
 generated/cvidc directory before both CPU targets. The original tree is
 only a witness. Count every path in the original/new union exactly once
 under the [template comparison rules](../../tools/mvdm-templates/README.md#comparison).
-Do not also count expanded files. `app-softpc/compat` owns original host
-callbacks and larger functional adaptations. `app-softpc/machine` owns the injected SoftPC
+Do not also count expanded files. `dll-softpc/compat` owns original host
+callbacks and larger functional adaptations. `dll-softpc/machine` owns the injected SoftPC
 driver, guest-input/frame conversion, debug adaptation and diagnostic trace.
-`app-softpc/product` owns SoftPC configuration, private machine composition,
+`dll-softpc/product` owns SoftPC configuration, private machine composition,
 resources and snapshot policy. `lib/ini` parses records and `emulator/snapshot`
 adapts optional file streams. Shared `ibmpc-product` offers optional floppy commands and owns the
 X86 CLI/hotkey policy and delegates composition to `emulator/product`; it receives an already
 composed machine/driver lifetime and two UI choices, never a SoftPC config.
 Emulator Product owns entity assembly, event wiring, the blocking session run
 and teardown; it does not interpret machine configuration. Main loads config.
-Only app-softpc/product/composed_machine.c may include machine/vm_interface.h; no shared X86 file may include Compat
+Only dll-softpc/product/composed_machine.c may include machine/vm_interface.h; no shared X86 file may include Compat
 or MVDM, and no other X86 file may include VM. VM's public header exposes only
 copied options, opaque identity and existing Emulator/Lib contracts. Compat
 does not depend on app, VM or Emulator. Historical same-name replacement headers
@@ -102,23 +102,23 @@ mapping, lifecycle, or hotkey meaning.
 
 ## Test Ownership
 
-X86 tests are classified by ownership: test/app-softpc/product covers configuration
+X86 tests are classified by ownership: test/dll-softpc/product covers configuration
 and App-specific extensions; test/ibmpc-product covers shared commands, keys and
-composition; test/app-softpc/{machine,compat,softpc.new} covers concrete
-machine, compatibility host and recovered-mirror units; test/integration/app-softpc covers composed worker, command, snapshot,
+composition; test/dll-softpc/{machine,compat,softpc.new} covers concrete
+machine, compatibility host and recovered-mirror units; test/integration/dll-softpc covers composed worker, command, snapshot,
 frame and package flows. CTest names retain their owner path; labels identify
 the owner and execution class, not a claim that every test labelled unit is
 isolated. X86 fixtures and
-checks live beside their owner: test/integration/app-softpc/machine_fixture.c/h is the
+checks live beside their owner: test/integration/dll-softpc/machine_fixture.c/h is the
 single product driver/Emulator assembly fixture, snapshot orchestration is in
-test/integration/app-softpc, and x86 static gates are in tools/checks. Test execution is summarized in test/README.md.
+test/integration/dll-softpc, and x86 static gates are in tools/checks. Test execution is summarized in test/README.md.
 The reusable test/lib, test/kvm, test/emulator, test/x86-debug
 and test/ibmpc-product packages exclude App-owned fixtures.
 
 All unit directories mirror their source subcomponent owners; App has no extra
 unit/ layer. Mirror tests retain their base/ and host/ owner paths. App-wide
-fixtures remain at test/app-softpc scope. The five shared suites register units only.
-`test/integration/app-softpc/` owns both the native desktop and audio
+fixtures remain at test/dll-softpc scope. The five shared suites register units only.
+`test/integration/dll-softpc/` owns both the native desktop and audio
 drivers and the composed application workflows.
 Apply [unit test correspondence](../rules/CODING.md#unit-test-correspondence)
 to every case. Integration directories cover joint workflows and cases
@@ -127,7 +127,7 @@ Disposable files and controlled
 threads are legitimate unit-test resources. Package-wide CMake, manifests,
 verifier scripts and negative fixtures remain at package scope.
 
-Root CMake assigns all `src/app-softpc/machine/*.c` to `app-softpc-machine`; other targets link it
+Root CMake assigns all `src/dll-softpc/machine/*.c` to `dll-softpc-machine`; other targets link it
 instead of copying its implementation list. The original machine OBJECT
 groups remain intact. The build-ownership gate checks actual target source
 membership and VM completeness at configure time; its negative tests reject
@@ -156,11 +156,11 @@ work, not alternative retained caches. No M/T/S/P trees or raw evidence may be
 hidden under the two reusable roots. Cleanup and closure checks follow
 [Execution Rules](../rules/EXECUTION.md#changed-path-accounting-and-build-hygiene).
 The only user-facing package is
-`assets/binary/`: `softpc32.exe` and its adjacent fixed
-`softpc.ini`. That INI may use absolute paths or paths relative to
+`assets/binary/`: `nxvm32.exe` with softpc32.dll and its adjacent fixed
+`nxvm.ini`. That INI may use absolute paths or paths relative to
 `assets/binary/`; the supplied default uses `../media/`. Reusable guest media
 belongs in `assets/media/`. The fixed original ROM set remains embedded from
-its source-mirror location `src/app-softpc/softpc.new/roms/`; no external-ROM asset
+its source-mirror location `src/dll-softpc/softpc.new/roms/`; no external-ROM asset
 contract exists.
 Repository-root executables and sibling `build-*` directories are forbidden.
 
@@ -203,7 +203,7 @@ timeouts. Verify application starts and exact JUnit membership per phase.
 
 For bounded changes Codex passes `--from OWNER` with the innermost
 changed owner in [build order](../../tools/layers.txt). Use, for example,
-`Build.cmd --from app-softpc --no-pause`, `test.cmd small --from emulator`
+`Build.cmd --from dll-softpc --no-pause`, `test.cmd small --from emulator`
 or `delivery.cmd full --from ibmpc-product`. This selects the changed owner
 and its consumers within the requested tier. Use `--from lib` for INI
 and `--from emulator` for Snapshot. Checks remain global. Excluded

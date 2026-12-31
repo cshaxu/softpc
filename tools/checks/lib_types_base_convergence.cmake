@@ -1,22 +1,22 @@
-# App-SoftPC consumers must use the public Types/Base contracts where they
+# Dll-SoftPC consumers must use the public Types/Base contracts where they
 # exist. The preserved SoftPC mirror is intentionally outside this check.
 if(NOT DEFINED SOFTPC_SOURCE_DIR)
     message(FATAL_ERROR "SOFTPC_SOURCE_DIR is required")
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../../src/lib/verify_vocabulary.cmake")
 
-set(roots "src/app-softpc" "test/app-softpc")
+set(roots "src/dll-softpc" "test/dll-softpc")
 foreach(root IN LISTS roots)
     file(GLOB_RECURSE sources "${SOFTPC_SOURCE_DIR}/${root}/*.[ch]")
     foreach(source IN LISTS sources)
         file(RELATIVE_PATH relative "${SOFTPC_SOURCE_DIR}" "${source}")
-        if(relative MATCHES "^src/app-softpc/softpc[.]new/")
+        if(relative MATCHES "^src/dll-softpc/softpc[.]new/")
             continue()
         endif()
         # These port-ABI headers are included by preserved mirror translation
         # units. Keeping their original vocabulary avoids adding a Lib include
         # dependency to that excluded build graph.
-        if(relative MATCHES "^src/app-softpc/compat/(ccpu|devices)/snapshot_interface[.]h$")
+        if(relative MATCHES "^src/dll-softpc/compat/(ccpu|devices)/snapshot_interface[.]h$")
             continue()
         endif()
         file(READ "${source}" contents)

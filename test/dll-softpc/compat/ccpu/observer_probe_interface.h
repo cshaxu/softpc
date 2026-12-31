@@ -1,0 +1,6 @@
+#ifndef DLL_SOFTPC_COMPAT_CCPU_TEST_OBSERVER_PROBE_INTERFACE_H
+#define DLL_SOFTPC_COMPAT_CCPU_TEST_OBSERVER_PROBE_INTERFACE_H
+
+void dll_softpc_compat_ccpu_test_probe_observer_isolation(void);
+
+#endif

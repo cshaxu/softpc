@@ -1,3 +1,4 @@
+import { productTest } from './coverage.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs';
@@ -21,14 +22,15 @@ function relocate(tree, tests) {
     const selected = [];
     for (const test of tests) {
         const labels = test.properties.find(p => p.name === 'LABELS').value;
-        if (!labels.includes('app-softpc') || labels.includes('checks')) continue;
+        if (!productTest(labels) || labels.includes('checks')) continue;
         const command = test.command.map(arg => {
             const [define = ''] = arg.match(/^-D[^=]+=/) ?? [];
             const source = arg.slice(define.length).replaceAll('\\', '/');
-            if (!source.startsWith(prefix) || !/\.exe$/i.test(source)) return arg;
+            if (!source.startsWith(prefix) || !/\.(exe|dll)$/i.test(source) || define === '-DHOST=') return arg;
             const path = source.slice(prefix.length);
-            const name = (path.startsWith('integration-') ? 'integration/' : 'app-softpc/') + path;
-            assert(/^[\w-]+\/[\w.-]+\.exe$/i.test(name), 'Invalid test path: ' + path);
+            const name = labels.includes('host') ? path.replace(/^test\/exe-nxvm\//, 'exe-nxvm/') :
+                (path.startsWith('integration-') ? 'integration/' : 'dll-softpc/') + path;
+            assert(/^[\w-]+\/[\w.-]+\.(exe|dll)$/i.test(name), 'Invalid test path: ' + path);
             assert(!sources.has(name) || sources.get(name) === source, 'Duplicate test output: ' + name);
             sources.set(name, source);
             return define + absolute(join('assets/test', name));

@@ -1,0 +1,8 @@
+#ifndef EXE_NXVM_VERSION_H
+#define EXE_NXVM_VERSION_H
+
+#define EXE_NXVM_PRODUCT_NAME "Neko's x86 Virtual Machine"
+#define EXE_NXVM_PRODUCT_VERSION NXVM_BACKEND_ABI
+#define EXE_NXVM_PRODUCT_COPYRIGHT "Copyright (c) 2012-2026 Xu Ha."
+
+#endif

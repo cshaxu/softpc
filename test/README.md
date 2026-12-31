@@ -7,16 +7,16 @@
 | [emulator](emulator/README.md) | Independently reusable neutral Emulator tests and fake machine. |
 | [x86-debug](x86-debug/) | Independent debugger and assembler tests. |
 | [ibmpc-product](ibmpc-product/) | Independent PC entry, command and keyboard tests. |
-| [app-softpc](app-softpc/) | SoftPC configuration and owner-local `machine`, `compat`, and preserved `softpc.new` unit tests. |
-| [integration/app-softpc](integration/app-softpc/) | Native MIDI, Console, Window and frontend checks plus SoftPC command, worker, frame, snapshot, shutdown and package flows. |
+| [dll-softpc](dll-softpc/) | SoftPC configuration and owner-local `machine`, `compat`, and preserved `softpc.new` unit tests. |
+| [integration/dll-softpc](integration/dll-softpc/) | Native MIDI, Console, Window and frontend checks plus SoftPC command, worker, frame, snapshot, shutdown and package flows. |
 | [../tools/checks](../tools/checks/) | Repository source, build, package and documentation boundary checks. |
 
 Root CMake registers every suite. Public CTest names begin with their actual
 owner path (`lib`, `kvm`, `emulator`, `x86-debug`, `ibmpc-product`,
-`app-softpc`, `integration`, or `checks`) and retain
+`dll-softpc`, `integration`, or `checks`) and retain
 any nested test directory. The five shared test packages contain only
 units and non-interactive checks. KVM checks the frontend link independently.
-For App tests `app-softpc/` denotes unit ownership and `integration/app-softpc/` denotes
+For App tests `dll-softpc/` denotes unit ownership and `integration/dll-softpc/` denotes
 the integration execution class. Labels identify
 the test owner and execution class. Unit tests must not acquire host audio
 devices or depend on an interactive desktop/session. Real-host checks belong
@@ -25,7 +25,7 @@ App-owned PCM/MIDI memory sinks at existing Lib APIs; audio contract tests
 retain their own scripted sinks and failure injection.
 Self-contained tests create disposable media in their build working directory.
 The restart boot test and both package smoke cases use the installed
-Win3.1 image. The package tests run the build-tree executable with a
+Win3.1 image. The package tests run the build-tree host with its SoftPC module with a
 generated overlay INI. They do not exercise the owner's package INI.
 Keep supplied media and configuration unchanged.
 
@@ -40,11 +40,11 @@ through Machine and delegates PIC and keyboard stimuli to the device fixtures.
 The profile fixture executes actual instruction dispatch, checks CR0.WP/TLB
 transitions and observes accepted/rejected NPX interrupt acknowledgements.
 
-`integration/app-softpc/machine_fixture.c/h` assembles one SoftPC driver and Emulator machine
+`integration/dll-softpc/machine_fixture.c/h` assembles one SoftPC driver and Emulator machine
 for four worker, boot and snapshot tests. It owns only these two test objects; callers own
 the original machine. Tests call Emulator directly after assembly. It is not the
 neutral fake machine from test/emulator and is not part of any reusable corpus.
-`integration/app-softpc/snapshot_cross_process.cmake` orchestrates disposable save/load
+`integration/dll-softpc/snapshot_cross_process.cmake` orchestrates disposable save/load
 processes using the existing snapshot transaction test.
 
 Use the [qualification recipe](../docs/design/CODING.md#qualification)

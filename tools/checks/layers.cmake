@@ -16,7 +16,7 @@ endif()
 # Only the selected owners may differ. Root tools and unowned build inputs
 # require global qualification, even when all inner archives are current.
 set(paths CMakeLists.txt CMakePresets.json tools src test
-    ":(exclude)src/mvdm-templates" ":(exclude)test/integration/app-softpc")
+    ":(exclude)src/mvdm-templates" ":(exclude)test/integration/dll-softpc")
 foreach(owner IN LISTS owners)
     if(owner IN_LIST selected)
         list(APPEND paths ":(exclude)src/${owner}" ":(exclude)test/${owner}")

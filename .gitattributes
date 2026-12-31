@@ -7,16 +7,16 @@ tools/mvdm-templates/render.cmake -text
 
 # The package INI is user-owned configuration.  Its existing Windows spelling
 # is retained and agents must not rewrite or normalize it.
-assets/binary/softpc.ini text eol=crlf
+assets/binary/nxvm.ini text eol=crlf
 
 # The selected SoftPC mirror is a byte-level comparison corpus.  Its original
 # line endings are evidence rather than project formatting and are restored as
 # CRLF on every checkout.
-src/app-softpc/softpc.new/** text eol=crlf
+src/dll-softpc/softpc.new/** text eol=crlf
 
 # Firmware is compared and embedded byte-for-byte.  It must never receive the
 # mirror corpus's text checkout conversion.
-src/app-softpc/softpc.new/roms/*.rom -text
+src/dll-softpc/softpc.new/roms/*.rom -text
 
 # The shared corpus manifest hashes its exact source bytes and requires LF.
 src/lib/** text eol=lf

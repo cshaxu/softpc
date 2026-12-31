@@ -40,7 +40,7 @@ No host desktop keystrokes or product-specific input workarounds.
 The original line 410 failure a8 lacks the run/state diagnostic, pointing
 to the third wait. The first two waits require RUNNING and a frame of the
 new generation. The third requires C:\> within 10 seconds. It is not a
-test of firmware completion alone. See the [driver](../../test/integration/app-softpc/runtime_restart_boot_smoke.c#L158).
+test of firmware completion alone. See the [driver](../../test/integration/dll-softpc/runtime_restart_boot_smoke.c#L158).
 
 Isolated boot-only copies retained the initial boot and idle check, ran
 up to 12 pause/stop/start cycles, omitted WIN and stopped at first failure.
@@ -77,17 +77,17 @@ The first deferred callback then saw 243 additional ticks. Prompt at
 In h12 the corresponding gap was 1102 to 20754 ms. The backlog reached
 273 and the prompt was still absent at 22096 ms.
 
-The chain is [PIT wraps](../../src/app-softpc/softpc.new/base/system/timer.c#L1784),
-[issueIREQ0](../../src/app-softpc/softpc.new/base/system/timer.c#L1929),
-[timer_multiple_ints](../../src/app-softpc/softpc.new/base/system/timer.c#L1892),
-[quick queue](../../src/app-softpc/softpc.new/base/system/quick_ev.c#L550)
-and [CCPU countdown](../../src/app-softpc/softpc.new/base/ccpu386/c_main.c#L476).
+The chain is [PIT wraps](../../src/dll-softpc/softpc.new/base/system/timer.c#L1784),
+[issueIREQ0](../../src/dll-softpc/softpc.new/base/system/timer.c#L1929),
+[timer_multiple_ints](../../src/dll-softpc/softpc.new/base/system/timer.c#L1892),
+[quick queue](../../src/dll-softpc/softpc.new/base/system/quick_ev.c#L550)
+and [CCPU countdown](../../src/dll-softpc/softpc.new/base/ccpu386/c_main.c#L476).
 Once active, the pending callback collects later wraps instead of
 issuing another immediate IRQ0. Its nominal time is converted to CPU
 progress. Repeated samples at F000:E83F are the INT 16h keyboard poll
 stub (bios4.rom offset 082E onward), consistent with
-[empty keyboard polling](../../src/app-softpc/softpc.new/base/keymouse/keybd_io.c#L1440)
-and [idle yielding](../../src/app-softpc/softpc.new/base/system/idetect.c#L250).
+[empty keyboard polling](../../src/dll-softpc/softpc.new/base/keymouse/keybd_io.c#L1440)
+and [idle yielding](../../src/dll-softpc/softpc.new/base/system/idetect.c#L250).
 Time-based interrupt delivery can therefore starve while the CPU makes
 little progress. This explains the long gaps without requiring stale
 generation, a stopped machine or a missing host clock. No internal
@@ -95,7 +95,7 @@ trace is available for the historical S31 t3 or unmodified a8.
 
 ## Mode and desktop
 
-[Roundtrip](../../test/integration/app-softpc/runtime_restart_boot_smoke.c#L290)
+[Roundtrip](../../test/integration/dll-softpc/runtime_restart_boot_smoke.c#L290)
 uses a title and prompt prefix or text and palette, then immediately
 types CLS and proceeds after the tap pacing. The unchanged row 1 prefix
 cannot show whether a repeated CLS was executed. On the final pass the
@@ -332,7 +332,7 @@ and initial WIN investigations separately. No product change approved.
 ## T107 S32 P3 supplemental IRQ0 delivery
 
 Approved D3 against 39befd87. The executor already calls
-[softpc_pit_service](../../src/app-softpc/softpc.new/base/system/timer.c#L2498)
+[softpc_pit_service](../../src/dll-softpc/softpc.new/base/system/timer.c#L2498)
 when settling the sub-heartbeat phase. After updateCounter, service one
 additional earned request while a callback is pending. Decrement the
 supplement before dispatch. The callback still owns its original batch and
@@ -340,7 +340,7 @@ merges only the remainder. No time is advanced by delivery itself.
 
 ### Regression and same-class review
 
-The [PIT test](../../test/app-softpc/machine/pit_smoke.c#L171) uses the
+The [PIT test](../../test/dll-softpc/machine/pit_smoke.c#L171) uses the
 real ports, masked PIC, archive round trip and actual callback. At
 divisor 16384 one heartbeat earns three periods, two earn seven.
 The latter leaves four additions before the service. Against the old

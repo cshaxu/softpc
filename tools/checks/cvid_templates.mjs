@@ -66,7 +66,7 @@ try {
     const unit = join(input, sample + '.in');
     const file = join(output, sample);
     const restore = name => fs.writeFileSync(join(input, name), read(join(root, templates, 'new/cvidc', name)));
-    const compile = failure => cmake(['--build', build, '--target', 'app-softpc-cvid-sources'], failure);
+    const compile = failure => cmake(['--build', build, '--target', 'dll-softpc-cvid-sources'], failure);
     cmake(['-S', fixture, '-B', build, '-G', generator]);
     compile();
     verify(output, 2);

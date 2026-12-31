@@ -1,0 +1,13 @@
+#ifndef DLL_SOFTPC_COMPAT_TEST_PLATFORM_PROBE_INTERFACE_H
+#define DLL_SOFTPC_COMPAT_TEST_PLATFORM_PROBE_INTERFACE_H
+
+typedef void (*dll_softpc_compat_test_platform_action)(void *context);
+void dll_softpc_compat_test_probe_host(void);
+void dll_softpc_compat_test_probe_reset_failures(dll_softpc_compat_test_platform_action reject_reset, void *context);
+void dll_softpc_compat_test_probe_clocks(dll_softpc_compat_test_platform_action run, dll_softpc_compat_test_platform_action reject_run, void *context);
+void dll_softpc_compat_test_probe_halt(dll_softpc_compat_test_platform_action reject_run, void *context);
+void dll_softpc_compat_test_probe_shutdown(void);
+void dll_softpc_compat_test_probe_sound_start(dll_softpc_compat_test_platform_action reject_reset, void *context);
+void dll_softpc_compat_test_probe_sound_stop(dll_softpc_compat_test_platform_action reject_run, void *context);
+
+#endif
