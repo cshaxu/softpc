@@ -2,28 +2,28 @@
 
 ## Current Work
 
-S39 through S44 complete. S45 P1 qualified at 237fe0be. P2 delivered at f0b3ee94. P3 delivered at ee99e7a2. P4 verified, pending owner acceptance. T107 open. Shared production remains frozen.
+S39 through S44 complete. S45 P1 qualified at 237fe0be. P2 delivered at f0b3ee94. P3 delivered at ee99e7a2. P4 delivered at 5a81c583. P5 audit complete. P6 through P11 verified, pending owner acceptance. T107 open. Shared production remains frozen.
 
 ## M9 T107 S45 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner authorized S39 through S45 in order, including rule changes and conversion of both original INIs. Owner added P2 through P4 for verifier I/O and measurement. |
+| Admission And Approval | Owner authorized S39 through S45 in order, including rule changes and conversion of both original INIs. Owner added P2 through P11 for verifier I/O and measurement. |
 | Objective | Qualify both releases, old guests, shared imports and the final change ledger. P2 uses memory for non-filesystem unit inputs and outputs and reduces unnecessary file work. |
 | Non-goals | No new CPU, XP changes, peer edits, media writes or shared production edits. |
 | Reference Baseline | SoftPC 28711cc9 and read-only NXVM 48aafd0e55. |
 | Candidate Proposal | [Host migration](../proposals/host-migration.md) |
-| Files And ABI Surface | Product, host imports, tests, scripts, docs and release pair. ABI 0.5.620.7. P4 covers only verifier scripts, test support, manifests and records. |
+| Files And ABI Surface | Product, host imports, tests, scripts, docs and release pair. ABI 0.5.620.7. P6 through P11 cover public test scripts, manifests, measurements and records against 5a81c583. Production frozen. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Targeted checks per step, final full suite for the coordinated candidate. P2 and P3 require write tracing, negative controls, full coverage and eight-area review. |
+| Verification | Targeted checks per step, final full suite for the coordinated candidate. Isolate each candidate before adoption, preserve coverage and run full delivery. P5 reconciles all 143 L0 commands with four-slot job counters and isolated probes. |
 | Expected Markers | i386 pair, clean service maps, unchanged firmware and working guests. |
-| Asset Needs | Convert adjacent INIs once. Overlay only. Disposable build/host-import. P4 owns build/p4 for local measurements and probes, limited to 1 GiB and 10 min without progress. |
+| Asset Needs | Convert adjacent INIs once. Overlay only. Disposable build/host-import. P6 through P11 own build/p6 through build/p11 for local measurements and probes, limited to 1 GiB and 10 min without progress. |
 | Reporting Requirements | Eight areas, measured tests, change scope, failures and limitations. |
 | Stop Conditions | Stop on unexpected changes to user data or frozen code. Preserve real filesystem and independent consumer coverage. |
 | Exit Criteria | Record focused proof, review final pair and verify main. |
-| Original Owner Request | 审计最新公共十组件看看是否可以原样导入 然后导入exe-nxum，并且开始按照你的路线适配实现重构。授权整轮推进并同步规范。现有的softpc.ini不用保留了，直接给我转换成新的nxvm.ini。P2 我的目标是：非文件系统的单元测试，输入输出应当使用内存而不是文件系统；文件系统的单元测试也应当删减不必要的文件读写。对；然后，文件系统的真实操作，全部使用ramdisk，不要写入我的真实本地磁盘。准入新P任务治理。后续修订：算了别搞RAM盘了，就和现在一致。真要验证单独编译的能力，为什么非要复制？不能直接原地测试？你把它改成这个方案。P3 生产代码保持冻结，不降低任何有效测试和门禁覆盖，目标是每轮创建文件数降至仅文件系统必要的测试。严格落实八项质量规范，实测优化前后的文件读写和耗时变化，老规矩大全套。P4 在S45追加P任务，按照你的建议从内到外依次治理这七项问题。先隔离实测，确认有收益且不降低任何有效验证要求后再实施，严格落实八项质量规范，避免引入额外的缓存框架和状态复杂度，老规矩大全套。 |
-| Similar-Issue Sweep | Inspect registrations, path and symbol owners, exports, loaders, stamps, configuration, packaging and service imports. P2 covers native files, CRT streams, verifier fixtures, CTest scratch and nested consumer builds. |
+| Original Owner Request | 审计最新公共十组件看看是否可以原样导入 然后导入exe-nxum，并且开始按照你的路线适配实现重构。授权整轮推进并同步规范。现有的softpc.ini不用保留了，直接给我转换成新的nxvm.ini。P2 我的目标是：非文件系统的单元测试，输入输出应当使用内存而不是文件系统；文件系统的单元测试也应当删减不必要的文件读写。对；然后，文件系统的真实操作，全部使用ramdisk，不要写入我的真实本地磁盘。准入新P任务治理。后续修订：算了别搞RAM盘了，就和现在一致。真要验证单独编译的能力，为什么非要复制？不能直接原地测试？你把它改成这个方案。P3 生产代码保持冻结，不降低任何有效测试和门禁覆盖，目标是每轮创建文件数降至仅文件系统必要的测试。严格落实八项质量规范，实测优化前后的文件读写和耗时变化，老规矩大全套。P4 在S45追加P任务，按照你的建议从内到外依次治理这七项问题。先隔离实测，确认有收益且不降低任何有效验证要求后再实施，严格落实八项质量规范，避免引入额外的缓存框架和状态复杂度，老规矩大全套。P5 采用多agent并行进行公共十组件测试的I/O归因审计，查清楚这34858次读取和88.80MB到底用在哪里，哪些属于重复和不必要的读取，给我完整的实测报告和优化建议，暂不实施。P6至P11 采用多agent并行执行，生产代码保持冻结，先隔离实测，确认有收益且不降低任何有效测试和门禁覆盖后再实施。严格落实八项质量规范，避免引入额外的缓存框架和状态复杂度，实测优化前后的I/O和耗时变化，老规矩大全套。 |
+| Similar-Issue Sweep | Inspect registrations, path and symbol owners, exports, loaders, stamps, configuration, packaging and service imports. P6 through P11 trace verifier reloads, per-layer scans, fingerprints and standalone fail paths. P2 covers native files, CRT streams, verifier fixtures, CTest scratch and nested consumer builds. |
 
 Owner accepted and closed [S38](../history/M9-T107-S38-host-probe.md) at 28711cc9.
 

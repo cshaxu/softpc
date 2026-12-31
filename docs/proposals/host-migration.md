@@ -200,3 +200,303 @@ branch proxy 221 to 226 (file peak 33), unchanged component boundaries,
 18 script/manifest files +81/-37, no new dependency or persistent cache,
 matching source/test checks, isolated rejection of slower candidates and
 consistent manifest rules. No product C/H, ABI or XP template change.
+
+## S45 P5 I/O attribution
+
+Audit only at 5a81c583. Freeze all public unit names from the Windows
+x86 release tree. For every name measure its registered command in its
+working directory with descendants in a private Windows Job. Reconcile
+the set against CTest 4.4.1 at four slots, report the residual and classify
+work as necessary, potentially reusable or unassigned. No production,
+test, scheduling or gate edits. No product speed claim.
+
+### Reconciliation
+
+All four ordinary runs passed 143/143. First use after cleanup took 20.490 s
+and 146,109 reads for 248,764,938 bytes. Warm runs took 10.404, 9.513 and
+9.362 s with 34,753 / 34,849 / 34,914 operations and 88,811,743 /
+88,826,217 / 88,811,903 bytes. Job counters include cached reads and pipes.
+Two separate debug-event observations were interrupted after progress
+stalled (one showed a 30 s consumer timeout). Exclude these perturbed runs.
+The serial per-command replay passed all 143. Its difference from the warm
+mean includes the CTest driver and run variation. No path attribution for
+that residual or reconstruction of individual P4 operations is assumed.
+
+| Role | Count | Read operations | Bytes |
+| --- | ---: | ---: | ---: |
+| Independent consumers | 4 | 19954 | 71601989 |
+| Verifier self-tests and other contracts | 14 | 9919 | 8022375 |
+| Manifests | 10 | 1439 | 2962753 |
+| Corpus | 4 | 957 | 1539907 |
+| Test Types boundaries | 5 | 888 | 1574848 |
+| Test ownership | 5 | 833 | 1558884 |
+| Lifetime wrappers | 4 | 77 | 42680 |
+| Direct native tests | 97 | 262 | 1347630 |
+| Replay | 143 | 34329 | 88651066 |
+| Warm mean less replay | | 509.67 | 165555 |
+
+### Findings and proposed order
+
+1. CMake expanded trace of consumer.cmake showed 469 SHA inputs totaling
+   67,647,840 bytes, 249 distinct resolved paths totaling 17,753,066.
+   Each of four processes hashed CMake (13,469,264), GCC (2,542,094)
+   and Ninja (409,614). Fixed-length loop probes comparing two and four
+   iterations measured 3290, 622 and 102 additional reads per digest,
+   respectively. The three tools explain roughly 16,056 operations.
+   Four versus one pass cost 0.716 vs 0.219 s median serial in isolation.
+   To save at most 49,262,916 bytes, evaluate computing these digests once
+   per immutable toolchain per invocation. Require independent fallback
+   and altered-tool rejection even with restored timestamps. Retain all
+   four builds and their link, map and dependency checks. Avoid a persistent
+   cache. If the suite cannot guarantee tool stability, keep revalidation.
+   Other repeated fingerprint inputs account for just 631,858 bytes.
+2. Trace found 64 inclusions of verify_test_boundaries.cmake by the Lib
+   self-test. Evaluate one initialization per layer for pure content probes.
+   Isolate mutable state and retain standalone CLI, diagnostic and real
+   directory cases. Other negative suites merit the same distinction.
+3. Emulator corpus and test boundaries overlap on 21 test C/H (314,755
+   bytes). Verify equivalent platform assertions before removing any pass.
+   Types and ownership each read 140 C/H (1,281,478 bytes per pass) with
+   different rules. Reuse text only if both remain independently testable.
+   Preserve separate manifest validation and legitimate real file tests.
+4. Seven direct tests exercise storage, snapshot and debugger files.
+   Storage medium verifies a 1,048,583 byte payload and overwrite edges.
+   Retain this coverage. Extra process I/O is not necessarily test file I/O.
+   The main opportunities are in verifier setup and fingerprints.
+
+### Per-command job counters
+
+| Registered name | Reads | Bytes |
+| --- | ---: | ---: |
+| `ibmpc-product.consumer-link` | 5685 | 19104826 |
+| `kvm.session/frontend_link` | 5478 | 18379316 |
+| `x86-debug.consumer-link` | 4628 | 17418207 |
+| `emulator.consumer-link` | 4163 | 16699640 |
+| `lib.test-boundaries-selftest` | 1534 | 1715453 |
+| `emulator.verifier-negative` | 1594 | 1358039 |
+| `kvm.corpus-selftest` | 1848 | 1330181 |
+| `ibmpc-product.corpus-negative` | 1692 | 1210586 |
+| `lib.storage/storage_medium` | 143 | 1059368 |
+| `lib.types-layout-selftest` | 1227 | 978225 |
+| `lib.test-manifest` | 309 | 625976 |
+| `x86-debug.corpus-negative` | 923 | 594151 |
+| `emulator.corpus` | 323 | 581126 |
+| `x86-debug.corpus` | 255 | 581095 |
+| `lib.test-types-boundary` | 309 | 551258 |
+| `kvm.test-boundaries-selftest` | 638 | 547274 |
+| `lib.test-boundaries` | 291 | 542993 |
+| `x86-debug.manifest` | 157 | 514479 |
+| `lib.manifest` | 301 | 426606 |
+| `kvm.test-types-boundary` | 207 | 417608 |
+| `kvm.test-boundaries` | 202 | 416910 |
+| `kvm.test-manifest` | 164 | 403665 |
+| `emulator.test-types-boundary` | 181 | 373429 |
+| `emulator.test-boundaries` | 174 | 369590 |
+| `emulator.test-manifest` | 132 | 351243 |
+| `kvm.corpus` | 235 | 259981 |
+| `kvm.manifest` | 148 | 229787 |
+| `emulator.manifest` | 105 | 203280 |
+| `x86-debug.test-types-boundary` | 101 | 139765 |
+| `lib.test-types-boundary-selftest` | 177 | 137863 |
+| `x86-debug.test-boundaries` | 88 | 136446 |
+| `ibmpc-product.corpus` | 144 | 117705 |
+| `lib.test-registration` | 139 | 100563 |
+| `x86-debug.test-manifest` | 43 | 98942 |
+| `ibmpc-product.test-boundaries` | 78 | 92945 |
+| `ibmpc-product.test-types-boundary` | 90 | 92788 |
+| `ibmpc-product.test-manifest` | 34 | 56959 |
+| `ibmpc-product.manifest` | 46 | 51816 |
+| `lib.window/win32/host` | 23 | 30690 |
+| `lib.component-dag-relative-include` | 33 | 11746 |
+| `lib.component-dag-forbidden-include` | 33 | 11740 |
+| `lib.component-dag-unknown-include` | 33 | 11720 |
+| `kvm.naming-forbidden` | 42 | 9452 |
+| `lib.linux-build-contract` | 6 | 5382 |
+| `kvm.console/kvm_shutdown_failure` | 22 | 4241 |
+| `lib.console/win32/console_cancel` | 22 | 4218 |
+| `kvm.window/kvm_input_admission` | 1 | 3948 |
+| `kvm.window/kvm_frame_damage_mouse` | 1 | 3627 |
+| `ibmpc-product.entry_policy` | 1 | 3599 |
+| `kvm.window/kvm_window_capture_contract` | 1 | 3574 |
+| `emulator.session/physical_key_identity` | 1 | 3536 |
+| `lib.audio/pcm/stream` | 10 | 3531 |
+| `emulator.session/session_monitor` | 1 | 3517 |
+| `emulator.session/sync` | 1 | 3489 |
+| `emulator.session/control_reconciler` | 1 | 3478 |
+| `kvm.window/kvm_leaf_control_capacity` | 1 | 3477 |
+| `kvm.console/kvm_console_retirement_barrier` | 1 | 3471 |
+| `kvm.base/kvm_keyboard_lifetime` | 1 | 3468 |
+| `lib.console-broker/broker_failure_output` | 1 | 3464 |
+| `kvm.console/worker_unavailable` | 1 | 3459 |
+| `kvm.base/input_delivery` | 1 | 3458 |
+| `lib.console/win32/console_reader_failure` | 1 | 3456 |
+| `lib.console/win32/console` | 1 | 3456 |
+| `kvm.console/console_failure_output` | 1 | 3438 |
+| `kvm.window/window_failure_output` | 1 | 3437 |
+| `emulator.session/session_frame` | 1 | 3383 |
+| `kvm.console/console_keyboard_lifetime` | 1 | 3382 |
+| `kvm.window/window_keyboard_lifetime` | 1 | 3378 |
+| `lib.console-broker/broker_blocking_gate` | 1 | 3360 |
+| `kvm.window/component` | 1 | 3325 |
+| `lib.base/keyboard_decode` | 1 | 3310 |
+| `lib.storage/win32/file` | 1 | 3177 |
+| `lib.base/sha256` | 1 | 3161 |
+| `lib.storage/storage_read` | 1 | 3149 |
+| `lib.storage/storage_utf8` | 6 | 3148 |
+| `x86-debug.product/machine` | 5 | 3136 |
+| `lib.storage/linux/file` | 1 | 3135 |
+| `lib.storage/storage_file` | 12 | 3129 |
+| `x86-debug.product/linear` | 1 | 2972 |
+| `emulator.snapshot/snapshot` | 4 | 2970 |
+| `kvm.window/geometry` | 1 | 2939 |
+| `lib.storage/storage_failure_output` | 1 | 2925 |
+| `emulator.session/session_queue_failure` | 1 | 2922 |
+| `kvm.base/publisher` | 1 | 2909 |
+| `emulator.product/machine` | 1 | 2907 |
+| `x86-debug.product/output` | 1 | 2905 |
+| `x86-debug.xasm32/xasm32_contract` | 1 | 2903 |
+| `emulator.product/monitor` | 1 | 2898 |
+| `kvm.base/text_cursor` | 1 | 2897 |
+| `kvm.base/kvm_frame_lock` | 1 | 2897 |
+| `emulator.session/reconciler` | 1 | 2891 |
+| `kvm.session/session` | 1 | 2886 |
+| `lib.base/win32/sync` | 1 | 2883 |
+| `lib.audio/midi/win32/output` | 1 | 2878 |
+| `emulator.machine/input_queue_mouse_fifo` | 1 | 2874 |
+| `emulator.machine/input_queue_ownership` | 1 | 2872 |
+| `kvm.base/frame_exchange` | 1 | 2871 |
+| `ibmpc-product.command` | 1 | 2871 |
+| `ibmpc-product.debug_result` | 1 | 2867 |
+| `lib.types/types_contract` | 1 | 2861 |
+| `lib.base/process_directory` | 1 | 2855 |
+| `emulator.session/presentation_plan` | 1 | 2851 |
+| `lib.base/linux/clock_failure` | 1 | 2845 |
+| `emulator.product/composition` | 1 | 2843 |
+| `emulator.session/presentation` | 1 | 2841 |
+| `emulator.session/control_state_matrix` | 1 | 2839 |
+| `lib.base/win32/clock_failure` | 1 | 2836 |
+| `kvm.base/kvm_component_contract` | 1 | 2833 |
+| `lib.window/win32/modifier_state` | 1 | 2831 |
+| `lib.window/linux/component` | 1 | 2829 |
+| `kvm.base/kvm_mailbox_selection` | 1 | 2825 |
+| `lib.console/console_blocking_gate` | 1 | 2820 |
+| `kvm.base/text_frame_contract` | 1 | 2819 |
+| `lib.console-broker/console_broker` | 1 | 2818 |
+| `lib.base/clock` | 1 | 2811 |
+| `lib.console/lib_console_event_gate` | 1 | 2804 |
+| `x86-debug.xasm32/xasm32` | 1 | 2800 |
+| `lib.audio/midi/midi_output` | 1 | 2796 |
+| `lib.base/base_text` | 1 | 2789 |
+| `lib.base/linux/sync` | 1 | 2766 |
+| `x86-debug.xasm32/xasm32_bounds` | 1 | 2761 |
+| `emulator.machine/input_queue_capacity` | 1 | 2758 |
+| `lib.base/linux/keyboard_decode` | 1 | 2756 |
+| `emulator.machine/machine_wait` | 1 | 2756 |
+| `lib.base/win32/keyboard_layout` | 1 | 2743 |
+| `lib.base/win32/process_directory` | 1 | 2741 |
+| `kvm.base/kvm_frame_copy` | 1 | 2735 |
+| `lib.base/win32/keyboard_decode` | 1 | 2733 |
+| `lib.audio/pcm/win32/stream` | 1 | 2723 |
+| `lib.storage/storage_position` | 1 | 2720 |
+| `lib.audio/pcm/linux/stream` | 1 | 2717 |
+| `lib.console/linux/console` | 1 | 2713 |
+| `emulator.control/control` | 1 | 2713 |
+| `lib.ini/ini` | 1 | 2703 |
+| `x86-debug.product/access` | 1 | 2699 |
+| `ibmpc-product.floppy` | 1 | 2698 |
+| `lib.console/lib_console` | 1 | 2697 |
+| `lib.audio/midi/linux/output` | 1 | 2695 |
+| `ibmpc-product.hotkey` | 1 | 2695 |
+| `lib.base/sync` | 1 | 2692 |
+| `lib.base/linux/process_directory` | 1 | 2681 |
+| `kvm.base/hotkey_policy` | 1 | 2680 |
+| `ibmpc-product.entry` | 1 | 2679 |
+
+## S45 P6 through P11
+
+Use the P5 inventory as the finite ledger. Evaluate Lib boundary initialization,
+other corpus negatives, Types and ownership text reuse, Emulator overlap and
+consumer tool hashes in order. Adopt only measured wins preserving standalone
+diagnostics, drift detection and all 143 tests. Otherwise retain and document
+the constraint. P11 compares job counters and timings before full delivery.
+
+### Isolated decisions
+
+- P6 group the Lib ownership examples by layer. The verifier loads six
+  times including the owner pass, down from 64. Expanded assertion
+  multisets matched (154 with owner, 65 without), including CLI rejection.
+  Six interleaved samples gave median 0.517 to 0.288 s and job counters
+  1,534 to 223 reads, 1,715,476 to 226,251 bytes. Use registered forward
+  slash paths in manual CMake probes to avoid CMP0219 backslash parsing.
+- P7 load each package's rules once and call the same scoped directory
+  check from script mode and fixture tests. Five sets retained 257/64/177/
+  22/44 diagnostic calls and four real CLI acceptance/rejection pairs.
+  Three KVM text probes now use the existing in-memory rule. Interleaved
+  per-case medians summed to 3.805 vs 3.408 s (CPU 3.297 vs 2.992 s).
+  An earlier noisy grouped pass was 3.06 vs 3.63 s. Reads 6,693 to 2,051
+  and bytes 5,028,799 to 1,363,142. Synchronize Lib test support with
+  both PC package self-tests.
+- P8 retain ten independent checks. One traversal reached both rules for
+  75/30/21/7/7 files. The first merged variant reduced reads 1,721 to 1,193
+  and bytes 3,133,732 to 1,851,260 but slowed four-slot execution. Without
+  a switch, paired group medians were 1.076 vs 1.288 s. Avoid special
+  treatment for small packages.
+- P9 the Emulator test boundary already calls the same include and portable
+  checks on 21 files. Remove the redundant registration argument, retain
+  the standalone test-root option. Both routes matched a valid include and
+  five rejections (platform symbol, native type, private platform header,
+  Windows header and computed include). Median 0.769 to 0.613 s, 323 to
+  214 reads and 581,126 to 266,371 bytes.
+- P10 reject sharing unchecked tool digests. Four isolated fingerprint
+  phases with actual providers took 1.022 vs 0.432 s median excluding
+  digest setup. One shared pass would still read 16.42 MB. With the same
+  path, size and restored timestamp, the original invalidated on replacement
+  and restoration, while the candidate reused the old stamp on both.
+  Checking again at suite end also misses a transient swap. Keep independent
+  checks without introducing a locking service or persistent cache.
+
+### P11 verification and eight-area review
+
+Identical ordered CTest inventory, four slots, 143/143 on each run.
+Windows Job logical counters include pipes and cached I/O. Compare
+5a81c583 with the coordinated candidate after one invalidation run
+(16.295 s, 90,915 reads, 212,047,972 bytes). No physical disk claim.
+
+| Warm sample | Seconds | Reads | Read bytes | Writes | Write bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before 1 | 8.912 | 34650 | 88811975 | 5392 | 3344369 |
+| Before 2 | 9.332 | 35221 | 88824394 | 5392 | 3344368 |
+| Before 3 | 7.611 | 35063 | 88824233 | 5392 | 3344387 |
+| After 1 | 8.287 | 28491 | 83348495 | 5328 | 3336838 |
+| After 2 | 8.497 | 28491 | 83353473 | 5328 | 3336848 |
+| After 3 | 8.574 | 28445 | 83352878 | 5328 | 3336846 |
+
+1. Performance. Mean 8.618 to 8.453 s, within variation. Seven affected
+   commands replayed separately dropped 8,550 to 2,488 reads and 7,326,040
+   to 1,856,777 bytes. That single serial replay took 2.971 vs 4.278 s,
+   so the I/O gain is clearer than the timing effect.
+2. Complexity. No runtime CC change. Script branch/loop statement counts
+   (if/elseif/while/foreach) across touched source gates 123 to 127
+   (file peak 40 to 41), tests 82 to 87 (peak 20). Four CLI entry guards
+   and layer-specific fixture selection replace repeated initialization.
+3. Boundaries. Consumer and platform authorities remain separate. Files
+   under src are CMake verifiers and digests only.
+4. Size. git diff --numstat excluding manifests, assets and documentation
+   gives four verifier scripts +274/-250 (+50/-26 ignoring whitespace),
+   eight test scripts +85/-81. Product C/H and mirror delta zero.
+5. Dependencies. No added tool, cache, shared mutable owner or runtime edge.
+6. Correspondence. Identical registration, diagnostic cases and standalone
+   command coverage. Product behavior remains frozen.
+7. Execution. Qualify the combined candidate once. Retain parallel scans
+   and independent tool checks where isolation disproved a safe speedup.
+8. Symmetry. All four corpus checkers expose owner-prefixed scoped checks
+   and the same script entry condition. Lib owns shared fixture mechanics.
+
+Full run-17786-25147 took 68.124 s before Git. Builds 3.503/2.891 s
+(Dec 30 2026 21:25:08 and 21:25:12), publish 2.110 s. Tests 53.112 s.
+Concurrent L0 143 in 21.788 s, checks 22 in 14.729 s and App 96 in
+38.326 s after checks. All 217 unit, 22 integration and 22 gates passed
+including seven desktop and three native audio. The standalone warm results
+do not imply faster full delivery. INIs unchanged and both releases matched
+nxvm32.exe A63219D5242A907A1783823FB2FF523BCD384DF50979CF528B5E4502FBAF74B6
+and softpc32.dll 4D9193A2608DE1B1D33C13DC306CDD2E79DFD4D90AB9C697EBB54CE7829A42B4.

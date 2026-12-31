@@ -36,10 +36,9 @@ endfunction()
 
 # Isolate link violations from unrelated source scans. Keep a standalone
 # failure exit and verify each remaining edge with the same production script.
-function(lib_test_forbidden_links root probe expected)
+function(lib_test_forbidden_links check root probe expected)
     file(REMOVE_RECURSE "${probe}")
     set(verifier "${root}/verify_corpus.cmake")
-    set(CORPUS_ROOT "${probe}")
     list(POP_FRONT ARGN first)
     file(WRITE "${probe}/CMakeLists.txt" "${first}\n")
     execute_process(COMMAND "${CMAKE_COMMAND}" "-DCORPUS_ROOT=${probe}" -P "${verifier}"
@@ -49,6 +48,6 @@ function(lib_test_forbidden_links root probe expected)
     endif()
     foreach(edge IN LISTS ARGN)
         file(WRITE "${probe}/CMakeLists.txt" "${edge}\n")
-        lib_test_verify("${expected}" include "${verifier}")
+        lib_test_verify("${expected}" ${check} "${probe}")
     endforeach()
 endfunction()

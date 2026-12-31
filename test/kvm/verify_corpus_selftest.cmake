@@ -9,7 +9,7 @@ set(verifier "${KVM_ROOT}/verify_corpus.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
 
 function(kvm_test_check_layout expected)
-    lib_test_verify("${expected}" include "${verifier}")
+    lib_test_verify("${expected}" kvm_check_corpus "${fixture}")
 endfunction()
 
 # The variadic verifier must not split snippets at C semicolons.
@@ -23,6 +23,7 @@ endfunction()
 # Load the production parsers on the empty fixture, then exercise each edge.
 set(KVM_ROOT "${fixture}")
 include("${verifier}")
+kvm_check_corpus("${fixture}")
 set(allowed_types lib/types)
 set(allowed_base lib/types lib/base kvm/types)
 set(allowed_window lib/window lib/types lib/base kvm/types kvm/base)

@@ -2,15 +2,14 @@ if(NOT DEFINED CORPUS_ROOT OR NOT DEFINED PROBE_ROOT)
     message(FATAL_ERROR "CORPUS_ROOT and PROBE_ROOT are required")
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
-lib_test_forbidden_links("${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden x86-debug edge"
+include("${CORPUS_ROOT}/verify_corpus.cmake")
+lib_test_forbidden_links(x86_debug_check_corpus "${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden x86-debug edge"
     "target_link_libraries(x86-debug-product-linear PRIVATE emulator-machine)"
     "target_link_libraries(x86-debug-xasm32 PRIVATE x86-debug-product)"
     "target_link_libraries(x86-debug-xasm32 PRIVATE kvm-base)"
     "target_link_libraries(x86-debug-xasm32 PRIVATE emulator-machine)")
-set(verifier "${CORPUS_ROOT}/verify_corpus.cmake")
 function(x86_debug_test_reject expected)
-    set(CORPUS_ROOT "${probe}")
-    lib_test_verify("${expected}" include "${verifier}")
+    lib_test_verify("${expected}" x86_debug_check_corpus "${probe}")
 endfunction()
 foreach(path IN ITEMS probe.c xasm32/nested/probe.c)
     set(probe "${PROBE_ROOT}/layout")
