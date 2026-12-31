@@ -2,28 +2,12 @@
 
 ## Current Work
 
-Owner closed [S39 through S45](../history/M9-T107-S45-host-migration.md) at 67da0f8a. T107 open. S46 P1 delivered at 603721c4. P2 delivered, shared fixtures frozen again. S46 P4–P10 delivered at c4b5e241. P11–P13 delivered, pending owner acceptance. Shared packages frozen again.
+Owner accepted and closed [S46](../history/M9-T107-S46-qualification-time.md) at e3262ca8. All ten shared directories are frozen.
 
-## M9 T107 S46 Packet
+No implementation subtask is active.
+Open task awaiting owner: T107.
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S45 and admitted S46. P11–P13 authorized for isolated proof, scheduling and review. One slot per test. Only the Lib Types layout registration in test/lib and its manifest may change in shared packages. P4–P10 authorized after P3. Isolate P6 and P7 first, study P8 and P9 before decisions. Production changes require separate approval. P2 approval limited to Lib and KVM retirement fixtures and manifests. |
-| Objective | Global full technical verification below 30 seconds without redundant I/O or computation. P4–P10 target stable sub-25 s delivery without coverage cuts. |
-| Non-goals | No production, other shared Corpus, mirror, configuration or guest changes. Remove redundant probes and repeated stress iterations, retain distinct scenarios. |
-| Reference Baseline | 67da0f8a, 53.682 seconds before Git. |
-| Candidate Proposal | [Qualification time](../proposals/qualification-time.md) |
-| Files And ABI Surface | Repository delivery and test orchestration, product tests and documents. No ABI changes. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Profile global full, isolate bottlenecks, verify schedule and results on full delivery. |
-| Expected Markers | Exact inventory, both profiles, fresh pair, preserved INIs, no duplicate jobs. |
-| Asset Needs | S46 owns build/s46 and its run-* evidence. 2 GiB, 5 min without progress per job, named logs and exit files under s46. |
-| Reporting Requirements | Timings, work counts, eight checks and residual cost. |
-| Stop Conditions | Stop on configuration or media drift, lost coverage or unsafe overlap. |
-| Exit Criteria | Report measured full wall time and blocking constraints if above target. Review and verify remote. |
-| Original Owner Request | 好，验收通过，收口S45，保持T107开放。准入S46，挑战:技术验证耗时压缩到30s以内，不得增加重复IO、重复计算。第一性原理找出所有没有真正必要性的测试予以删除。该合并的合并 该精简的精简 覆盖真实有意义的测试场景。批准，仅解冻相关测试与清单。好，S46追加P3，采用多agent并行预研如何将全仓大全套技术验证稳定压缩到25秒以内，先隔离实测，不增加重复IO和计算，不降低有效测试覆盖，给我完整的优化方案和预期收益，暂不实施。好，批准S46追加P4至P10，按照你的建议依次执行。采用多agent并行预研，P6、P7先隔离实测，P8、P9先深入调研，涉及生产代码修改另行申报原因和规模。严格落实八项质量规范，不增加重复IO和计算，不降低有效测试和门禁覆盖，自行设定目标持续执行，老规矩大全套。好，批准S46追加P11至P13，按照你的建议依次实施。采用多agent并行预研，保持生产代码和公共十组件冻结，先隔离实测，确认有净收益后再实施。严格落实八项质量规范，保持架构统一、代码极简，不增加重复IO和计算，不降低有效验证覆盖，老规矩大全套。单个测试不得占用多槽。仅解冻该注册和清单，所有入口统一单槽。 |
-| Similar-Issue Sweep | Inspect configuration, build, publication, checks, shared and product tests and handoff boundaries. |
+Owner closed [S39 through S45](../history/M9-T107-S45-host-migration.md) at 67da0f8a.
 
 Owner accepted and closed [S38](../history/M9-T107-S38-host-probe.md) at 28711cc9.
 
@@ -57,7 +41,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S46 P11–P13 [Full delivery](../proposals/qualification-time.md) 259/259 in 29.485 s before Git. Single-slot tests throughout. Use nxvm32.exe, softpc32.dll and nxvm.ini together.
+M9 T107 S46 P11–P13 [Full delivery](../history/M9-T107-S46-qualification-time.md) 259/259 in 29.485 s before Git. Single-slot tests throughout. Use nxvm32.exe, softpc32.dll and nxvm.ini together.
 
 M9 T107 S37 P12 [Two suites](../history/M9-T107-S37-test-tiers.md#p12-two-suites-and-early-l0-trial) small 233/233 and full 254/254. Keep P11 scheduling after the isolated comparison.
 

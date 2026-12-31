@@ -1,6 +1,6 @@
 # Qualification time
 
-T107 S46 P1. The owner requested a full technical run under 30 seconds and deletion or consolidation of redundant cases. S46 remains open.
+T107 S46 P1. The owner requested a full technical run under 30 seconds and deletion or consolidation of redundant cases. Owner accepted S46 P1–P13 at e3262ca8. The final full delivery passed 259/259 in 29.485 s. Stable sub-25 s performance was not demonstrated.
 
 ## Full delivery
 
@@ -161,3 +161,9 @@ A1 also had shared time 12.209 s and native audio processor time 12.84 s. Retain
 8. Symmetry. Both images share the same CMake function. Embedded and standalone Lib use the same source registration. All tests consume a single slot regardless of cost.
 
 First formal run-1137-3167 failed the build ownership gate on the new CMake function prefix. Renamed to softpc_check_timestamp, reran ownership and the product-only target, then repeated global full. Final run-1329-14731 passed 259/259 in 29.485 s before Git, including configure 2.598 s, builds 1.924 and 1.917 s, publication 1.096 s and tests 19.130 s (shared 6.034 s, local 19.077 s). Exact names match A2. Inventory and generated local commands have no multi-slot reservations. Shared 142, local units 75, integrations 20 including six desktop and two native audio, checks 22. Formal tests improved from 19.744 s, total grew from 29.098 s. One pair cannot establish stability. Both destinations rejected stale images and preserved settings and media. SHA-256 host 309f7f6deb8cc48841d04f453f94cdd37793ed287f2759e4a0a301430a54ee32, backend c4043a3d040d6642bf3d31ac449d73d8fbb3e1e3f91a136dfc8862e6baea56d0.
+
+## Owner requests and closure
+
+好，验收通过，收口S45，保持T107开放。准入S46，挑战:技术验证耗时压缩到30s以内，不得增加重复IO、重复计算。第一性原理找出所有没有真正必要性的测试予以删除。该合并的合并 该精简的精简 覆盖真实有意义的测试场景。批准，仅解冻相关测试与清单。好，S46追加P3，采用多agent并行预研如何将全仓大全套技术验证稳定压缩到25秒以内，先隔离实测，不增加重复IO和计算，不降低有效测试覆盖，给我完整的优化方案和预期收益，暂不实施。好，批准S46追加P4至P10，按照你的建议依次执行。采用多agent并行预研，P6、P7先隔离实测，P8、P9先深入调研，涉及生产代码修改另行申报原因和规模。严格落实八项质量规范，不增加重复IO和计算，不降低有效测试和门禁覆盖，自行设定目标持续执行，老规矩大全套。好，批准S46追加P11至P13，按照你的建议依次实施。采用多agent并行预研，保持生产代码和公共十组件冻结，先隔离实测，确认有净收益后再实施。严格落实八项质量规范，保持架构统一、代码极简，不增加重复IO和计算，不降低有效验证覆盖，老规矩大全套。单个测试不得占用多槽。仅解冻该注册和清单，所有入口统一单槽。
+
+批准收口s46
