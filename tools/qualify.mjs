@@ -7,7 +7,7 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { handoff, inputRoots, mediaInputs } from './handoff.mjs';
 import { baseOwner, plan, reconcile, request, selection, layers } from './coverage.mjs';
-import { publishTests, loadTests } from './test_package.mjs';
+import { buildTimestamp, publishTests, loadTests } from './test_package.mjs';
 import { prepare, queue, runSuites, verifyStarts } from './test_queue.mjs';
 
 const execute = promisify(execFile);
@@ -61,10 +61,18 @@ function inputs() {
     return inputHash.digest('hex');
 }
 
-function product() {
+function product(proof) {
     const [exe, object, stamp, dll, dllObject, dllStamp] = read(layout).trim().split(/\r?\n/);
-    return { exe, object, stamp, dll, dllObject, dllStamp, digest: hash(exe), compiled: hash(object),
-        backend: hash(dll), dllCompiled: hash(dllObject) };
+    const inspect = (path, source, marker, key) => {
+        const image = readFileSync(path);
+        const bytes = readFileSync(source);
+        if (proof) proof[key] = buildTimestamp(bytes, image, statSync(source).mtimeMs, statSync(marker).mtimeMs);
+        return { image: digest(image), object: digest(bytes) };
+    };
+    const host = inspect(exe, object, stamp, 'host');
+    const backend = inspect(dll, dllObject, dllStamp, 'backend');
+    return { exe, object, stamp, dll, dllObject, dllStamp, digest: host.image, compiled: host.object,
+        backend: backend.image, dllCompiled: backend.object };
 }
 
 async function checkInner() {
@@ -75,18 +83,16 @@ async function checkInner() {
 async function build() {
     await stage('configure', () => cmake('configure', '--preset', preset,
         '-DSOFTPC_NODE_EXECUTABLE:FILEPATH=' + process.execPath));
-    const targets = [];
-    if (owners.length !== layers.length) {
-        await checkInner();
-        targets.push('--target', 'dll-softpc-tests', ...owners.slice(0, -1).map(k => 'test/' + k + '/all'));
-    }
-    const compile = name => stage(name, async () => {
-        await cmake(name, '--build', '--preset', buildPreset.name, ...targets);
-        return product();
+    if (owners.length !== layers.length) await checkInner();
+    const targets = ['dll-softpc-tests', ...owners.slice(0, -1).flatMap(k => ['src/' + k + '/all', 'test/' + k + '/all'])];
+    report.timestamps = {};
+    const compile = (name, selected) => stage(name, async () => {
+        await cmake(name, '--build', '--preset', buildPreset.name, '--target', ...selected);
+        return product(report.timestamps);
     });
-    const first = await compile('build');
+    const first = await compile('build', delivery ? ['exe-nxvm', 'dll-softpc-product'] : targets);
     if (!delivery) return first;
-    const second = await compile('rebuild');
+    const second = await compile('rebuild', targets);
     assert.notEqual(first.compiled, second.compiled, 'Unchanged timestamp object');
     assert.notEqual(first.dllCompiled, second.dllCompiled, 'Unchanged DLL timestamp object');
     return second;
@@ -97,19 +103,21 @@ function verify(dir, before, value) {
     const bytes = readFileSync(file);
     const actual = digest(bytes);
     assert.equal(actual, report.product.digest, file);
-    assert.equal(hash(join(dir, 'softpc32.dll')), report.product.backend);
+    const backend = readFileSync(join(dir, 'softpc32.dll'));
+    assert.equal(digest(backend), report.product.backend);
+    assert(backend.includes(report.timestamps.backend + '\0'), 'Missing DLL timestamp in ' + dir);
     assert(bytes.includes(value + '\0'), 'Missing build timestamp in ' + file);
     assert.equal(ini(dir), before, 'Configuration changed in ' + dir);
     return { dir, digest: actual, ini: before, timestamp: value };
 }
 
 function verifyReleases() {
-    const value = report.timestamp;
+    const value = report.timestamps.host;
     destinations.forEach((dir, i) => verify(dir, report.releases[i].ini, value));
 }
 
 async function publish(dirs = destinations) {
-    const value = report.timestamp;
+    const value = report.timestamps.host;
     const before = dirs.map(ini);
     const pending = dirs.map(async (dir, i) => {
         const file = join(dir, 'nxvm32.exe');
@@ -196,7 +204,7 @@ function resume(id, expected) {
     assert(!argv.includes('--from') || owners[0] === prior.owners[0], 'Phase scope changed');
     report.owners = prior.owners;
     report.product = prior.product;
-    report.timestamp = prior.timestamp;
+    report.timestamps = prior.timestamps;
     report.releases = prior.releases;
 }
 
@@ -240,7 +248,6 @@ async function prepareTests(previous) {
     }
     report.product = await build();
     const raw = await stage('inventory', inventory);
-    report.timestamp = read(join(run, 'timestamp'));
     write('inventory.json', raw.tests);
     return { raw };
 }

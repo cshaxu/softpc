@@ -43,8 +43,8 @@ export function prepare(jobs, run, product, integrations) {
     const lines = [];
     for (const [i, { name, command, props }] of jobs.entries()) {
         // CTest backfills free slots ahead of a waiting two-slot guest.
-        // Pair unprioritized background work, leaving native locks intact.
-        if (integrations && !props.COST && !props.RESOURCE_LOCK) props.PROCESSORS ??= 2;
+        // Pair low-priority background work, leaving native locks intact.
+        if (integrations && (props.COST ?? 0) <= 1 && !props.RESOURCE_LOCK) props.PROCESSORS ??= 2;
         const work = join(run, 'work', String(i)).replaceAll('\\', '/');
         mkdirSync(work, { recursive: true });
         if (command.some(arg => arg.startsWith('-DSNAPSHOT_WORKING_DIRECTORY=')))

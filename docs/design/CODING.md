@@ -209,8 +209,11 @@ and `--from emulator` for Snapshot. Checks remain global. Excluded
 tests do not count as passes. A changed inner tree or pending provider
 build stops the command. Prepare missing providers explicitly before retry.
 Global qualification still applies to changes to the qualification system
-itself and to final T closure. App main supplies the compilation timestamp
-to the product entry. Refreshing it cannot invalidate Emulator objects.
+itself and to final T closure. Each product entry supplies its own compiler timestamp.
+Delivery builds the image pair first and the pair plus selected tests next.
+Qualification checks timestamps using the same object and image bytes as
+the digests. Product-only builds retain the CMake timestamp check. Read
+test inventory after the last build so CTest can resolve new executables.
 
 For separate phases call `delivery.cmd build`, then
 `delivery.cmd publish run-N-N` with the build run name, then

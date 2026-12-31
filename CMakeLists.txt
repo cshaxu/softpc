@@ -1027,7 +1027,7 @@ file(GENERATE OUTPUT "${SOFTPC_OUTPUT_DIRECTORY}/nxvm.ini" CONTENT
     "[common]\nbackend=softpc32.dll\nconsole_control=1\n[softpc]\nfixed_disk0=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img\"\nfixed_disk0_mode=overlay\n" NEWLINE_STYLE LF)
 target_include_directories(integration-dll-softpc-test-package-smoke PRIVATE src)
 target_link_libraries(integration-dll-softpc-test-package-smoke PRIVATE lib-base lib-storage)
-add_dependencies(integration-dll-softpc-test-package-smoke dll-softpc-package)
+add_dependencies(integration-dll-softpc-test-package-smoke exe-nxvm dll-softpc-product)
 target_compile_definitions(integration-dll-softpc-test-package-smoke PRIVATE
     SOFTPC_PACKAGE_DIRECTORY="."
     SOFTPC_PACKAGE_EXECUTABLE="./${SOFTPC_LAUNCHER_NAME}.exe"
@@ -1048,7 +1048,7 @@ add_custom_target(build-unit-tests)
 add_custom_target(build-integration-tests)
 set(REPOSITORY_TEST_WORK "${CMAKE_BINARY_DIR}/test-work")
 add_subdirectory(test/exe-nxvm)
-add_custom_target(dll-softpc-tests DEPENDS dll-softpc-package ${product_tests}
+add_custom_target(dll-softpc-tests DEPENDS exe-nxvm dll-softpc-product ${product_tests}
     build-unit-tests build-integration-tests)
 foreach(image IN ITEMS exe-nxvm dll-softpc-product)
     add_test(NAME "checks/services/${image}" COMMAND "${CMAKE_COMMAND}"
@@ -1067,6 +1067,10 @@ endif()
 add_test(NAME "checks/x86_boundary_negative" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/x86_boundary_negative.mjs")
 set_tests_properties("checks/x86_boundary_negative" PROPERTIES LABELS "checks")
+# Start longer background checks before short checks can leave a serial tail.
+set_tests_properties("checks/standalone_source_boundary" "checks/build_cleanup/selftest"
+    "checks/services/dll-softpc-product" "checks/x86_boundary_negative" "checks/documentation_links"
+    PROPERTIES COST 1)
 add_test(NAME "checks/qualification" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/qualification.mjs" "${CMAKE_COMMAND}" "$<TARGET_FILE:exe-nxvm>"
     "${host_object}" "${host_stamp}" "$<TARGET_FILE:dll-softpc-product>")

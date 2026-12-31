@@ -159,34 +159,28 @@ static int integration_dll_softpc_win32_test_package_check_viewport(void)
 /* Raw KVM frames may be larger than a deliberately compact native viewport.
  * Guest boot progress belongs to the backing frame, not only its visible
  * top-left cells. Monitor assertions above intentionally remain viewport-only. */
-static int integration_dll_softpc_win32_test_package_buffer_contains(HANDLE output, const char *needle)
+static int integration_dll_softpc_win32_test_package_read_buffer(void)
 {
     CONSOLE_SCREEN_BUFFER_INFO info;
-    char text[4096];
     DWORD read = 0u;
     COORD origin = { 0, 0 };
-    DWORD count;
-
-    if (output == INVALID_HANDLE_VALUE || needle == NULL) return 0;
-    output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
+    HANDLE output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
         FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0u, NULL);
     if (output == INVALID_HANDLE_VALUE) return 0;
     if (!GetConsoleScreenBufferInfo(output, &info)) {
         CloseHandle(output);
         return 0;
     }
-    count = (DWORD)info.dwSize.X * (DWORD)info.dwSize.Y;
-    if (count >= sizeof(text)) count = sizeof(text) - 1u;
-    if (!ReadConsoleOutputCharacterA(output, text, count, origin, &read)) {
-        CloseHandle(output);
-        return 0;
-    }
+    DWORD count = (DWORD)info.dwSize.X * (DWORD)info.dwSize.Y;
+    if (count >= sizeof(integration_dll_softpc_win32_test_package_last_screen))
+        count = sizeof(integration_dll_softpc_win32_test_package_last_screen) - 1u;
+    int complete = ReadConsoleOutputCharacterA(output, integration_dll_softpc_win32_test_package_last_screen, count, origin, &read);
     CloseHandle(output);
-    text[read] = '\0';
-    lib_memory_copy(integration_dll_softpc_win32_test_package_last_screen, text, read + 1u);
+    if (!complete || read != count) return 0;
+    integration_dll_softpc_win32_test_package_last_screen[read] = '\0';
     integration_dll_softpc_win32_test_package_last_screen_width = (DWORD)info.dwSize.X;
     integration_dll_softpc_win32_test_package_last_screen_length = read;
-    return lib_text_find_substring(text, needle) != NULL;
+    return 1;
 }
 
 static void integration_dll_softpc_win32_test_package_report_last_screen(void)
@@ -216,23 +210,26 @@ static int integration_dll_softpc_win32_test_package_wait_for_text(HANDLE output
     return 0;
 }
 
-static int integration_dll_softpc_win32_test_package_wait_for_buffer_text(HANDLE output, const char *needle,
-    DWORD timeout_ms)
+static int integration_dll_softpc_win32_test_package_wait_for_buffer_text(const char *needle, int present, DWORD timeout_ms)
 {
     lib_u64 deadline = dll_softpc_test_clock_milliseconds() + timeout_ms;
     do {
-        if (integration_dll_softpc_win32_test_package_buffer_contains(output, needle)) return 1;
+        if (integration_dll_softpc_win32_test_package_read_buffer() &&
+            (lib_text_find_substring(integration_dll_softpc_win32_test_package_last_screen, needle) != NULL) == present) return 1;
         dll_softpc_test_sleep_milliseconds(20u);
     } while (dll_softpc_test_clock_milliseconds() < deadline);
     return 0;
 }
 
-static int integration_dll_softpc_win32_test_package_wait_for_dos_prompt(HANDLE output, DWORD timeout_ms)
+static int integration_dll_softpc_win32_test_package_wait_for_dos_prompt(int present, DWORD timeout_ms)
 {
     lib_u64 deadline = dll_softpc_test_clock_milliseconds() + timeout_ms;
     do {
-        if (integration_dll_softpc_win32_test_package_buffer_contains(output, "A:\\>") ||
-            integration_dll_softpc_win32_test_package_buffer_contains(output, "C:\\>")) return 1;
+        if (integration_dll_softpc_win32_test_package_read_buffer()) {
+            int found = lib_text_find_substring(integration_dll_softpc_win32_test_package_last_screen, "A:\\>") ||
+                lib_text_find_substring(integration_dll_softpc_win32_test_package_last_screen, "C:\\>");
+            if (found == present) return 1;
+        }
         dll_softpc_test_sleep_milliseconds(20u);
     } while (dll_softpc_test_clock_milliseconds() < deadline);
     return 0;
@@ -263,17 +260,6 @@ static int integration_dll_softpc_win32_test_package_wait_monitor_prompt(HANDLE 
     return 0;
 }
 
-static int integration_dll_softpc_win32_test_package_wait_for_absent_dos_prompt(HANDLE output, DWORD timeout_ms)
-{
-    lib_u64 deadline = dll_softpc_test_clock_milliseconds() + timeout_ms;
-    do {
-        if (!integration_dll_softpc_win32_test_package_buffer_contains(output, "A:\\>") &&
-            !integration_dll_softpc_win32_test_package_buffer_contains(output, "C:\\>")) return 1;
-        dll_softpc_test_sleep_milliseconds(20u);
-    } while (dll_softpc_test_clock_milliseconds() < deadline);
-    return 0;
-}
-
 static int integration_dll_softpc_win32_test_package_wait_debug_prompt(HANDLE output)
 {
     lib_u64 deadline = dll_softpc_test_clock_milliseconds() + 5000u;
@@ -288,28 +274,6 @@ static int integration_dll_softpc_win32_test_package_wait_debug_prompt(HANDLE ou
             if (ReadConsoleOutputCharacterA(output, &character, 1u, position, &read) &&
                 read == 1u && character == '-') return 1;
         }
-        dll_softpc_test_sleep_milliseconds(20u);
-    } while (dll_softpc_test_clock_milliseconds() < deadline);
-    return 0;
-}
-
-static int integration_dll_softpc_win32_test_package_wait_for_absent_text(HANDLE output, const char *needle,
-    DWORD timeout_ms)
-{
-    lib_u64 deadline = dll_softpc_test_clock_milliseconds() + timeout_ms;
-    do {
-        if (!integration_dll_softpc_win32_test_package_screen_contains(output, needle)) return 1;
-        dll_softpc_test_sleep_milliseconds(20u);
-    } while (dll_softpc_test_clock_milliseconds() < deadline);
-    return 0;
-}
-
-static int integration_dll_softpc_win32_test_package_wait_for_absent_buffer_text(HANDLE output, const char *needle,
-    DWORD timeout_ms)
-{
-    lib_u64 deadline = dll_softpc_test_clock_milliseconds() + timeout_ms;
-    do {
-        if (!integration_dll_softpc_win32_test_package_buffer_contains(output, needle)) return 1;
         dll_softpc_test_sleep_milliseconds(20u);
     } while (dll_softpc_test_clock_milliseconds() < deadline);
     return 0;
@@ -468,12 +432,12 @@ static int integration_dll_softpc_win32_test_package_switch_views(DWORD pid, HAN
         !integration_dll_softpc_win32_test_package_wait_bounds(window, &monitor.rcMonitor, 0) ||
         !integration_dll_softpc_win32_test_package_window_chord(window, 'I', 0x17u) ||
         !integration_dll_softpc_win32_test_package_wait_window(pid, NULL) ||
-        !integration_dll_softpc_win32_test_package_wait_for_dos_prompt(output, 5000u)) return 0;
+        !integration_dll_softpc_win32_test_package_wait_for_dos_prompt(1, 5000u)) return 0;
     /* Console consumes CAF without injecting an F or splitting the DOS line. */
     if (!integration_dll_softpc_win32_test_package_send_text(input, "v") ||
         !integration_dll_softpc_win32_test_package_send_key(input, 'F', 0x21u, 'f', LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED) ||
         !integration_dll_softpc_win32_test_package_send_text(input, "er\r") ||
-        !integration_dll_softpc_win32_test_package_wait_for_buffer_text(output, "Version", 5000u) ||
+        !integration_dll_softpc_win32_test_package_wait_for_buffer_text("Version", 1, 5000u) ||
         integration_dll_softpc_win32_test_package_window(pid) || !integration_dll_softpc_win32_test_package_select_window(pid, input)) return 0;
     window = integration_dll_softpc_win32_test_package_window(pid);
     return integration_dll_softpc_win32_test_package_wait_bounds(window, &monitor.rcMonitor, 0) &&
@@ -561,15 +525,15 @@ static int integration_dll_softpc_win32_test_start_monitor(PROCESS_INFORMATION *
 
 static int integration_dll_softpc_win32_test_restart_console(PROCESS_INFORMATION *process, HANDLE input, HANDLE output)
 {
-    if (!integration_dll_softpc_win32_test_package_wait_for_dos_prompt(output, 10000u)) return 5;
+    if (!integration_dll_softpc_win32_test_package_wait_for_dos_prompt(1, 10000u)) return 5;
     /* Guest text takeover requests Console focus. The test owns this
      * Console, so hide it again after that transition; all following input
      * and output assertions use its handles rather than visible pixels. */
     ShowWindow(GetConsoleWindow(), SW_HIDE);
     if (!integration_dll_softpc_win32_test_package_send_text(input, "ver\r") ||
-        !integration_dll_softpc_win32_test_package_wait_for_buffer_text(output, "Version", 5000u)) return 14;
+        !integration_dll_softpc_win32_test_package_wait_for_buffer_text("Version", 1, 5000u)) return 14;
     if (!integration_dll_softpc_win32_test_package_send_text(input, "cls\r") ||
-        !integration_dll_softpc_win32_test_package_wait_for_absent_buffer_text(output, "Version", 5000u)) return 15;
+        !integration_dll_softpc_win32_test_package_wait_for_buffer_text("Version", 0, 5000u)) return 15;
     if (!integration_dll_softpc_win32_test_package_send_key(input, 'P', 0x19u, 'p',
             LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED)) return 6;
     /* The product attaches the monitor Console only after PAUSED completion;
@@ -588,9 +552,9 @@ static int integration_dll_softpc_win32_test_restart_console(PROCESS_INFORMATION
        writes.  Require the former DOS prompt to disappear, then observe the
        fresh boot banner and a newly rendered prompt in that order: otherwise
        a stale first-run prompt would be a false green result. */
-    if (!integration_dll_softpc_win32_test_package_wait_for_absent_dos_prompt(output, 5000u)) return 11;
-    if (!integration_dll_softpc_win32_test_package_wait_for_buffer_text(output, "Starting MS-DOS", 10000u)) return 12;
-    if (!integration_dll_softpc_win32_test_package_wait_for_dos_prompt(output, 10000u)) return 13;
+    if (!integration_dll_softpc_win32_test_package_wait_for_dos_prompt(0, 5000u)) return 11;
+    if (!integration_dll_softpc_win32_test_package_wait_for_buffer_text("Starting MS-DOS", 1, 10000u)) return 12;
+    if (!integration_dll_softpc_win32_test_package_wait_for_dos_prompt(1, 10000u)) return 13;
     return 0;
 }
 
@@ -639,7 +603,7 @@ done:
     *out_stage = stage;
     if (stage) {
         if (stage != 1) *out_error = GetLastError();
-        (void)integration_dll_softpc_win32_test_package_buffer_contains(output, "");
+        (void)integration_dll_softpc_win32_test_package_read_buffer();
     }
     if (input != INVALID_HANDLE_VALUE) CloseHandle(input);
     if (output != INVALID_HANDLE_VALUE) CloseHandle(output);

@@ -37,3 +37,89 @@ Both assets/binary and O:/assets/softpc-win95 verified with their own INIs uncha
 Owner thawed only the two fixtures and their manifests. KVM owns the destroy result and single retirement notification. Lib Win32 observes the actual join while the worker is blocked, checks infinite timeout and an unsignaled worker, releases the existing event and performs the real wait. The interception applies only to the included component and changes behavior only in scenario 24. No extra task, context, entered/done events or timer. An isolated component copy with 5000 ms instead of infinite failed on the timeout assertion at retirement.c line 134. All other scenarios and native desktop locking remain. No production, ABI or dependency changes. Two C files +21/-30, one helper removed and one added, one new conditional in the join observer. Platform logic stays with Lib. Both manifests checked and frozen.
 
 Full 259/259 including both CPU profiles, 142 shared, 75 local units, 20 integrations and 22 checks. Retirement 5.33 to 0.29 s. Full samples 29.752 s including fixture recompilation and 31.117 s warm. A trial delaying lightweight checks until registration took 39.852 s under higher load and delayed the two-slot guest, so it was discarded. An occupied old host backup in a separate attempt was cleaned through committed journal recovery after process exit. Final run-18395-13505 took 32.043 s before Git with L0 5.897 s and local 20.691 s in parallel. Sub-30 observed but not consistent. Both releases and preserved configurations verified, media unchanged. Host SHA-256 0c5c1dbdd22406470aef3a7a5c2084adea6684b4a44e41f1d93aa9d2e74157ca, backend c9d2623cd707204cf315a5a60bf49bcbe3452def30cbcc55463c66c84a4ccea3.
+
+## P3 isolated study
+
+Owner requested a sub-25 s feasibility study only. Baseline 7fa3049b. No implementation or release. Three parallel reviews covered build and publication, scheduling, and real guests. Measurements ran sequentially on the same Windows x86 workspace, CMake and CTest 4.4.1, Ninja and ccache. Temporary entry and qualification scripts redirected both releases and the App test package under build/s46. Both release directories started with a matched pair and a copy of the repository INI. The build tree and cache were reused. The timer starts at evidence directory creation and includes tool selection, input hashing, configuration, both builds, packaging, two publications, tests and rechecks. Excludes Git and one-time setup of research variants.
+
+### Compared paths
+
+- A runs the current workflow with the isolated destinations. The first preparation run populated 57 test files and took 44.13 s. It is neither a compiler cold start nor a warm sample.
+- B builds the package first and all targets second. Read the inventory concurrently with the second build. Use the existing in-process object and image buffers for timestamp and digest proof on both builds. Schedule the long VGA and FM cases last within L1 and bring four long checks ahead of other background checks. Maintain the two-slot guest, four-slot L0, eight-slot local queue, real desktop/audio locks, L1 admission before L2, and successful publication before testing.
+- C adds a trial of one-slot lightweight checks after qualification and shorter internal key intervals in WIN, PIF filenames and EXIT. Only this restart test uses an isolated relink with its original objects and a replacement test translation unit. It runs from the probe path instead of the published test package. All other executables and both product images follow the same paths as B. The last letter, C and LS, modifiers, Enter, both cursor phases, two PIFs, pauses, restarts and three-second idle observation are unchanged.
+
+The experiment used an alternate Ninja graph for B and C to move the CMake hex scan into the JS proof without editing build inputs. Its extra graph read and temporary file are study overhead, forbidden for implementation. Early exploratory samples lacked Ninja glob rechecks and are excluded. The corrected manifest edge required the directory check in both logs and rejected regeneration. Each measured run passed the same 259 distinct names (142 shared, 75 application units, 20 integrations, 22 checks), both publication stale controls and final integrity checks. This does not qualify a release or prove stability. The proof accepted a valid timestamp and rejected a stale object, wrong date, duplicate value, missing terminator and mismatched image in memory.
+
+### Results in seconds
+
+| Run | Total | Outside tests | Configure | Two builds | Publish | Tests | L0 | Restart | Package |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A1 | 33.56 | 11.53 | 2.89 | 5.14 | 1.05 | 22.03 | 6.08 | 18.88 | 11.64 |
+| A2 | 33.27 | 11.92 | 2.78 | 5.53 | 1.02 | 21.35 | 7.03 | 18.95 | 10.73 |
+| B3 | 33.13 | 10.59 | 3.02 | 4.14 | 1.07 | 22.54 | 8.21 | 18.49 | 12.23 |
+| B4 | 31.04 | 9.78 | 2.75 | 3.62 | 1.05 | 21.26 | 6.73 | 18.53 | 11.42 |
+| C3 | 30.60 | 10.28 | 2.97 | 3.85 | 1.05 | 20.33 | 6.99 | 17.69 | 11.17 |
+| C4 | 30.66 | 10.69 | 2.93 | 4.28 | 1.08 | 19.96 | 7.35 | 17.52 | 11.28 |
+
+Tests overlap. Timings include process contention. The two warm A runs bracketed the early trials. Corrected B/C ran in B C C B order. Two samples per design cannot establish p95. No claim of stable 25 s.
+
+### Eight-area review and recommendation
+
+1. Performance. Mean A 33.42 s, B 32.09 s, C 30.63 s. C saved about 2.78 s overall. With unchanged stage ordering even perfect overlap inside testing leaves 27.97 and 28.21 s for the same observed guest and non-test costs. L0 already fits inside local testing.
+2. Complexity. No permanent code delta. Avoid a second graph manager, persistent scheduling state or conditional success paths. Reuse the existing product verifier.
+3. Ownership. Build owns freshness. The packaging transaction still owns failure recovery. Keep the guest pacing experiment in its driver only.
+4. Simplicity. Drop the unused first presentation-shutdown relink. Reject synthetic dependencies without repeatable gains.
+5. Dependencies. Only overlap inventory if the configured graph is stable and executable resolution is valid on an empty tree. Otherwise keep inventory after the final build. Do not move tests ahead of publication.
+6. Correspondence. Retain all assertions and both CPU profiles. C needs a dedicated key-order stress series before any adoption. No reduction of idle windows, deadlines or desktop isolation.
+7. Efficiency. Reusing two objects and images removes eight logical file payload reads across both builds, about 5.85 MB at measured sizes. Avoid a second scan of the app package or media. Same 57 test images examined, one republished per warm run. No physical disk claim.
+8. Symmetry. Use the same proof on host and backend, retain both post-publication checks and ordinary product-only builds. Keep the shared components and production sources frozen.
+
+Next isolate the build-only change with a native build target and one timestamp implementation. Keep the standard build entry free of new dependencies. Reuse a single successful console read per poll for both DOS prompts and distinguish read failure from absence. Do not skip configure, double publication, recovery or final drift checks. An aggressive time target needs further evidence on host build cost and guest waits.
+
+## S46 P4–P10 delivery
+
+Reference 7fa3049b. Production, public packages, XP sources, ROMs and installed configuration stay unchanged. Technical times run from qualification preflight to final verification before Git. The 25 s stretch target uses the nearest-rank p95 of 20 consecutive warm global full runs.
+
+### Decisions and isolation
+
+- P4. Qualification checks each entry object's freshness, unique date literal and terminated image string on the same buffers used for digests. Repeat after the second build and reject unchanged objects. Check host and backend at both destinations and after testing. The product-only CMake path retains its own proof. Added a valid single-digit day and negatives for stale object, stale date, duplicate, unterminated and missing image values. Avoid eight extra file payload reads across two builds. No persistent cache.
+- P5. First build both production images, build requested test targets with the final pair. Global Ninja command closure 793 to 792, only the redundant CMake proof command excluded. Avoid relinking presentation shutdown against the throwaway first pair. Keep inventory after the build. With a missing executable CTest JSON retained the test name but omitted its command.
+- P6. In separate instrumented package runs the same two DOS prompts shared one console read per poll. Polls 208 to 207, successful reads 374 to 207, characters 652880 to 369720, wall 11.407 to 10.935 s. A detached console previously satisfied both absence checks. Both now reject a failed read. Preserve visible monitor checks. In restart runs compare published metadata first, then copy the latest frame with the same generation and use the copied sequence. Polls 736 to 721, copies 736 to 53, duplicate copies 682 to zero, graphics copies 261 to 30. Logical frame payload 332785600 to 37448384 bytes, wall 18.976 to 18.808 s. One additional short metadata lock on changed frames. Memory traffic only, no disk claim.
+- P7. Five isolated guest passes 17.248, 17.054, 16.885, 16.878, 17.264 s. Idle CPU 0–31.25 ms with the original 500 ms limit over 2 s. Reduce only the 30 internal gaps in WIN, PIF names and EXIT from 50 to 10 ms. Preserve final key, Enter, CLS, Alt transitions, first echo, mode, desktop, idle and deadline checks. Combined first pass including two test rebuilds 37.301 s, 259/259.
+- P8. CMake trace 2.696 s configure and 2.191 s generation including profiling overhead. Ownership checks 493 calls, 0.547 s inclusive. Ninja glob verification covers C-VID but cannot replace configure checks on new Machine, test, integration, Types and Base files, cache locations and reparse points. Keep configure and its current ownership of positive checks.
+- P9. Isolated host compilation, one warmup and six rotated runs per variant. Median main 1067.5 ms, lean Windows headers 1068.5 ms, precompiled headers 355 ms with 2545 ms cold cost and 29901984 extra bytes. All 19 objects 4393 bytes and identical after masking the compiler literal. Reject the extra I/O. Host compilation overlaps DLL work. Even removing it could save only about 0.8–1.1 s per pair of builds in observed traces. A separate timestamp translation unit would affect host main, a new private C source, host and root CMake files (estimate +9/-6), plus NXVM host object selection. No production change approved or made.
+- P10. Give five long background checks explicit CTest cost 1. Keep low-cost jobs paired during integration, eight local slots, four public slots, resource locks and admission order. No synthetic dependencies. No standalone speed claim for ordering.
+
+### Repeated verification
+
+Warm Windows x86 runs with the same Ninja/ccache tree. Redirect both publication destinations to separate scratch directories with seeded INIs. Run all 259 identical names including 142 shared, 75 local unit, 20 integration and 22 checks. Both releases rejected stale images on every run. All 5180 results passed. Includes six desktop and two native audio cases per run.
+
+Seconds in order: 29.09, 29.18, 28.49, 28.80, 29.31, 29.30, 29.36, 28.70, 28.49, 28.28, 29.19, 30.03, 31.54, 31.88, 31.13, 31.23, 31.66, 30.47, 28.66, 28.50.
+
+| Seconds | Min | Median | p95 | Max |
+| --- | ---: | ---: | ---: | ---: |
+| Technical | 28.278 | 29.246 | 31.656 | 31.883 |
+| Configure | 2.027 | 2.343 | 2.973 | 2.992 |
+| Two builds | 3.286 | 3.530 | 3.987 | 4.186 |
+| Publish | 0.882 | 0.932 | 1.036 | 1.051 |
+| Tests | 19.520 | 19.913 | 21.034 | 21.204 |
+| Shared within tests | 5.486 | 5.870 | 6.344 | 6.444 |
+| Restart within tests | 17.055 | 17.318 | 17.566 | 17.571 |
+| Package within tests | 10.883 | 11.079 | 11.344 | 11.490 |
+| Outside tests | 8.561 | 9.333 | 10.756 | 10.849 |
+| Outside tests plus restart | 25.629 | 26.726 | 28.188 | 28.420 |
+
+13/20 below 30 s, none below 25 s. Runs 12–18 ended with documentation governance selftest. Run 14 vs 11 added 1.26 s configure/build and 1.08 s tests, of which restart grew only 0.19 s. No host cause inferred. Even perfect overlap within testing leaves the measured outside work plus restart. Further progress needs reductions on both sides of that boundary.
+
+### Eight-area review
+
+1. Performance. Median 29.246 vs P3 two-run reference 33.42 s. No stability claim or comparison of cold compilation.
+2. Complexity. Named C/JS function estimate across changed code 82 to 81 functions, 502 to 502 decisions including function entries, peak 28 in prompt_roundtrip. Lexical estimate counts branches, loops, cases, catch, logical and conditional operators.
+3. Ownership. Keep build evidence in qualification, console and guest probes in their existing test drivers.
+4. Simplicity. Test C +57/-81, tools +54/-22, CMake +6/-2. No production changes, new scheduler or cache.
+5. Dependencies. Retain product-only build and final test graph. No new cross-package or external inputs.
+6. Correspondence. Preserve both CPU profiles, all outcomes, failure paths and dirty input checks. Extend the existing qualification fixture.
+7. Efficiency. Reuse the build buffers and accepted frame. All 20 runs included. No extra per-run probes.
+8. Consistency. Apply the same date and image proof to both targets and destinations. Preserve monitor and guest ownership boundaries.
+
+Formal global full run-25740-3887 passed 259/259 in 29.098 s before Git. Configure 2.530 s, builds 1.771 and 1.640 s, publication 0.922 s, tests 19.744 s including L0 5.884 s. Both destinations rejected stale images and preserved INIs and guest media. SHA-256 host 5312128bc364e98cf8145eb7f8022dbd4ff85c4e8329f07d22c3f42e32163f83 and backend f1757fcd304ff93bac1d0ff4f615755fdb15ac6ed3e4d9ddd08c179443f6189d.

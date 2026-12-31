@@ -39,6 +39,17 @@ static int integration_dll_softpc_test_frame_has_caption(const kvm_types_window_
     return hash == caption->hash;
 }
 
+/* Poll metadata first. The copy still checks the generation and owns the final sequence. */
+static int integration_dll_softpc_test_copy_new_frame(integration_dll_softpc_test_machine_fixture *fixture, kvm_types_window_frame_storage *frame)
+{
+    lib_u32 generation = emulator_machine_run_generation(fixture->machine);
+    lib_u32 sequence;
+    lib_bool graphics;
+    return kvm_base_publisher_read_presentation(&fixture->publisher, generation, &sequence, &graphics) &&
+        sequence != frame->frame.sequence &&
+        kvm_base_publisher_copy_published_frame(&fixture->publisher, generation, frame);
+}
+
 static int integration_dll_softpc_test_wait_for_caption(integration_dll_softpc_test_machine_fixture *fixture, const integration_dll_softpc_test_runtime_caption *caption)
 {
     kvm_types_window_frame_storage frame = {0};
@@ -46,7 +57,7 @@ static int integration_dll_softpc_test_wait_for_caption(integration_dll_softpc_t
     int matched = 0;
     do {
         if (emulator_machine_state_get(fixture->machine) != EMULATOR_MACHINE_RUNNING) break;
-        if (integration_dll_softpc_test_copy_current_frame(fixture, &frame) && integration_dll_softpc_test_frame_has_caption(&frame.frame, caption)) {
+        if (integration_dll_softpc_test_copy_new_frame(fixture, &frame) && integration_dll_softpc_test_frame_has_caption(&frame.frame, caption)) {
             matched = 1;
             break;
         }
@@ -148,7 +159,7 @@ static int integration_dll_softpc_test_wait_for_dos_prompt(integration_dll_softp
     lib_u64 deadline = dll_softpc_test_clock_milliseconds() + timeout_ms;
 
     do {
-        if (integration_dll_softpc_test_copy_current_frame(fixture, &frame) && integration_dll_softpc_test_frame_has_dos_prompt(&frame.frame))
+        if (integration_dll_softpc_test_copy_new_frame(fixture, &frame) && integration_dll_softpc_test_frame_has_dos_prompt(&frame.frame))
             return 1;
         dll_softpc_test_sleep_milliseconds(10u);
     } while (dll_softpc_test_clock_milliseconds() < deadline);
@@ -191,11 +202,11 @@ static int integration_dll_softpc_test_send_key(emulator_machine *runtime, lib_u
     return status == LIB_STATUS_OK;
 }
 
-static int integration_dll_softpc_test_tap_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan)
+static int integration_dll_softpc_test_tap_key(emulator_machine *runtime, lib_u32 key, lib_u32 scan, unsigned delay_ms)
 {
     if (!integration_dll_softpc_test_send_key(runtime, key, scan, 1) || !integration_dll_softpc_test_send_key(runtime, key, scan, 0))
         return 0;
-    dll_softpc_test_sleep_milliseconds(50u);
+    dll_softpc_test_sleep_milliseconds(delay_ms);
     return 1;
 }
 
@@ -241,7 +252,7 @@ static int integration_dll_softpc_test_wait_for_mode(integration_dll_softpc_test
     lib_u64 deadline = dll_softpc_test_clock_milliseconds() + 10000u;
     do {
         if (emulator_machine_state_get(fixture->machine) != EMULATOR_MACHINE_RUNNING) break;
-        if (integration_dll_softpc_test_copy_current_frame(fixture, frame) && frame->frame.sequence > after) {
+        if (integration_dll_softpc_test_copy_new_frame(fixture, frame) && frame->frame.sequence > after) {
             after = frame->frame.sequence;
             int ready = prompt_row ? integration_dll_softpc_test_pif_ready(&frame->frame, graphics, prompt_row, echo) : frame->frame.graphics != NULL;
             if (!ready) cursor_seen = 0;
@@ -265,7 +276,8 @@ static int integration_dll_softpc_test_wait_for_mode(integration_dll_softpc_test
     return 0;
 }
 
-static int integration_dll_softpc_test_type_text(emulator_machine *runtime, const char *text)
+/* Only word interiors may run faster. Keep the handoff delay after the final key. */
+static int integration_dll_softpc_test_type_text(emulator_machine *runtime, const char *text, unsigned interval_ms)
 {
     static const lib_u32 scans[] = {
         0x1e, 0x30, 0x2e, 0x20, 0x12, 0x21, 0x22, 0x23, 0x17,
@@ -276,7 +288,7 @@ static int integration_dll_softpc_test_type_text(emulator_machine *runtime, cons
         lib_u32 key = (lib_u32)*text;
         if (*text != '.' && (*text < 'A' || *text > 'Z')) return 0;
         lib_u32 scan = *text == '.' ? 0x34u : scans[*text - 'A'];
-        if (!integration_dll_softpc_test_tap_key(runtime, key, scan)) return 0;
+        if (!integration_dll_softpc_test_tap_key(runtime, key, scan, text[1] ? interval_ms : 50u)) return 0;
     }
     return 1;
 }
@@ -284,8 +296,8 @@ static int integration_dll_softpc_test_type_text(emulator_machine *runtime, cons
 static int integration_dll_softpc_test_enter_windows(integration_dll_softpc_test_machine_fixture *fixture)
 {
     emulator_machine *runtime = fixture->machine;
-    return integration_dll_softpc_test_type_text(runtime, "WIN") &&
-        integration_dll_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c) &&
+    return integration_dll_softpc_test_type_text(runtime, "WIN", 10u) &&
+        integration_dll_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c, 50u) &&
         integration_dll_softpc_test_wait_for_caption(fixture, &integration_dll_softpc_test_program_manager);
 }
 
@@ -294,7 +306,7 @@ static int integration_dll_softpc_test_alt_key(integration_dll_softpc_test_machi
 {
     emulator_machine *runtime = fixture->machine;
     if (!integration_dll_softpc_test_send_key(runtime, LIB_KEY_ALT, 0x38, 1)) return 0;
-    int ok = integration_dll_softpc_test_tap_key(runtime, key, scan);
+    int ok = integration_dll_softpc_test_tap_key(runtime, key, scan, 50u);
     /* Keep Alt across the PIF handoff, including the target window's cursor cycle. */
     if (ok && row) ok = integration_dll_softpc_test_wait_for_mode(fixture, frame, graphics, row, graphics, NULL);
     return integration_dll_softpc_test_send_key(runtime, LIB_KEY_ALT, 0x38, 0) && ok;
@@ -309,11 +321,11 @@ static int integration_dll_softpc_test_prompt_roundtrip(integration_dll_softpc_t
     const char *operation = "launch";
     if (frame == NULL) return 0;
     /* Program Manager File/Run, through the ordinary machine input queue. */
-    if (!integration_dll_softpc_test_alt_key(fixture, frame, 'F', 0x21, 0, 0) || !integration_dll_softpc_test_tap_key(runtime, 'R', 0x13)) goto done;
+    if (!integration_dll_softpc_test_alt_key(fixture, frame, 'F', 0x21, 0, 0) || !integration_dll_softpc_test_tap_key(runtime, 'R', 0x13, 50u)) goto done;
     if (!integration_dll_softpc_test_wait_for_caption(fixture, &integration_dll_softpc_test_run_dialog)) goto done;
     if (!integration_dll_softpc_test_copy_current_frame(fixture, frame) ||
-        !integration_dll_softpc_test_type_text(runtime, windowed ? "DOSPMPTW.PIF" : "DOSPRMPT.PIF") ||
-        !integration_dll_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c)) goto done;
+        !integration_dll_softpc_test_type_text(runtime, windowed ? "DOSPMPTW.PIF" : "DOSPRMPT.PIF", 10u) ||
+        !integration_dll_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c, 50u)) goto done;
     stage = 1u;
     operation = "initial prompt";
     if (!integration_dll_softpc_test_wait_for_mode(fixture, frame, windowed, 13u, 0, NULL)) goto done;
@@ -331,19 +343,19 @@ static int integration_dll_softpc_test_prompt_roundtrip(integration_dll_softpc_t
         static const integration_dll_softpc_test_echo cls = {"cls", 3u, 0xca3d6105u};
         static const integration_dll_softpc_test_echo cleared = {"   ", 3u, 0x8261a685u};
         operation = "CLS echo";
-        if (!integration_dll_softpc_test_type_text(runtime, "C")) goto done;
+        if (!integration_dll_softpc_test_type_text(runtime, "C", 50u)) goto done;
         if (!i && graphics && !integration_dll_softpc_test_wait_for_mode(fixture, frame, graphics, row, 0, &first)) goto done;
-        if (!integration_dll_softpc_test_type_text(runtime, "LS") ||
+        if (!integration_dll_softpc_test_type_text(runtime, "LS", 50u) ||
             !integration_dll_softpc_test_wait_for_mode(fixture, frame, graphics, row, 0, &cls)) goto done;
         operation = "CLS completion";
-        if (!integration_dll_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c) ||
+        if (!integration_dll_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c, 50u) ||
             !integration_dll_softpc_test_wait_for_mode(fixture, frame, graphics, 1u, 0, &cleared)) goto done;
     }
     static const integration_dll_softpc_test_echo exit_echo = {"exit", 4u, 0x33688645u};
     operation = "EXIT echo";
-    if (!integration_dll_softpc_test_type_text(runtime, "EXIT") ||
+    if (!integration_dll_softpc_test_type_text(runtime, "EXIT", 10u) ||
         !integration_dll_softpc_test_wait_for_mode(fixture, frame, windowed, 1u, 0, &exit_echo) ||
-        !integration_dll_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c)) goto done;
+        !integration_dll_softpc_test_tap_key(runtime, LIB_KEY_ENTER, 0x1c, 50u)) goto done;
     stage = 4u;
     operation = "desktop";
     if (!integration_dll_softpc_test_wait_for_mode(fixture, frame, 1, 0u, 0, NULL)) goto done;

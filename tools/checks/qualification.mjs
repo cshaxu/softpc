@@ -1,5 +1,5 @@
 import { queue, runSuites, verifyStarts } from '../test_queue.mjs';
-import { publishTests, loadTests } from '../test_package.mjs';
+import { buildTimestamp, publishTests, loadTests } from '../test_package.mjs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -280,6 +280,17 @@ execFileSync(cmake, ['-DDEST=' + second, '-DWORK=' + recovery, '-DRECOVER=ON', '
 assert.deepEqual(readFileSync(library), before);
 assert.deepEqual(readFileSync(other), readFileSync(candidate));
 assert.equal(readFileSync(ini, 'utf8'), 'keep');
+
+// The Node delivery path checks the exact object date and terminated image literal.
+const compiled = new Date(2026, 0, 2).getTime();
+const sample = Buffer.from('Jan  2 2026 03:04:05');
+const image = Buffer.concat([sample, Buffer.of(0)]);
+assert.equal(buildTimestamp(sample, image, compiled, compiled), sample.toString());
+assert.throws(() => buildTimestamp(sample, image, compiled, compiled + 1), /not refreshed/);
+assert.throws(() => buildTimestamp(sample, image, compiled + 86400000, compiled), /stale compiler/);
+assert.throws(() => buildTimestamp(Buffer.concat([image, sample]), image, compiled, compiled), /stale compiler/);
+assert.throws(() => buildTimestamp(sample, sample, compiled, compiled), /Missing build timestamp/);
+assert.throws(() => buildTimestamp(sample, Buffer.of(0), compiled, compiled), /Missing build timestamp/);
 
 // Bind the delivery proof to the actual object and its terminated PE string.
 const checker = fileURLToPath(new URL('build_timestamp.cmake', import.meta.url));
