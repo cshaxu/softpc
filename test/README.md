@@ -7,8 +7,8 @@
 | [emulator](emulator/README.md) | Independently reusable neutral Emulator tests and fake machine. |
 | [x86-debug](x86-debug/) | Independent debugger and assembler tests. |
 | [ibmpc-product](ibmpc-product/) | Independent PC entry, command and keyboard tests. |
-| [exe-nxvm](exe-nxvm/) | L0-0 host units, manifests and service exports. |
-| [integration/exe-nxvm](integration/exe-nxvm/) | L1 backend loader scenarios. |
+| [exe-nxvm](exe-nxvm/) | L0 host units, manifests and service exports. |
+| [integration/exe-nxvm](integration/exe-nxvm/) | L2 backend loader scenarios. |
 | [dll-softpc](dll-softpc/) | SoftPC configuration and owner-local `machine`, `compat`, and preserved `softpc.new` unit tests. |
 | [integration/dll-softpc](integration/dll-softpc/) | Native MIDI, Console, Window and frontend checks plus SoftPC command, worker, frame, snapshot, shutdown and package flows. |
 | [../tools/checks](../tools/checks/) | Repository source, build, package and documentation boundary checks. |

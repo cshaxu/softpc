@@ -145,7 +145,7 @@ async function suite(name, directory, selected, slots = buildPreset.jobs) {
     const args = ['--test-dir', directory, '--tests-from-file', path('.txt'),
         '-j', String(slots), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
     const options = { windowsHide: true, maxBuffer: 32 << 20 };
-    options.env = { ...process.env, LIB_TEST_CONFIGURED_ROOT: name === 'L0-0' && report.baseOwner === 'configure'
+    options.env = { ...process.env, LIB_TEST_CONFIGURED_ROOT: name === 'L0' && report.baseOwner === 'configure'
         ? resolve('src/lib').replaceAll('\\', '/') : '' };
     const { stdout: output } = await execute('ctest.exe', args, options).catch(error => {
         writeFileSync(path('.log'), error.stdout || error.message);
@@ -175,16 +175,18 @@ async function tests(groups, published, raw) {
     assert.equal(shared.length + app.size, groups.unit.length + groups.integration.length, 'Incomplete plan');
     write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
     const local = [...jobs, ...checks];
+    if (local.length) await stage('prepare', () => prepare(local, run, report.product));
     await runSuites(
-        async () => shared.length && stage('L0-0', () => suite('L0-0', tree, shared, 4)),
+        async () => shared.length && stage('L0', () => suite('L0', tree, shared, 4)),
         async () => {
             if (!local.length) return;
-            await stage('prepare', () => prepare(local, run, report.product));
             const output = await stage('local', () => suite('local', run, [...groups.checks, ...app]));
             verifyStarts(local, output);
         });
     report.passed = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]));
-    console.log(report.passed);
+    report.stages = { checks: checks.length, L0: shared.length, L1: groups.unit.length - shared.length,
+        L2: groups.integration.length };
+    console.log(report.stages);
 }
 
 function previousRun(id) {
@@ -257,7 +259,7 @@ async function main() {
     report.git = command('git', ['rev-parse', 'HEAD']).trim();
     if (previous) resume(previous, operation === 'test' ? 'publish' : 'build');
     if (scope === 'publish') return stage('publish', publish);
-    if (scope === 'levels' && names.length === 1 && names[0] === 'L0-0') {
+    if (scope === 'levels' && names.length === 1 && names[0] === 'L0') {
         assert(owners.length > 1, 'No public packages selected');
         await build(true);
         const raw = await stage('inventory', inventory);

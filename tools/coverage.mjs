@@ -32,10 +32,9 @@ export function request(entry, operation, args) {
         return { scope, names, previous };
     }
     if (!delivery && /^L/i.test(scope)) {
-        const levels = [scope, ...names].flatMap(arg =>
-            arg.toUpperCase() === 'L0' ? ['L0-0', 'L0-1'] : [arg.toUpperCase()]);
-        assert(levels.every(level => ['L0-0', 'L0-1', 'L1'].includes(level)) &&
-            new Set(levels).size === levels.length, 'Specify nonoverlapping levels L0, L0-0, L0-1, L1');
+        const levels = [scope, ...names].map(arg => arg.toUpperCase());
+        assert(levels.every(level => /^L[012]$/.test(level)) && new Set(levels).size === levels.length,
+            'Specify distinct levels L0, L1, L2');
         return { scope: 'levels', names: levels, previous };
     }
     const phases = delivery && ['build', 'publish'].includes(operation);
@@ -73,7 +72,7 @@ function classify(tests, owners, sharedOnly) {
     }
     assert.equal(new Set(tests.map(t => t.name)).size, tests.length);
     if (sharedOnly) {
-        assert(groups.unit.length, 'Missing L0-0');
+        assert(groups.unit.length, 'Missing L0');
         return groups;
     }
     for (const group of Object.values(groups)) assert(group.length, 'Missing execution class');
@@ -85,18 +84,18 @@ function classify(tests, owners, sharedOnly) {
 
 export function plan(tests, scope, names, owners = layers) {
     assert([...testScopes, 'levels', 'publish'].includes(scope), 'Invalid test plan');
-    if (scope === 'levels' && names.length === 1 && names[0] === 'L0-0')
+    if (scope === 'levels' && names.length === 1 && names[0] === 'L0')
         return classify(tests, owners, true);
     const groups = classify(tests, owners, false);
     if (scope === 'levels') {
         const app = new Set(tests.filter(t => t.properties.some(p =>
             p.name === 'LABELS' && productTest(p.value))).map(t => t.name));
-        const level = name => app.has(name) ? 'L0-1' : 'L0-0';
+        const level = name => app.has(name) ? 'L1' : 'L0';
         for (const tier of names)
-            if (tier !== 'L1') assert(groups.unit.some(name => level(name) === tier), 'Missing ' + tier);
+            if (tier !== 'L2') assert(groups.unit.some(name => level(name) === tier), 'Missing ' + tier);
         groups.unit = groups.unit.filter(name => names.includes(level(name)));
-        if (!names.includes('L0-1')) groups.checks = [];
-        if (!names.includes('L1')) groups.integration = [];
+        if (!names.includes('L1')) groups.checks = [];
+        if (!names.includes('L2')) groups.integration = [];
     }
     if (scope === 'small' || scope === 'unit') groups.integration = [];
     if (scope === 'integration') return { ...groups, checks: [], unit: [] };

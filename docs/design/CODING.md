@@ -181,10 +181,11 @@ for tool versions, build logs, exit status and applicable test plans and results
 | `build.cmd --no-pause` | Publish the product to assets/binary only. |
 | `build.cmd test --no-pause` | Build the candidate and publish local test executables to assets/test. |
 | `build.cmd all --no-pause` | Both local packages, no test execution. |
-| `test.cmd L0` | All units and gates. Select `L0-0` for shared packages or `L0-1` for local units and repository gates. |
-| `test.cmd L1` | Product integrations only. Combine distinct levels, e.g. `L0-1 L1`. |
+| `test.cmd L0` | Independent shared units and their gates, without local fixtures. |
+| `test.cmd L1` | Nonshared units and repository checks. |
+| `test.cmd L2` | Product integrations. Combine distinct levels, e.g. `L1 L2`. |
 | `test.cmd small` or `test.cmd unit` | Reuse or refresh tests and candidate, run unit and checks. |
-| `test.cmd integration` | Same selection as L1. |
+| `test.cmd integration` | Same selection as L2. |
 | `test.cmd` or `test.cmd full` | Same build, entire inventory without product installation. |
 | `delivery.cmd small` | 小全套 · One cached build, two releases, unit and checks. |
 | `delivery.cmd` or `delivery.cmd full` | 大全套 · One cached build, two releases and entire inventory. |
@@ -194,10 +195,11 @@ It is excluded from Git. Publish one copy per target, including helpers,
 then replace the manifest. Validate inputs, coverage, commands and executable
 digests on reuse. A partial refresh cannot claim a larger scope.
 Only application programs are published. After the build and any required publication,
-selected L0-0 runs with four slots in the original CTest tree in parallel with
+prepare only the selected local fixtures. Check prerequisites once when needed.
+Selected L0 runs with four slots in the original CTest tree in parallel with
 a single eight-slot queue for repository checks and App tests. All checks
 are mandatory before handoff. Both trees must finish successfully.
-Local cases have private run directories. CTest admits L0-1 application units before L1 without a
+Local cases have private run directories. CTest admits L1 application units before L2 without a
 completion barrier. Each test uses one slot. Preserve resource locks and
 timeouts. Verify application starts and exact JUnit membership per phase.
 
@@ -207,7 +209,7 @@ changed owner in [build order](../../tools/layers.txt). Use, for example,
 or `delivery.cmd full --from ibmpc-product`. This selects the changed owner
 and its consumers within the requested tier. Use `--from lib` for INI
 and `--from emulator` for Snapshot. Select `--from exe-nxvm` for host
-changes. Class B changes skip the host suite. Repository checks belong to L0-1. Excluded
+changes. Class B changes skip the host suite. Repository checks accompany L1 and are counted separately. Excluded
 tests do not count as passes. A changed inner tree or pending provider
 build stops the command. Prepare missing providers explicitly before retry.
 Global qualification still applies to changes to the qualification system

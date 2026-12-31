@@ -156,11 +156,17 @@ For destructive probes use synthetic inputs or in-memory cases. Do not
 modify the originals. Keep runtime data and release artifacts separate
 from source inputs.
 
-L0 includes all unit tests and gates. L0-0 packages the shared suites and
-their gates with their owners. Keep this core independently importable.
-Subdivide it by inward dependencies down to each platform provider.
-L0-1 owns repository checks and nonshared unit tests. L1 owns all product
-integration scenarios, including the host with a loaded backend.
+Use four stages for qualification.
+
+| Stage | Responsibility |
+| --- | --- |
+| Test foundation | Set up only the local environment needed by the selected tests. Self-check prerequisites only where necessary. Never repeat work already verified during this invocation. |
+| L0 | Independent unit tests of public Class A and B packages, with their own gates. Preserve inward selection down to each platform provider. |
+| L1 | Unit tests of nonpublic components. Exercise their own behavior, wiring and failure handling without duplicating public contract tests. |
+| L2 | Product integrations including the host with a loaded backend, real resources and representative user workflows. |
+
+Keep repository gates distinct from unit counts. Run them once when
+qualifying local units. An independent L0 run needs no SoftPC setup.
 See [execution scopes](../design/CODING.md#qualification).
 
 - The innermost owner of a contract must directly test its normal behavior,

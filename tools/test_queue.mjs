@@ -17,14 +17,14 @@ export function queue(tests, groups) {
     for (const test of tests) {
         const props = Object.fromEntries(test.properties.map(p => [p.name, p.value]));
         assert(productTest(props.LABELS), test.name);
-        const level = props.LABELS.includes('unit') ? 'L0-1' : 'L1';
-        if (level === 'L0-1') {
+        const level = props.LABELS.includes('unit') ? 'L1' : 'L2';
+        if (level === 'L1') {
             if (!groups.unit.includes(test.name)) continue;
             assert(!props.RESOURCE_LOCK && !props.DEPENDS, test.name);
         } else if (!pending.delete(test.name)) continue;
         const cost = props.COST ?? 0;
         assert(cost >= 0 && cost < 300);
-        props.COST = level === 'L0-1' ? 300 + cost : cost;
+        props.COST = level === 'L1' ? 300 + cost : cost;
         jobs.push({ name: test.name, command: [...test.command], props, level });
     }
     assert.equal(pending.size, 0, 'Missing integration');
@@ -38,7 +38,7 @@ function quote(value) {
 }
 
 // Preserve the registered command and properties in a fresh CTest directory.
-// Per-run cost history must not let a previous failure jump ahead of L0-1.
+// Per-run cost history must not let a previous failure jump ahead of L1.
 export function prepare(jobs, run, product) {
     const lines = [];
     for (const [i, { name, command, props }] of jobs.entries()) {
@@ -65,7 +65,7 @@ export function prepare(jobs, run, product) {
 
 export function verifyStarts(jobs, output) {
     const pending = new Map(jobs.map(j => [j.name, j.level]));
-    let last = 'L0-1';
+    let last = 'L1';
     for (const [, name] of output.matchAll(/^\s*Start\s+\d+:\s+(\S+)\s*$/gm)) {
         const level = pending.get(name);
         assert(pending.delete(name), 'Unexpected start: ' + name);

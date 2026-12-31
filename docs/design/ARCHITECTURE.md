@@ -372,7 +372,7 @@ and exe-nxvm. Class B adds x86-debug and ibmpc-product. Each package owns its bu
 manifest. Each suite owns its tests and fixtures. A shared fixture exposes
 only its test interface to authorized outer consumers. KVM uses Lib lifetime
 fault injection and the Broker display fixture. The registration and
-verification tools in `test/lib/support` assemble L0-0 without the backend,
+verification tools in `test/lib/support` assemble L0 without the backend,
 firmware or media. On Windows with the MinGW toolchain, configure with
 `cmake -S test/lib/support -B build/shared -G Ninja`, build with
 `cmake --build build/shared` and run `ctest --test-dir build/shared -j4`.

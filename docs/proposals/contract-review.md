@@ -219,3 +219,20 @@ Importers should qualify both include paths with exe-nxvm/.
 8. Symmetry. Both public classes have paired source/test roots. All six
    register their units and gates in the same CTest tree. Product resource
    locks, one-slot cases, desktop and native audio remain in L1.
+
+## P25 four-stage qualification
+
+Owner replaced the P24 numbering. Test foundation prepared selected
+local fixtures in 0.025 s. L0 ran the 150 independent public
+units and gates in 7.420 s. The local queue ran 20 repository checks,
+73 L1 units and 20 L2 integrations in 18.972 s. Full run-18998-21179
+passed 263/263 in 27.772 s with both releases verified and INIs preserved.
+Host SHA-256 5f5e822c295111910fabfec716d2f1cbee98689d433655f627b5a8d3e82a4f77
+and backend ca25fad225fcf0b51adcb5d97a812104bc1c5d19d8c107c5983265e6bcebd91e.
+
+Eight-area review found no runtime, production CC or component changes.
+The direct level selector removes alias expansion. Preparation and suite
+execution keep separate responsibilities and no new dependencies. Existing
+tests cover retired selectors, duplicate levels, selection and admission
+order. Independent public execution and local parallelism remain intact.
+CLI names, queue labels, summary and architecture now agree.
