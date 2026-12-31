@@ -49,7 +49,7 @@ endforeach()
 ]=])
 
 set(ENV{CCACHE_BASEDIR} "${root}")
-lib_test_consumer_build("${root}" "${CMAKE_C_COMPILER}" "${CMAKE_MAKE_PROGRAM}")
+lib_test_consumer_build("${root}" "${CMAKE_C_COMPILER}")
 if(configure_consumer)
     execute_process(COMMAND "${CMAKE_COMMAND}" -S "${root}" -B "${bin}" -G Ninja
         "-DCMAKE_C_COMPILER=${CMAKE_C_COMPILER}"

@@ -81,7 +81,7 @@ if(TARGET ibmpc-product-command OR TARGET ibmpc-product-entry OR TARGET ibmpc-pr
 endif()
 ]=])
 file(GLOB_RECURSE public_headers "${CORPUS_ROOT}/*.h" "${CORPUS_ROOT}/../x86-debug/*.h")
-lib_test_consumer_build("${probe}" "${compiler}" "${CMAKE_MAKE_PROGRAM}"
+lib_test_consumer_build("${probe}" "${compiler}"
     "${CMAKE_CURRENT_LIST_DIR}/hotkey_smoke.c" ${public_headers})
 if(configure_consumer)
     execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"

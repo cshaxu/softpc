@@ -27,7 +27,7 @@ if(TARGET x86-debug-product OR TARGET emulator-machine OR links)
     message(FATAL_ERROR "xasm32 must configure independently")
 endif()
 ]=])
-lib_test_consumer_build("${probe}" "${compiler}" "${CMAKE_MAKE_PROGRAM}"
+lib_test_consumer_build("${probe}" "${compiler}"
     "${CMAKE_CURRENT_LIST_DIR}/product/access_smoke.c" "${CMAKE_CURRENT_LIST_DIR}/xasm32/xasm32_smoke.c")
 if(configure_consumer)
     execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"

@@ -500,3 +500,55 @@ including seven desktop and three native audio. The standalone warm results
 do not imply faster full delivery. INIs unchanged and both releases matched
 nxvm32.exe A63219D5242A907A1783823FB2FF523BCD384DF50979CF528B5E4502FBAF74B6
 and softpc32.dll 4D9193A2608DE1B1D33C13DC306CDD2E79DFD4D90AB9C697EBB54CE7829A42B4.
+
+## S45 P12 consumer inputs
+
+The owner retired P10's same-path tool replacement requirement. Audit all
+five public test packages for tool hashing and all four independent build
+callers. Retain configuration identity, source edits with old timestamps,
+real builds and dependency checks. Compare four-slot L0 job counters for
+the same 143 names and qualify the final candidate.
+
+### P12 measurements and review
+
+Only test/lib/support/consumer.cmake hashed tool binaries. Its four callers
+also supplied Ninja as an extra file. Remove those arguments and the
+absolute launcher special case. The existing key records CMake path/version,
+compiler, launcher, Ninja and environment. Tool bytes under an unchanged
+selection no longer independently force a rebuild. There is no new cache,
+API, shared state or dependency. Manifest, CRLF negative fixture and Base
+SHA tests have separate purposes and stay intact.
+
+Isolated stamp checks reused unchanged input and ignored same-path tool
+replacements. Provider, generated source and driver edits with restored
+mtimes, compiler/launcher/Ninja selection and CFLAGS changes invalidated.
+CMake expanded trace retained 145/37/44/231 file hashes across KVM,
+Emulator, x86-debug and IBMPC Product respectively, zero executables.
+All four real builds, target graph and dependency probes remain registered.
+
+| Four-slot L0 | Seconds | Job reads | Logical bytes |
+| --- | ---: | ---: | ---: |
+| Before refresh | 16.392 | 140056 | 243166431 |
+| Before warm 1 | 8.575 | 28809 | 83333457 |
+| Before warm 2 | 9.255 | 28581 | 83357649 |
+| Before warm 3 | 8.932 | 28821 | 83340200 |
+| After refresh | 17.965 | 124112 | 177557926 |
+| After warm 1 | 8.611 | 12581 | 17660485 |
+| After warm 2 | 9.274 | 12625 | 17700631 |
+| After warm 3 | 9.046 | 12597 | 17685694 |
+
+Identical 143/143 in every run. Mean warm time 8.921 to 8.977 s.
+Logical I/O including pipes and cached data fell 56% by count and 79%
+by volume. Writes stayed at 5,328 operations. No wall-time speedup claim.
+Eight-area review found two fewer conditional branches, five test scripts
++6/-13 excluding manifests, identical inward ownership across four callers,
+unchanged source-to-test coverage and no production, ABI or mirror changes.
+The build entry retains tool discovery and CMake/CTest version checks.
+
+Full run-19331-30103 passed 217 units, 22 integration and 22 gates.
+Technical wall time 63.155 s. Two builds (21:33:01 and 21:33:05) took
+3.553 and 3.387 s, publish 2.169 s and test wall time 46.835 s with L0
+20.004 s concurrent with verification. Seven desktop and three native audio
+cases passed. Both destinations preserved INIs and matched SHA-256
+nxvm32.exe 3DB91403EE0039B20BF58E541808E585590877D0F9DC7824BD5864FA58788CF8
+and softpc32.dll 5C4AA9A4CF6DF6F0CFC8701B0FBF52850199F89F2CD18D84AFDC78A6D610F668.

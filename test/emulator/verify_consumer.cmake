@@ -20,7 +20,7 @@ add_executable(monitor "${driver}")
 target_link_libraries(monitor PRIVATE emulator-product-monitor)
 ]=])
 set(ENV{CCACHE_BASEDIR} "${leaf}")
-lib_test_consumer_build("${leaf}" "${compiler}" "${CMAKE_MAKE_PROGRAM}"
+lib_test_consumer_build("${leaf}" "${compiler}"
     "${CMAKE_CURRENT_LIST_DIR}/product/monitor_smoke.c")
 if(configure_consumer)
     execute_process(COMMAND "${CMAKE_COMMAND}" -S "${leaf}" -B "${bin}" -G Ninja
