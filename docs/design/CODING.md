@@ -275,7 +275,12 @@ Before full qualification publish the same fresh candidate to both
 destinations. Distinct targets with independent transaction directories
 run in parallel under separate destination and transaction locks. Join both
 before testing. Check each hash, INI and NUL-terminated timestamp against
-the fresh object proof before and after tests.
+the fresh object proof before and after tests. A prior image can share the
+same second. Only the verified candidate determines the installed contents.
+Standalone publication consumes the build proof. The test phase owns the
+test package and inventory check. The package smoke test verifies its
+supervisor at use. Review and commit compare binary qualification digests
+and Git blob IDs from one read per file in each phase.
 Run the entire inventory once with Kitware 4.4.1.
 CTest serializes native suites with one shared lock while independent
 background cases run. Keep the eight-slot limit.

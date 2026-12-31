@@ -58,7 +58,15 @@ function inputs() {
     const paths = command('git', ['ls-files', '-co', '--exclude-standard', '-z', '--',
         ...inputRoots]).split('\0').filter(Boolean);
     const inputHash = createHash('sha256');
-    for (const file of paths.sort()) inputHash.update(file).update(existsSync(file) ? hash(file) : '-');
+    for (const file of paths.sort()) {
+        inputHash.update(file);
+        try {
+            inputHash.update(hash(file));
+        } catch (error) {
+            if (error.code !== 'ENOENT') throw error;
+            inputHash.update('-');
+        }
+    }
     return inputHash.digest('hex');
 }
 
@@ -115,21 +123,14 @@ function verifyReleases() {
 async function publish(dirs = destinations) {
     const value = report.timestamps.host;
     const before = dirs.map(ini);
-    const pending = dirs.map(async (dir, i) => {
-        const file = join(dir, 'nxvm32.exe');
-        const old = existsSync(file) && readFileSync(file);
-        const stale = !!old && digest(old) !== report.product.digest;
-        if (stale) assert(!old.includes(value + '\0'), 'Old EXE contains current timestamp: ' + file);
-        await cmake('release' + i, '-DDEST=' + dir, '-DWORK=' + join(run, 'transaction' + i),
-            '-DHOST=' + report.product.exe, '-DBACKEND=' + report.product.dll,
-            '-DEXPECTED_HOST=' + report.product.digest, '-DEXPECTED_BACKEND=' + report.product.backend,
-            '-P', 'tools/Publish.cmake');
-        return stale;
-    });
+    const pending = dirs.map((dir, i) => cmake('release' + i, '-DDEST=' + dir, '-DWORK=' + join(run, 'transaction' + i),
+        '-DHOST=' + report.product.exe, '-DBACKEND=' + report.product.dll,
+        '-DEXPECTED_HOST=' + report.product.digest, '-DEXPECTED_BACKEND=' + report.product.backend,
+        '-P', 'tools/Publish.cmake'));
     const results = await Promise.allSettled(pending);
     report.releases = results.map((result, i) => {
         if (result.status === 'rejected') throw result.reason;
-        return { ...verify(dirs[i], before[i], value), staleRejected: result.value };
+        return verify(dirs[i], before[i], value);
     });
 }
 
@@ -207,14 +208,15 @@ function resume(id, expected) {
 function transfer(action, [id, ...params]) {
     const prior = previousRun(id);
     assert(prior.passed?.unit && prior.passed.checks, 'Incomplete qualification');
-    destinations.forEach((dir, i) => {
-        assert.equal(hash(join(dir, 'nxvm32.exe')), prior.releases[i].digest);
-        assert.equal(hash(join(dir, 'softpc32.dll')), prior.product.backend);
-        assert.equal(ini(dir), prior.releases[i].ini, 'User INI changed since publication');
+    destinations.forEach((dir, i) => assert.equal(ini(dir), prior.releases[i].ini, 'User INI changed since publication'));
+    const external = destinations[1];
+    assert.equal(hash(join(external, 'nxvm32.exe')), prior.product.digest);
+    assert.equal(hash(join(external, 'softpc32.dll')), prior.product.backend);
+    return handoff(action, join('build', id), prior.git, params, {
+        ...prior.media,
+        'assets/binary/nxvm32.exe': prior.product.digest,
+        'assets/binary/softpc32.dll': prior.product.backend
     });
-    const media = Object.keys(prior.media);
-    assert.deepEqual(mediaDigests(media), prior.media, 'Media changed since qualification');
-    return handoff(action, join('build', id), prior.git, params, media);
 }
 
 function inventory() {
@@ -252,6 +254,7 @@ async function main() {
     const { scope, names, previous } = request(entry, operation, args);
     report.git = command('git', ['rev-parse', 'HEAD']).trim();
     if (previous) resume(previous, operation === 'test' ? 'publish' : 'build');
+    if (scope === 'publish') return stage('publish', publish);
     const { raw, published: reused } = await prepareTests(previous);
     if (reused && !previous && owners.length !== layers.length) await checkInner();
     const buildOnly = scope === 'build' || entry === 'package';
@@ -263,10 +266,7 @@ async function main() {
         return;
     }
     console.log('Coverage:', report.owners.join(' -> '));
-    if (groups.integration.length && scope !== 'publish')
-        await stage('supervisor', () => cmake('supervisor', '-P', 'tools/Headless-Run.cmake'));
     if (delivery && operation !== 'test') await stage('publish', publish);
-    if (scope === 'publish') return;
     if (operation === 'test') verifyReleases();
     const media = mediaInputs(groups.integration);
     report.media = mediaDigests(media);

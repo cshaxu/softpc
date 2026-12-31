@@ -21,9 +21,11 @@ function relocate(tree, tests) {
     const prefix = absolute(tree) + '/';
     const sources = new Map();
     const selected = [];
+    const raw = [];
     for (const test of tests) {
         const labels = test.properties.find(p => p.name === 'LABELS').value;
         if (!productTest(labels) || labels.includes('checks')) continue;
+        raw.push(test);
         const command = test.command.map(arg => {
             const [define = ''] = arg.match(/^-D[^=]+=/) ?? [];
             const source = arg.slice(define.length).replaceAll('\\', '/');
@@ -38,7 +40,7 @@ function relocate(tree, tests) {
         });
         selected.push({ ...test, command });
     }
-    return { tests: selected, sources };
+    return { tests: selected, sources, raw };
 }
 
 function record(run, bytes, count, copied) {
@@ -46,7 +48,7 @@ function record(run, bytes, count, copied) {
 }
 
 export function publishTests(tree, inventory, run, owners, inputs) {
-    const { tests, sources } = relocate(tree, inventory.tests);
+    const { tests, sources, raw } = relocate(tree, inventory.tests);
     const files = {};
     let copied = 0;
     directory('assets', true);
@@ -63,8 +65,6 @@ export function publishTests(tree, inventory, run, owners, inputs) {
         renameSync(staged, dest);
         ++copied;
     }
-    const names = new Set(tests.map(t => t.name));
-    const raw = inventory.tests.filter(t => names.has(t.name));
     const bytes = JSON.stringify({ inputs, owners, tests: raw, files });
     const staged = join(run, 'manifest.json');
     writeFileSync(staged, bytes);
@@ -80,8 +80,8 @@ export function loadTests(tree, run, owners, inputs, inventory) {
     const manifest = JSON.parse(bytes);
     assert.equal(manifest.inputs, inputs, 'Test package inputs changed');
     assert(owners.every(owner => manifest.owners.includes(owner)), 'Test package scope missing');
-    const { tests, sources } = relocate(tree, inventory.tests);
-    assert.deepEqual(tests, relocate(tree, manifest.tests).tests, 'Test inventory changed');
+    const { tests, sources, raw } = relocate(tree, inventory.tests);
+    assert.deepEqual(raw, manifest.tests, 'Test inventory changed');
     for (const dir of new Set([...sources.keys()].map(dirname))) directory(join('assets/test', dir), false);
     for (const [name, source] of sources) {
         const expected = manifest.files[name];

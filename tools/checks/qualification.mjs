@@ -205,14 +205,21 @@ try {
     for (const path of files) writeFileSync(path, path.endsWith('.ini') ? 'option=1\r\n' : 'fixture\0');
     git('add', '--', '.gitattributes', ...files);
     const list = ['src/a.c', '.gitattributes', ...files];
-    const stage = () => staged(list, media);
+    const fixture = createHash('sha256').update('fixture\0').digest('hex');
+    const binary = { [files[0]]: fixture, [dll]: fixture, [media[0]]: fixture };
+    const stage = () => staged(list, binary);
     // Exercise binary and canonicalized INI drift independently.
-    for (const path of [dll, config]) {
+    for (const path of [dll, ...media, config]) {
         const previous = readFileSync(path);
         writeFileSync(path, 'changed');
-        assert.throws(stage, /Index differs/);
+        assert.throws(stage, path === config ? /Index differs/ : /Qualified file changed/);
         writeFileSync(path, previous);
     }
+    writeFileSync(dll, 'index only');
+    git('add', '--', dll);
+    writeFileSync(dll, 'fixture\0');
+    assert.throws(stage, /Index differs/);
+    git('add', '--', dll);
     writeFileSync('notes.md', 'unrelated');
     const tree = stage();
     const omitted = list.pop();
@@ -260,11 +267,15 @@ writeFileSync(other, 'previous');
 writeFileSync(ini, 'keep');
 writeFileSync(blocked, 'fixture');
 assert.throws(() => deploy(backend), /Unexpected PE role/);
+const sameSecond = readFileSync(candidate);
+sameSecond[28] ^= 1; // Different old contents with the same timestamp literal.
+writeFileSync(old, sameSecond);
 deploy(candidate);
 assert.deepEqual(readFileSync(resolve(dest, 'softpc32.dll')), readFileSync(backend));
 assert.throws(() => deploy(candidate, second, transaction), /Interrupted publication requires/);
 const installed = readFileSync(old);
-assert.deepEqual(installed, readFileSync(candidate));
+sameSecond[28] ^= 1;
+assert.deepEqual(installed, sameSecond);
 assert.equal(readFileSync(other, 'utf8'), 'previous');
 unlinkSync(blocked);
 deploy(candidate, second, transaction);
@@ -293,7 +304,7 @@ const sample = Buffer.from('Jan  2 2026 03:04:05');
 const image = Buffer.concat([sample, Buffer.of(0)]);
 // An old marker and object can agree, even on the same calendar day.
 assert.throws(() => buildTimestamp(sample, image, compiled, compiled, compiled + 1), /not refreshed/);
-assert.throws(() => buildTimestamp(sample, image, compiled + 1000, compiled + 1000, compiled), /Stale compiler time/);
+assert.throws(() => buildTimestamp(sample, image, compiled + 1000, compiled + 1000, compiled), /stale compiler time/);
 assert.equal(buildTimestamp(sample, image, compiled, compiled, compiled), sample.toString());
 assert.throws(() => buildTimestamp(sample, image, compiled, compiled + 1, compiled), /not refreshed/);
 assert.throws(() => buildTimestamp(sample, image, compiled + 86400000, compiled, compiled), /stale compiler/);
