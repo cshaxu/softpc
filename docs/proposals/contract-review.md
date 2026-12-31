@@ -54,3 +54,51 @@ Isolated mutations of real image copies and link maps passed before correction. 
 6. Correspondence. Config tests exercise 512 and 513 pairs in memory. Presentation uses independent inputs, both startup policies, exact errors and handler retention. Loader and PE checks retain actual artifacts. Full run-10841-8652 passed 142 L0, 75 L1, 20 L2 (6 desktop and 2 native audio), 22 gates, both CPU profiles.
 7. Efficiency. First full passed in 37.574 s. Independent scaling and capture inputs replaced correlated values after review. Final full 25.189 s before Git, configure 1.890, cached build 1.504, publish 0.905, tests 18.753 s. No attribution of wall variation to compilation alone.
 8. Consistency. Host naming and original file layout retained. Both releases verified, INIs unchanged. SHA-256 host 85638421dd2944cb51456124bbcdd9b67792dfc8e0304dc8d7ef1e31a9cd5df0 and backend 5527c5b81a034c46b391d0890f3139e6771b313a31624e1934d9fbac09a9b77b.
+
+## P16 layered test audit
+
+Owner authorized [layered regression responsibility](../rules/ARCHITECTURE.md#layered-regression-responsibility)
+in S47. Scope is the rule and audit only. Production, tests, registrations,
+execution scopes and shared packages remain unchanged.
+
+At 985afe5c, CTest 4.4.1 --show-only=json-v1 in the configured x86 release
+tree reports 259 registrations. Group by LABELS as in tools/coverage.mjs.
+L0 comprises Lib 56, KVM 33, Emulator 25, x86-debug 14 and ibmpc-product
+14, including package self-checks. L1 comprises Compat 12, softpc.new 21,
+Machine 38, Product 2 and host 2. L2 has 20 product integrations. The
+22 global checks are independent. tools/layers.txt selects packages and
+outward consumers. It does not select individual L0 subcomponents. L3–L5
+are not executable selectors. The mirror evidence levels in Coding have
+a separate meaning. Registration checks establish scope, not assertion
+ownership. This audit inventories all registrations and samples contracts
+in depth, without claiming exhaustive assertion coverage.
+
+### Findings in owner order
+
+- L0 x86-debug/product/access_smoke.c already checks excessive transfer
+  length and overlap direction. Compare with ordered_transfers in
+  test/integration/dll-softpc/command_provider_smoke.c. Consolidate pure
+  argument checks inward. Keep real page faults, partial writes and a
+  representative successful command through the adapter.
+- L1 dll-softpc/machine/driver.c owns the exact debug request size and
+  response capacity. Four invalid_shapes cases in synchronous_access are
+  currently checked through a leased live machine at L2. Exercise the driver
+  boundary directly first. Preserve response length and untouched output
+  checks at their respective owners, including one lease propagation case.
+- L1 Machine snapshot_image.c owns image decoding. The transaction driver
+  starts reading four bytes into the stream. That shifts the header, it
+  does not prove a short read or isolate a version mismatch. Cover those
+  distinct inputs in memory at Machine. Retain transaction rollback, retry
+  and cross-process persistence at L2.
+- L1 host.config rejects malformed settings in memory. L2 host loader
+  repeats five malformed documents but also checks stderr and exit codes.
+  Consolidate only after moving distinct diagnostic assertions. Preserve
+  real loader, ABI and working-directory behavior. The P11 controlled
+  policy rejection probes are not permanent tests.
+- Keep real desktop, native audio, guest reboot, process and package
+  workflows in L2. Preserve presentation_shutdown failure cases that verify
+  product cleanup and exit reporting. Do not infer redundancy from the
+  number of error paths or from sharing a test executable.
+
+No cases were removed or moved. Proposed follow-up starts with missing
+owner regressions, then trims duplicate outer assertions after verification.

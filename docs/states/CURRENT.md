@@ -2,14 +2,14 @@
 
 ## Current Work
 
-Owner admitted S47 after [S46](../history/M9-T107-S46-qualification-time.md) delivered at aeca4578 (259/259). T107 open. S47 P10–P15 verified for owner acceptance. Shared packages frozen.
+Owner admitted S47 after [S46](../history/M9-T107-S46-qualification-time.md) delivered at aeca4578 (259/259). T107 open. S47 P10–P15 delivered at 985afe5c. P16 reviewed for owner acceptance. Shared packages frozen.
 
 ## M9 T107 S47 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved S47 P1–P9 including affected shared contracts and tests for this review only. P10–P15 cover host interfaces, loader diagnostics, link costs, unit coverage, services and full delivery. |
+| Admission And Approval | Owner approved S47 P1–P9 including affected shared contracts and tests for this review only. P10–P15 cover host interfaces, loader diagnostics, link costs, unit coverage, services and full delivery. Owner explicitly authorized the P16 architecture rule and audit in S47. |
 | Objective | Remove checks and repeated initialization already guaranteed by actual callers. |
 | Non-goals | No guest, mirror, ABI, user configuration or external repository changes. |
 | Reference Baseline | aeca4578, 259/259 full in 27.455 s. |
@@ -58,6 +58,8 @@ Owner accepted and closed [S25](../history/M9-T107-S25-test-driver-costs.md) at 
 Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.md) at 8d0d13b7. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
 
 ## Current Technical Baseline
+
+S47 [P16 test ownership audit](../proposals/contract-review.md#p16-layered-test-audit) is documentation only. The executable baseline remains 985afe5c.
 
 M9 T107 S47 P10–P15 [host review](../proposals/contract-review.md#p15-eight-areas) 259/259 full in 25.189 s before Git.
 

@@ -143,6 +143,33 @@ granting it access to private implementation.
 Follow the [unit test rules](CODING.md#unit-test-correspondence) for
 fixtures, build inputs and assertion placement.
 
+### Layered regression responsibility
+
+L0 is the shared core. Subdivide it by the actual inward dependency graph,
+including subcomponents and platform providers. Apply the same ownership
+rule recursively within each package. L1 through L5 denote progressively
+outer responsibilities where defined. Keep the [execution scopes](../design/CODING.md#qualification)
+separate from this principle. A layer number alone neither registers a
+suite nor requires a test at every level.
+
+- The innermost owner of a contract must directly test its normal behavior,
+  boundaries, failures and state transitions. Test a coordination rule at
+  the first assembly that owns it. Do not make providers test their callers.
+- Moving outward, focus on wiring, observable results and representative
+  user workflows. Retain a small safety net for real interactions. Keep
+  an outer negative case when it proves a distinct outer obligation, such
+  as failure propagation, recovery, cleanup or a native host interaction.
+  Do not replay a provider's input matrix through every caller.
+- When an outer test exposes a missed inner defect, treat it as a coverage
+  gap at the responsible owner. Add or extend the smallest regression there
+  and demonstrate that it catches the defect. If only a real environment
+  can trigger it, document that constraint, test the controllable contract
+  inward and retain the essential outer reproduction. A defect in wiring
+  belongs to the assembly that performed the wiring.
+- Before removing an outer case, identify where each independent assertion
+  is covered and preserve any distinct end-to-end result. A passing outer
+  suite cannot substitute for missing owner coverage.
+
 ## Qualification ownership
 
 Repository tooling owns the [entry points](../design/CODING.md#qualification).
