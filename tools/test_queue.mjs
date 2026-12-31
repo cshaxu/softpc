@@ -4,6 +4,7 @@ import { copyFileSync, linkSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
 export function queue(tests, groups) {
+    const tier = 300;
     const pending = new Set(groups.integration);
     const jobs = [];
     for (const test of tests) {
@@ -15,8 +16,10 @@ export function queue(tests, groups) {
             assert(!props.RESOURCE_LOCK && !props.DEPENDS, test.name);
         } else if (!pending.delete(test.name)) continue;
         const cost = props.COST ?? 0;
-        assert(cost >= 0 && cost < 300);
-        props.COST = level === 'L1' ? 300 + cost : cost;
+        assert(cost >= 0 && cost < tier);
+        // Run long units first alone, or last to overlap them with integration.
+        const unitCost = groups.integration.length ? 2 * tier - cost : tier + cost;
+        props.COST = level === 'L1' ? unitCost : cost;
         jobs.push({ name: test.name, command: [...test.command], props, level });
     }
     assert.equal(pending.size, 0, 'Missing integration');

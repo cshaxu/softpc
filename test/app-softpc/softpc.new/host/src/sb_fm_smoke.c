@@ -40,6 +40,8 @@ int main(void)
                     }
                     lib_test_assert(status() == expected);
                     lib_test_assert(status() == expected); /* Reads do not clear. */
+                    /* Only register 4 changes the archived FM state across data bytes. */
+                    if (index != 4 && data != 0) continue;
                     lib_test_assert(softpc_device_snapshot_capture_sb(&saved));
                     lib_test_assert(saved.fm.selected == index && saved.fm.status == expected);
                     ResetFM();

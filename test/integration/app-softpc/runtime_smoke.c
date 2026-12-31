@@ -104,6 +104,7 @@ int main(void)
             }
         } while (app_softpc_test_clock_milliseconds() < deadline);
         assert(settled);
+        stable_state_facts = lib_atomic_u32_load_explicit(&completion_probe.state_facts, LIB_MEMORY_ORDER_SEQ_CST);
         stable_frame_facts = lib_atomic_u32_load_explicit(&completion_probe.frame_facts, LIB_MEMORY_ORDER_SEQ_CST);
         /* An unchanged text screen is not an executor heartbeat.  Repeated
            publication would flood the app control FIFO and starve Console
@@ -116,8 +117,6 @@ int main(void)
             stable_frame_facts);
         /* Executor paint callbacks are frame facts only. They must not create
            additional lifecycle completions while the machine stays running. */
-        stable_state_facts = lib_atomic_u32_load_explicit(&completion_probe.state_facts, LIB_MEMORY_ORDER_SEQ_CST);
-        app_softpc_test_sleep_milliseconds(150u);
         assert(lib_atomic_u32_load_explicit(&completion_probe.state_facts, LIB_MEMORY_ORDER_SEQ_CST) ==
             stable_state_facts);
     }

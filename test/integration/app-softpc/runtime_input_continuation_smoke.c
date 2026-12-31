@@ -41,9 +41,9 @@ int main(void)
        PIC -> CCPU path without mistaking typematic output for stale input. */
     static const lib_u8 boot_code[] = {
         0xfau, 0x31u, 0xc0u, 0x8eu, 0xd8u,
-        0xc6u, 0x06u, 0x01u, 0x05u, 0x55u,
         0xb8u, 0x1au, 0x7cu, 0xa3u, 0x24u, 0x00u,
         0x0eu, 0x58u, 0xa3u, 0x26u, 0x00u,
+        0xc6u, 0x06u, 0x01u, 0x05u, 0x55u, /* Signal readiness with IRQ1 installed. */
         0xfbu, 0x90u, 0xf4u, 0xebu, 0xfdu,
         0xe4u, 0x60u, 0x3cu, 0x9du, 0x75u, 0x05u,
         0xc6u, 0x06u, 0x02u, 0x05u, 0x01u,
@@ -77,7 +77,6 @@ int main(void)
     assert(emulator_machine_start(runtime));
     assert(integration_app_softpc_test_runtime_input_wait_for_byte(machine, 0x501u, 0x55u,
         app_softpc_test_clock_milliseconds() + 5000u));
-    app_softpc_test_sleep_milliseconds(250u);
     assert(app_softpc_machine_read_physical(machine, 0x500u, &delivered,
         sizeof(delivered)) == APP_SOFTPC_MACHINE_OK);
     assert(app_softpc_machine_read_physical(machine, 0x502u, &stale_input,

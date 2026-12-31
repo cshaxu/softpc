@@ -185,7 +185,6 @@ static void app_softpc_machine_test_privilege_gates(app_softpc_machine *machine)
         assert(app_softpc_test_execute(machine, X86_DEBUG_EXECUTION_TRACE, 1) == APP_SOFTPC_MACHINE_OK);
         APP_SOFTPC_MACHINE_TEST_CHECK(c_getEAX() == expected && c_getEIP() == 0x6003);
     }
-    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
 static void app_softpc_machine_test_tlb_archive_slots(app_softpc_machine *machine)
@@ -238,7 +237,6 @@ static void app_softpc_machine_test_tlb_archive_slots(app_softpc_machine *machin
         }
     }
     lib_release(index); lib_release(again);
-    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
 extern IU8 phy_r8(IU32 address);
@@ -338,7 +336,6 @@ static void app_softpc_machine_test_physical_ram_tail(app_softpc_machine *machin
     APP_SOFTPC_MACHINE_TEST_CHECK(phy_r8(0xfffffffcul) == 0xfeu);
     APP_SOFTPC_MACHINE_TEST_CHECK(phy_r16(0xfffffffcul) == 0xfefeu);
     APP_SOFTPC_MACHINE_TEST_CHECK(phy_r32(0xfffffffcul) == 0xfefefefeul);
-    assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
 static void app_softpc_machine_test_paged_word(app_softpc_machine *machine)

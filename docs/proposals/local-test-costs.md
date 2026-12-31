@@ -1,3 +1,5 @@
+# Local test costs
+
 ## P1 Measurement and reconciliation
 
 Base d1b6cec0. Three sequential tools/test.cmd L1 L2 runs with existing cached binaries and fresh work areas. Ten applicable checks passed each time. Two further isolated runs used the same loadTests, queue and prepare functions with only the three named L1 costs changed in memory (299 or 301 vs 300), CTest -j4, identical private desktop launchers and locks. No test source copies. All five JUnit sets equal the same 93 names, 465 passes, no skipped cases. Four concurrent slots, one per case. Wall measures the local CTest invocation only. The standalone entry includes other work and is not a full delivery.
@@ -139,3 +141,67 @@ All entries retained. Trial changes refer to the sections above. Times are per-p
 | `integration/app-softpc/command_provider_smoke` | 0.696 | 0.685 | 0.701 | 0.694 | Debug memory, prompt and repeated save |
 | `integration/app-softpc/presentation_shutdown_smoke` | 0.050 | 0.059 | 0.046 | 0.052 | Presentation failure teardown |
 | `integration/exe-nxvm/loader` | 0.422 | 0.456 | 0.385 | 0.421 | Host path, ABI rejection and reload |
+
+## P8 through P11 test work
+
+The owner approved implementation after isolated trials, superseding the research-only scope for these parts. Production, six public packages and the XP mirror are frozen. Trial binaries used existing compiler and linker arguments with private outputs and in-memory variants. No product or test source trees were copied.
+
+- P8. nt_sbfm.c changes archived status on register 4. nt_sb.c saves the selected register and status. A probe checked all 524288 captures against the oracle and 4088 restorations. Keep every transition and double read. For non-control indices round-trip data zero once per starting state and index. Retain all control data and post-restore writes. Four serial pairs in ms were 2243/2098/2238/2214 before and 192/84/84/79 after. Median 2226 to 84. Adopt.
+- P9. The privilege, TLB and physical tail cases run consecutively before paged WORD. Remove their trailing resets and keep each next case's initial reset. No intervening guest operation requires a reset. All 26 pairs per profile passed. Median SPC486 293.5 to 273.5 ms (21 faster pairs), SPC386 296.5 to 275 ms (20 faster pairs). Adopt.
+- P10. Attribute batches passed but took 6.725/6.609 s vs 6.914/6.578 on 486 and 7.131/6.735 vs 6.695/6.779 on 386. The old attribute loop took just 5–10 ms. Keep current code. Segment probes instead attributed 5.825 of 6.696 s and 6.148 of 7.008 s respectively to EGA dirty alignment. The optimized 486 binary reaches its second comparison only on mismatch. Preserve the independent oracle, damage matrix and full pixel coverage.
+- P11. Stable frame and lifecycle counts now share a 150 ms quiet interval after the existing settling check. Serial samples in ms 1135/1049/1019/1062 to 1029/856/888/873. The guest now marks readiness after installing both IRQ1 vector words. Remove the first 250 ms wait, retaining the access checks, actual release and 250 ms post-restart negative observation. Samples 661/665/651/653 to 464/458/425/426, plus eight successful extra candidate runs. No change in handler address.
+- Reject advancing sound_delivery immediately after 2048 frames. The retained assertion on BeepLastFreq failed. Instrumentation found 16 at second PPI gate close after about 109 ms, inside the 200 ms PulsePpi window. Frame count alone does not prove separation. Keep 250 ms and the PIT sample without an independent measured benefit.
+
+## P13 Restart and installed-package investigation
+
+Three successive instrumented pairs ran with unchanged assertions, the original overlay image and private work areas. Package ran via the registered desktop launcher and pinned supervisor, using the build-tree host and DLL. Timings include observation overhead. Serial probes are separate from concurrent qualification. No change to either driver.
+
+| Phase in seconds | First | Second | Third |
+| --- | ---: | ---: | ---: |
+| Restart process | 16.604 | 16.729 | 16.685 |
+| First start to DOS | 2.183 | 2.186 | 2.177 |
+| Idle proof | 3.008 | 3.026 | 3.006 |
+| Second start to DOS | 2.182 | 2.170 | 2.183 |
+| WIN to Program Manager | 1.098 | 1.102 | 1.196 |
+| First PIF round trip | 2.915 | 2.965 | 2.870 |
+| Second PIF round trip | 2.790 | 2.972 | 2.969 |
+| Third start to DOS | 2.181 | 2.168 | 2.183 |
+| Package process with supervisor | 11.470 | 10.990 | 11.073 |
+| Initial DOS wait | 3.055 | 3.036 | 3.034 |
+| Restart command to DOS | 3.087 | 3.129 | 3.155 |
+| Switch views | 0.285 | 0.284 | 0.284 |
+| Save, reset, stop, load, resume and pause | 1.858 | 1.832 | 1.846 |
+| Debug commands | 0.133 | 0.131 | 0.131 |
+
+Keep all three restart paths, both prompt observations, the 500 ms CPU ceiling over two seconds, private desktop and real archive. Both tests use win31_en_installed.img. One observes guest frames directly, the other the host console. Their starting boundaries differ. To explain the gap, first time command dispatch, first-generation frame, boot banner and guest prompt against visible console publication. For PIF, time guest acknowledgements separately from cursor cycles before testing any shorter handoff. Do not infer a product regression or count these durations as available savings.
+
+## P12 Cost ordering
+
+After the FM change only the two VGA units remain long. Trial order ABBAAB, A current order and B VGA last within L1. CTest real seconds in run order were 20.68, 18.68, 19.10, 19.50, 19.98, 19.34. Means 20.053 to 19.040. For units alone, ABBA with B VGA first took 9.56, 7.45, 7.78, 10.46 seconds. Means 10.010 to 7.615. All 558 combined and 292 unit results passed. Results describe local CTest time, not whole-suite savings.
+
+Set COST 8 on both VGA registrations. Use the existing unit priority band in descending estimated duration for unit-only queues and ascending duration for mixed queues. All units still start before integrations. No lock change, historical timing database or new scheduling service. A synthetic registration pair checks both directions alongside the existing ordering and single-slot negatives.
+
+## P14 Review
+
+1. Performance. Above matched trials and rejected variants. The extra P10 comparison experiment was inconsistent, 8.623 vs 9.752 seconds on 486 and 7.240 vs 6.850 on 386. No guest code changes.
+2. Complexity. Across 34 test functions, lexical count of one per function plus if, for, while, case, ternary and logical operators (comments, directives and literals excluded) totals 226 to 228, peak 24 unchanged. FM main 11 to 13 for the representative round-trip predicate. Queue gains one conditional for mixed vs unit-only ordering.
+3. Ownership. Four drivers retain their own assertions. CMake supplies workload cost. Only the local queue decides the priority direction.
+4. Simplicity. Git numstat against 00186434 gives production +0/-0, test +4/-7, local build and checks +13/-2. No new persistent state or API.
+5. Dependencies. No changed includes, target links, packages or external inputs. Production and public paths unchanged.
+6. Correspondence. All FM transitions and release markers, both CPUs, frame and lifecycle counters retained. P13 drivers unchanged. No tests removed.
+7. Execution. Each scope measured once on the final source inputs, four slots, isolated desktop, all repository probes forced. Final Git handoff shared by both scopes and bound to the full run. Per-case times from JUnit. Local tier spans from first Start to last result on the CTest output stream. Serial setup counts once. Ninja elapsed intervals deduplicated across outputs.
+8. Symmetry. Both VGA profiles use one weight. All other local registrations share the same ordering contract. No new platform paths.
+
+| Stage | Small count | Slot s | Wall s | Full count | Slot s | Wall s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Configure and build | 8 commands | 5.268 | 3.928 | 8 commands | 5.570 | 4.080 |
+| Inventory, prepare and checks | 19 | 16.744 | 5.522 | 19 | 17.777 | 5.741 |
+| L0 | 142 | 18.953 | 5.076 | 142 | 19.875 | 5.285 |
+| L1 | 73 | 22.469 | 7.050 | 73 | 23.708 | 9.538 |
+| L2 | 0 | 0 | 0 | 20 | 43.476 | 20.867 |
+
+Small run-25384-18028 passed 234/234 in 24.728 s. Full run-25466-24594 passed 254/254 in 41.672 s including 7.138 s of L1/L2 overlap. Technical wall includes preflight, packaging, dual publication (1.068 and 1.017 s), supervisor overhead and recheck before Git. Ninja compacted its log. The initial byte-offset observer failed after both successful runs. Recovered all eight unique intervals per run from the retained records by timestamp and command identity.
+
+Both input digests a3a78adecfd0646c3c54cbed159df74931a2a12d08be06b82bfe37c8e235d5b6. Both destinations passed the timestamp and digest checks, preserving INIs and the guest image. Final host 3cbd9d6881a181c13f6b235943865f35564658697ca0a9d8a032721407d759f3 and DLL 496b39ddea53b4f45b21b5a1c39ccb69a5e076b9f0ed53c1b367a7e2a83ca40c both stamped Dec 31 2026 14:47:45.
+
+The full run's lib_console_broker_display_smoke took 5.417 s while holding the interactive lock. Two fresh isolated local queues using the final binaries passed 93/93 each in 19.77 and 20.26 s, with display times of 1.20 and 0.88 s. The cause of the single slow display result remains undetermined. No timeout or assertion adjustment. These are not replacement delivery times.

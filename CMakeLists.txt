@@ -576,6 +576,8 @@ foreach(target IN ITEMS app-softpc-test-vga-frame-smoke app-softpc-test-vga-fram
         test/app-softpc/compat/win32/dib_probe.c)
     target_link_options(${target} PRIVATE -Wl,--wrap=host_simulate)
 endforeach()
+set_tests_properties("app-softpc/machine/vga_frame_smoke" "app-softpc/machine/vga_frame_spc386"
+    PROPERTIES COST 8)
 set(cpu_profile_tests app-softpc-test-cpu-profile-smoke app-softpc-test-cpu-profile-spc386-smoke)
 foreach(target IN LISTS cpu_profile_tests)
     target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt -Wl,--wrap=OUT8)

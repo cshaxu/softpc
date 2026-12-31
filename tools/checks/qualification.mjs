@@ -122,6 +122,12 @@ for (const test of [...tests, units[0]]) {
     const multi = { ...test, properties: [...test.properties, { name: 'PROCESSORS', value: 2 }] };
     assert.throws(() => plan([multi], 'full', []), /Expected one slot/);
 }
+const weighted = structuredClone(appTests);
+weighted[0].properties.push({ name: 'COST', value: 8 });
+weighted[2].properties.push({ name: 'COST', value: 100 });
+assert.deepEqual(queue([...weighted].reverse(), plan(tests, 'small', [])).map(j => j.name), small.slice(1));
+assert.deepEqual(queue(weighted, plan(tests, 'full', [])).map(j => j.name),
+    ['a_spc486', 'a_spc386', 'desktop', 'native_audio']);
 const locked = structuredClone(appTests);
 locked[0].properties.push({ name: 'RESOURCE_LOCK', value: ['interactive'] });
 assert.throws(() => queue(locked, plan(tests, 'full', [])), /a_spc386/);

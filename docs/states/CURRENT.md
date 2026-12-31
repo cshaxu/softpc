@@ -2,27 +2,27 @@
 
 ## Current Work
 
-T107 S50 P1 through P7 audit ready for owner review. Research only.
+T107 S50 P8 through P14 delivered for owner review. Frozen production and public packages unchanged.
 
 ## M9 T107 S50 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner admitted parallel investigation only. |
-| Objective | Assess the necessity and cost of L1 and L2. |
-| Non-goals | No implementation, publication, production, public package or XP changes. |
+| Admission And Approval | P1 through P7 accepted for publication. Owner approved P8 through P14 with isolated trials before adoption. |
+| Objective | Reduce redundant L1 and L2 work with demonstrated benefit and retained coverage. |
+| Non-goals | No production, public package or XP changes. P13 research only. |
 | Reference Baseline | d1b6cec0 with S49 executable baseline 886d63dd. |
 | Candidate Proposal | [Local test costs](../proposals/local-test-costs.md) |
-| Files And ABI Surface | Task documents only. No ABI changes. |
+| Files And ABI Surface | Local test drivers, local scheduling and evidence. No ABI changes. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Reconcile L1 and L2 JUnit with the isolated four-job run and review documentation gates. |
+| Verification | Measure isolated variants, small and full qualification with four jobs and private desktops. |
 | Expected Markers | 73 unit and 20 integration identities per baseline run. |
-| Asset Needs | Existing media and disposable build runs only. |
+| Asset Needs | Existing media and disposable build/run-* and build/s50-* owned by this session. Stop on 120 s test inactivity or unexpected growth above 4 GiB. Remove after evidence extraction. |
 | Reporting Requirements | Identify coverage, costs, overlap and realistic savings. |
 | Stop Conditions | Unexpected drift, missing coverage or invalid measurement. |
-| Exit Criteria | Present a disposition for each case and separate measured from potential gains. |
-| Original Owner Request | 好，准入T107 S50，按照你的建议采用多agent并行审计L1和L2的测试效率及必要性，保持生产代码、公共十二目录和XP镜像冻结，先隔离实测，给我完整的保留、合并、删除、补充清单及预期收益，暂不实施。 |
+| Exit Criteria | P13 report, both suite timings, eight-area review and verified full delivery. |
+| Original Owner Request | 好，准入T107 S50，按照你的建议采用多agent并行审计L1和L2的测试效率及必要性，保持生产代码、公共十二目录和XP镜像冻结，先隔离实测，给我完整的保留、合并、删除、补充清单及预期收益，暂不实施。 Subsequent approval: 好，批准提交推送这两份审计文档，S50追加P8至P14，按照你的建议依次执行。采用多agent并行执行，保持生产代码、公共十二目录和XP镜像冻结，性能优化先隔离实测，确认有收益且不降低有效测试覆盖后再实施。P13先给我专项调查报告和优化建议。严格落实八项质量规范，保持四并发和隔离桌面，最后实测小全套和大全套各阶段槽秒及墙钟耗时。 |
 | Similar-Issue Sweep | Review shared boot work, repeated waits, fixture ownership and scheduling across both tiers. |
 
 Owner accepted and closed [S49](../history/M9-T107-S49-foundation-costs.md) at 886d63dd. Public packages remain frozen.
