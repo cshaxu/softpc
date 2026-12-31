@@ -20,7 +20,7 @@ export function queue(tests, groups) {
         const level = props.LABELS.includes('unit') ? 'L1' : 'L2';
         if (level === 'L1') {
             if (!groups.unit.includes(test.name)) continue;
-            assert(!props.RESOURCE_LOCK && !props.DEPENDS && (props.PROCESSORS ?? 1) === 1, test.name);
+            assert(!props.RESOURCE_LOCK && !props.DEPENDS, test.name);
         } else if (!pending.delete(test.name)) continue;
         const cost = props.COST ?? 0;
         assert(cost >= 0 && cost < 300);
@@ -39,12 +39,9 @@ function quote(value) {
 
 // Preserve the registered command and properties in a fresh CTest directory.
 // Per-run cost history must not let a previous failure jump ahead of L1.
-export function prepare(jobs, run, product, integrations) {
+export function prepare(jobs, run, product) {
     const lines = [];
     for (const [i, { name, command, props }] of jobs.entries()) {
-        // CTest backfills free slots ahead of a waiting two-slot guest.
-        // Pair low-priority background work, leaving native locks intact.
-        if (integrations && (props.COST ?? 0) <= 1 && !props.RESOURCE_LOCK) props.PROCESSORS ??= 2;
         const work = join(run, 'work', String(i)).replaceAll('\\', '/');
         mkdirSync(work, { recursive: true });
         if (command.some(arg => arg.startsWith('-DSNAPSHOT_WORKING_DIRECTORY=')))

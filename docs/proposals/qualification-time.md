@@ -123,3 +123,41 @@ Seconds in order: 29.09, 29.18, 28.49, 28.80, 29.31, 29.30, 29.36, 28.70, 28.49,
 8. Consistency. Apply the same date and image proof to both targets and destinations. Preserve monitor and guest ownership boundaries.
 
 Formal global full run-25740-3887 passed 259/259 in 29.098 s before Git. Configure 2.530 s, builds 1.771 and 1.640 s, publication 0.922 s, tests 19.744 s including L0 5.884 s. Both destinations rejected stale images and preserved INIs and guest media. SHA-256 host 5312128bc364e98cf8145eb7f8022dbd4ff85c4e8329f07d22c3f42e32163f83 and backend f1757fcd304ff93bac1d0ff4f615755fdb15ac6ed3e4d9ddd08c179443f6189d.
+
+## S46 P11–P13 single-slot verification
+
+Baseline c4b5e241. Scope and stop conditions cover both image proofs, the shared and local CTest registrations, queue generation and exact acceptance inventory. Reject extra reads of image payloads, lost negative controls, changed user inputs or reduced coverage. Only test/lib layout registration and manifest were unfrozen. No production change.
+
+### P11 timestamp proof
+
+The standalone build must work without Node. Delivery already holds both object and image buffers. A mandatory Node dependency or another CMake image scan would violate these constraints. Keep the two runtime implementations together under tools/checks, with the same compiler literal and installed image in the qualification fixture. CMake reports its literal through stdout. Node reuses the fixture bytes and checks the extracted literal with actual file times. Both reject the same broken terminator. Retain Node stale date, stale object, duplicate and missing literal controls. Swapping two images compiled in the same second was not a valid negative control. Isolated corruption of each terminator failed as intended.
+
+Standalone CMake invocation time in ms, warm ABBA repeated three times on the same two objects and images. A separate processes 674.2, 570.6, 628.2, 682.9, 621.6, 580.1. B one process 611.7, 504.7, 563.6, 596.1, 582.4, 563.3. Medians 624.9 and 573.0. Remove the unused proof file and selftest write/read. Delivery continues to hash the same bytes used by its proof. No physical disk I/O estimate.
+
+### P12 scheduling
+
+Isolated full test entry on the same hot package, real shared registrations, native locks and exact 259 names each time. Times below are the tests stage only. First comparison ABBA BA, then CDDC DC, then EFFE FE. The single-slot study referenced the existing shared build directories with a scratch CTest registration override. Final implementation removes the original reservation at its owner.
+
+| Variant | Tests seconds |
+| --- | --- |
+| A previous reservation and cost | 36.361, 19.500, 19.323 |
+| B pair all unlocked background jobs, drop five costs | 22.071, 22.180, 22.043 |
+| C previous slot counts independent of priority, drop five costs | 19.535, 20.068, 20.030 |
+| D same slots, keep five costs | 19.291, 19.544, 19.654 |
+| E one slot each, drop five costs | 18.788, 18.984, 18.672 |
+| F one slot each, keep five costs | 18.701, 18.462, 18.804 |
+
+A1 also had shared time 12.209 s and native audio processor time 12.84 s. Retained in the record. E saves 0.712 s against median A. The 0.087 s median advantage of F over E falls inside run variation. Adopt E. Remove automatic pairing, all three explicit double reservations and five cost overrides. Keep high priority for guest restart, four shared and eight local slots, L1 admission before L2, isolation, actual timeouts and native locks. Central inventory classification rejects multi-slot declarations before selection. Exercise invalid shared, local unit, integration and check properties in the existing fixture. Independent test/lib configured with 58 single-slot cases, all passed unfiltered in 4.34 s.
+
+### P13 eight-area audit
+
+1. Performance. Measure standalone proof separately from test time. Both improve in isolation. No change to guest behavior or claim of stable sub-25 s.
+2. Complexity. Same lexical function estimate for affected JS as P10, 37 functions both sides, 168 to 161, peak main 19. Queue 12 to 10, prepare 12 to 7. CMake combines two identical executions with one optional backend branch and removes the two proof-file conditions.
+3. Ownership. Move JS timestamp proof out of test publication. Keep raw registration in its component and enforce slot count globally.
+4. Simplicity. Production and C test source zero. Build, manifest and tools +72/-67 including qualification fixture +19/-10. No new process, cache or scheduler.
+5. Dependencies. Standalone product target checked both images without a JS proof process. No cross-package dependency. Staged handoff carries both timestamps.
+6. Correspondence. Match exact tests, both profiles, desktop, audio, negative controls and standalone Lib scope. No other shared edits.
+7. Efficiency. One CMake process instead of two, no proof file or queue cost-to-slot pass. Keep independent final release checks.
+8. Symmetry. Both images share the same CMake function. Embedded and standalone Lib use the same source registration. All tests consume a single slot regardless of cost.
+
+First formal run-1137-3167 failed the build ownership gate on the new CMake function prefix. Renamed to softpc_check_timestamp, reran ownership and the product-only target, then repeated global full. Final run-1329-14731 passed 259/259 in 29.485 s before Git, including configure 2.598 s, builds 1.924 and 1.917 s, publication 1.096 s and tests 19.130 s (shared 6.034 s, local 19.077 s). Exact names match A2. Inventory and generated local commands have no multi-slot reservations. Shared 142, local units 75, integrations 20 including six desktop and two native audio, checks 22. Formal tests improved from 19.744 s, total grew from 29.098 s. One pair cannot establish stability. Both destinations rejected stale images and preserved settings and media. SHA-256 host 309f7f6deb8cc48841d04f453f94cdd37793ed287f2759e4a0a301430a54ee32, backend c4043a3d040d6642bf3d31ac449d73d8fbb3e1e3f91a136dfc8862e6baea56d0.

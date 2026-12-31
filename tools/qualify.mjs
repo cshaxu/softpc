@@ -7,7 +7,8 @@ import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { handoff, inputRoots, mediaInputs } from './handoff.mjs';
 import { baseOwner, plan, reconcile, request, selection, layers } from './coverage.mjs';
-import { buildTimestamp, publishTests, loadTests } from './test_package.mjs';
+import { buildTimestamp } from './checks/build_timestamp.mjs';
+import { publishTests, loadTests } from './test_package.mjs';
 import { prepare, queue, runSuites, verifyStarts } from './test_queue.mjs';
 
 const execute = promisify(execFile);
@@ -180,7 +181,7 @@ async function tests(groups, published, raw) {
     await runSuites(
         async () => shared.length && stage('L0', () => suite('L0', tree, shared, 4)),
         async () => {
-            await stage('prepare', () => prepare(local, run, report.product, groups.integration.length));
+            await stage('prepare', () => prepare(local, run, report.product));
             const output = await stage('local', () => suite('local', run, [...groups.checks, ...app]));
             verifyStarts(local, output);
         });

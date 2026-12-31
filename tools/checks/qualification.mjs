@@ -1,9 +1,10 @@
 import { queue, runSuites, verifyStarts } from '../test_queue.mjs';
-import { buildTimestamp, publishTests, loadTests } from '../test_package.mjs';
+import { buildTimestamp } from './build_timestamp.mjs';
+import { publishTests, loadTests } from '../test_package.mjs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mediaInputs, staged } from '../handoff.mjs';
@@ -89,6 +90,10 @@ verifyStarts(local, starts.join('\n'));
 assert.throws(() => verifyStarts(local, starts.slice(0, 2).concat(starts.slice(3)).join('\n')), /Incomplete/);
 assert.throws(() => verifyStarts(local, starts.slice(1).join('\n')), /Incomplete/);
 assert.throws(() => verifyStarts(local, starts.reverse().join('\n')), /Out-of-order/);
+for (const test of [...tests, units[0]]) {
+    const multi = { ...test, properties: [...test.properties, { name: 'PROCESSORS', value: 2 }] };
+    assert.throws(() => plan([multi], 'full', []), /Expected one slot/);
+}
 const locked = structuredClone(appTests);
 locked[0].properties.push({ name: 'RESOURCE_LOCK', value: ['interactive'] });
 assert.throws(() => queue(locked, plan(tests, 'full', [])), /a_spc386/);
@@ -258,7 +263,8 @@ assert.throws(() => deploy(backend), /Unexpected PE role/);
 deploy(candidate);
 assert.deepEqual(readFileSync(resolve(dest, 'softpc32.dll')), readFileSync(backend));
 assert.throws(() => deploy(candidate, second, transaction), /Interrupted publication requires/);
-assert.deepEqual(readFileSync(old), readFileSync(candidate));
+const installed = readFileSync(old);
+assert.deepEqual(installed, readFileSync(candidate));
 assert.equal(readFileSync(other, 'utf8'), 'previous');
 unlinkSync(blocked);
 deploy(candidate, second, transaction);
@@ -294,12 +300,15 @@ assert.throws(() => buildTimestamp(sample, Buffer.of(0), compiled, compiled), /M
 
 // Bind the delivery proof to the actual object and its terminated PE string.
 const checker = fileURLToPath(new URL('build_timestamp.cmake', import.meta.url));
-const proof = resolve('timestamp');
 const check = () => execFileSync(cmake, ['-DOBJECT=' + object, '-DSTAMP=' + stamp,
-    '-DEXE=' + old, '-DPROOF=' + proof, '-P', checker], { stdio: 'pipe' });
-check();
-const literal = readFileSync(proof, 'utf8') + '\0';
-const copy = readFileSync(old, 'latin1');
-assert(copy.includes(literal));
-writeFileSync(old, copy.replaceAll(literal, literal.slice(0, -1) + 'X'), 'latin1');
+    '-DEXE=' + old, '-P', checker], { encoding: 'utf8', stdio: 'pipe' });
+const literal = check().trim().split('timestamp: ')[1];
+const field = Buffer.from(literal);
+const built = statSync(object).mtimeMs;
+const marker = statSync(stamp).mtimeMs;
+const verify = bytes => buildTimestamp(field, bytes, built, marker);
+assert.equal(verify(installed), literal);
+const damaged = Buffer.from(installed.toString('latin1').replaceAll(literal + '\0', literal + 'X'), 'latin1');
+assert.throws(() => verify(damaged), /Missing build timestamp/);
+writeFileSync(old, damaged);
 assert.throws(check, /Published EXE does not contain this build timestamp/);

@@ -339,9 +339,8 @@ ${product_stamp}
 # MinGW links the backend against services.a. Only qualification needs both images.
 add_custom_target(dll-softpc-package ALL
     COMMAND "${CMAKE_COMMAND}" "-DOBJECT=${host_object}" "-DSTAMP=${host_stamp}"
-        "-DEXE=$<TARGET_FILE:exe-nxvm>" -DHOST_PROOF=ON -P "${CMAKE_SOURCE_DIR}/tools/checks/build_timestamp.cmake"
-    COMMAND "${CMAKE_COMMAND}" "-DOBJECT=$<TARGET_OBJECTS:dll-softpc-product-entry>"
-        "-DSTAMP=${product_stamp}" "-DEXE=$<TARGET_FILE:dll-softpc-product>"
+        "-DEXE=$<TARGET_FILE:exe-nxvm>" "-DBACKEND=$<TARGET_FILE:dll-softpc-product>"
+        "-DDLL_OBJECT=$<TARGET_OBJECTS:dll-softpc-product-entry>" "-DDLL_STAMP=${product_stamp}"
         -P "${CMAKE_SOURCE_DIR}/tools/checks/build_timestamp.cmake"
     DEPENDS exe-nxvm dll-softpc-product VERBATIM)
 
@@ -663,9 +662,9 @@ target_link_libraries(integration-dll-softpc-test-runtime-tests PRIVATE
 target_include_directories(integration-dll-softpc-test-runtime-tests PRIVATE src/dll-softpc/product)
 set_property(SOURCE test/integration/dll-softpc/runtime_restart_boot_smoke.c APPEND PROPERTY COMPILE_DEFINITIONS
     SOFTPC_TEST_RESTART_BOOT_IMAGE="${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img")
-# Start the long guest run early and leave six slots for independent tests.
+# Start the long guest run early.
 set_tests_properties("integration/dll-softpc/runtime_restart_boot_smoke" PROPERTIES
-    LABELS "integration" PROCESSORS 2 COST 100)
+    LABELS "integration" COST 100)
 # Only the measured standalone drivers. Never propagate to a library or an
 # embedded implementation. The source boundary checks the actual commands.
 set_property(SOURCE test/integration/dll-softpc/command_provider_smoke.c
@@ -1019,7 +1018,7 @@ lib_window_test_fixture(integration-dll-softpc-test-kvm-frontend-smoke desktop)
 lib_window_test_fixture(integration-dll-softpc-test-kvm-window-modal-smoke desktop)
 lib_window_test_fixture(integration-dll-softpc-test-kvm-window-retirement-smoke retirement)
 target_sources(integration-dll-softpc-test-kvm-window-retirement-smoke PRIVATE test/kvm/window/retirement.c)
-set_tests_properties(integration/dll-softpc/kvm_frontend_smoke PROPERTIES TIMEOUT 90 PROCESSORS 2)
+set_tests_properties(integration/dll-softpc/kvm_frontend_smoke PROPERTIES TIMEOUT 90)
 
 add_executable(integration-dll-softpc-test-package-smoke test/integration/dll-softpc/win32/package_smoke.c)
 # Use the released layout and immutable media with a disposable overlay configuration.
@@ -1067,10 +1066,6 @@ endif()
 add_test(NAME "checks/x86_boundary_negative" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/x86_boundary_negative.mjs")
 set_tests_properties("checks/x86_boundary_negative" PROPERTIES LABELS "checks")
-# Start longer background checks before short checks can leave a serial tail.
-set_tests_properties("checks/standalone_source_boundary" "checks/build_cleanup/selftest"
-    "checks/services/dll-softpc-product" "checks/x86_boundary_negative" "checks/documentation_links"
-    PROPERTIES COST 1)
 add_test(NAME "checks/qualification" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/qualification.mjs" "${CMAKE_COMMAND}" "$<TARGET_FILE:exe-nxvm>"
     "${host_object}" "${host_stamp}" "$<TARGET_FILE:dll-softpc-product>")

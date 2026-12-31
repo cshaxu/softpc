@@ -197,7 +197,7 @@ selected L0 runs with four slots in the original CTest tree in parallel with
 a single eight-slot queue for repository checks and App tests. All checks
 are mandatory before handoff. Both trees must finish successfully.
 Local cases have private run directories. CTest admits L1 before L2 without a
-completion barrier. Keep locks, multi-slot reservations and
+completion barrier. Each test uses one slot. Preserve resource locks and
 timeouts. Verify application starts and exact JUnit membership per phase.
 
 For bounded changes Codex passes `--from OWNER` with the innermost
@@ -212,7 +212,7 @@ Global qualification still applies to changes to the qualification system
 itself and to final T closure. Each product entry supplies its own compiler timestamp.
 Delivery builds the image pair first and the pair plus selected tests next.
 Qualification checks timestamps using the same object and image bytes as
-the digests. Product-only builds retain the CMake timestamp check. Read
+the digests. Product-only builds check both images in one CMake invocation. Read
 test inventory after the last build so CTest can resolve new executables.
 
 For separate phases call `delivery.cmd build`, then
@@ -256,9 +256,7 @@ before and after updating it. Local verification alone does not complete deliver
 ### Native prerequisites and manual diagnostics
 
 The background preset `ctest --preset ninja-ccache-test-x86` includes unit tests, repository gates and background
-integration tests. Two independent fixture verifiers each reserve two
-background slots. The live restart test starts at high priority (COST 100)
-and reserves two of eight slots. Keep the guest deadlines and process CPU
+integration tests. The live restart test starts at high priority (COST 100). Keep the guest deadlines and process CPU
 idle bound unchanged under parallel load. The preset
 excludes native desktop and audio tests. To include the latter, keep an interactive
 Windows desktop or RDP session connected with the required audio/MIDI devices

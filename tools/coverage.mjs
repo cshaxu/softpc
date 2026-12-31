@@ -51,7 +51,8 @@ function classify(tests, owners) {
     const groups = { checks: [], unit: [], integration: [] };
     const labels = new Set();
     for (const { name, properties, command } of tests) {
-        const { LABELS, DISABLED } = Object.fromEntries(properties.map(p => [p.name, p.value]));
+        const { LABELS, DISABLED, PROCESSORS = 1 } = Object.fromEntries(properties.map(p => [p.name, p.value]));
+        assert.equal(PROCESSORS, 1, 'Expected one slot: ' + name);
         const kinds = Object.keys(groups).filter(k => LABELS.includes(k));
         assert.equal(kinds.length, 1, 'Invalid registration: ' + name);
         if (LABELS.includes('desktop') || LABELS.includes('native_audio'))
