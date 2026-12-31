@@ -11,6 +11,17 @@ static const char *exe_nxvm_test_directory;
 static const char *exe_nxvm_test_path;
 static const char *exe_nxvm_test_document;
 static lib_size exe_nxvm_test_queries;
+static char exe_nxvm_test_diagnostic[128];
+
+int __wrap_fprintf(lib_c_file *file, const char *format, ...)
+{
+    lib_c_va_list arguments;
+    lib_test_assert(file == lib_c_stderr);
+    lib_c_va_start(arguments, format);
+    int length = lib_c_vsnprintf(exe_nxvm_test_diagnostic, sizeof(exe_nxvm_test_diagnostic), format, arguments);
+    lib_c_va_end(arguments);
+    return length;
+}
 
 lib_status lib_base_process_executable_directory(char *output, lib_size capacity)
 {
@@ -106,6 +117,22 @@ static void exe_nxvm_test_invalid(void)
     for (lib_size i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         exe_nxvm_test_document = invalid[i];
         lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_INVALID_ARGUMENT);
+        lib_release(config.document);
+    }
+    static const struct {
+        const char *document;
+        const char *diagnostic;
+    } cases[] = {
+        {"[common]\nbackend=extension.dll\ndisplay=window\n", "nxvm.ini: [common] display=window: unknown option\n"},
+        {"[common]\nbackend=extension.dll\n[extension]\n[common]\n", "nxvm.ini: [common] : duplicate section\n"},
+        {"[common]\nbackend=a.dll\nbackend=b.dll\n", "nxvm.ini: [common] backend=b.dll: duplicate option\n"},
+        {"[common]\nunknown=7\n", "nxvm.ini: [common] unknown=7: unknown option\n"}
+    };
+    for (lib_size i = 0; i < sizeof(cases) / sizeof(cases[0]); ++i) {
+        exe_nxvm_test_document = cases[i].document;
+        exe_nxvm_test_diagnostic[0] = 0;
+        lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_INVALID_ARGUMENT);
+        lib_test_assert(!lib_text_compare(exe_nxvm_test_diagnostic, cases[i].diagnostic));
         lib_release(config.document);
     }
     const char *const values[] = {"0", "1", "true", "false", "TRUE", "FALSE", "2", "-1", "01", "", "yes", "on"};

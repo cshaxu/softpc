@@ -113,8 +113,6 @@ static void integration_dll_softpc_test_ordered_transfers(emulator_machine *mach
     result = integration_dll_softpc_test_access(machine, lease, request);
     assert(result.bytes == 4u &&
         !lib_memory_compare(result.data, "\x44\x44\x44\x33\x33\x22\x22\x11", 8u));
-    request.second_address = UINT32_MAX;
-    assert(integration_dll_softpc_test_execute_x86(machine, lease, &request, &result) == LIB_STATUS_INVALID_ARGUMENT);
 
     request = (x86_debug_request){ .operation = X86_DEBUG_FILL_LINEAR,
         .address = 0x3ffeu, .bytes = 4u, .data = { 5, 6, 7, 8 } };
@@ -128,13 +126,6 @@ static void integration_dll_softpc_test_ordered_transfers(emulator_machine *mach
         .address = 0x3000u, .bytes = 4u };
     result = integration_dll_softpc_test_access(machine, lease, request);
     assert(result.bytes == 4u && !lib_memory_compare(result.data, "\x05\x06\x66\x55", 4u));
-    request.bytes = 0u;
-    assert(integration_dll_softpc_test_execute_x86(machine, lease, &request, &result) == LIB_STATUS_INVALID_ARGUMENT);
-    request.bytes = X86_DEBUG_TRANSFER_BYTES + 1u;
-    assert(integration_dll_softpc_test_execute_x86(machine, lease, &request, &result) == LIB_STATUS_INVALID_ARGUMENT);
-    request.address = UINT32_MAX;
-    request.bytes = 2u;
-    assert(integration_dll_softpc_test_execute_x86(machine, lease, &request, &result) == LIB_STATUS_INVALID_ARGUMENT);
     integration_dll_softpc_test_memory_word(machine, lease, 0x3ffcu, 0x12345678u);
 }
 
@@ -148,21 +139,12 @@ static void integration_dll_softpc_test_synchronous_access(emulator_machine *mac
     lib_size index;
     lib_u32 old, cr0 = before.cpu.cr0, cr3 = before.cpu.cr3;
     x86_debug_request request = { .operation = X86_DEBUG_READ_REGISTER };
-    const struct { lib_size request_size, capacity; } invalid_shapes[] = {
-        {0, sizeof(after)}, {sizeof(request) - 1u, sizeof(after)},
-        {sizeof(request), 0}, {sizeof(request), sizeof(after) - 1u}
-    };
-    for (index = 0; index < sizeof(invalid_shapes) / sizeof(invalid_shapes[0]); ++index) {
-        lib_size response_size = 99u;
-        after.value = 0x55u;
-        assert(emulator_machine_debug_execute_with_lease(machine, lease,
-            &request, invalid_shapes[index].request_size, &after,
-            invalid_shapes[index].capacity, &response_size) == LIB_STATUS_INVALID_ARGUMENT);
-        assert(response_size == 0u && after.value == 0x55u);
-    }
-    request.bytes = X86_DEBUG_BYTES + 1u;
-    assert(integration_dll_softpc_test_execute_x86(machine, lease, &request, &after) == LIB_STATUS_INVALID_ARGUMENT);
-    assert(after.value == 0x55u);
+    /* The lease must convey response capacity and propagate rejection without copying. */
+    lib_size response_size = 99u;
+    after.value = 0x55u;
+    assert(emulator_machine_debug_execute_with_lease(machine, lease, &request, sizeof(request),
+        &after, sizeof(after) - 1u, &response_size) == LIB_STATUS_INVALID_ARGUMENT);
+    assert(response_size == 0u && after.value == 0x55u);
     for (index = 0; index < sizeof(ids) / sizeof(ids[0]); ++index) {
         old = integration_dll_softpc_test_reg(machine, lease, ids[index]);
         integration_dll_softpc_test_setreg(machine, lease, ids[index], old);
@@ -221,10 +203,6 @@ static void integration_dll_softpc_test_synchronous_access(emulator_machine *mac
     after.value = 0x55u;
     assert(integration_dll_softpc_test_execute_x86(machine, lease, &request, &after) == LIB_STATUS_INVALID_ARGUMENT);
     assert(after.value == 0x55u);
-    request.windows = 0u;
-    assert(integration_dll_softpc_test_execute_x86(machine, lease, &request, &after) == LIB_STATUS_INVALID_ARGUMENT);
-    request.windows = X86_DEBUG_SEARCH_WINDOWS + 1u;
-    assert(integration_dll_softpc_test_execute_x86(machine, lease, &request, &after) == LIB_STATUS_INVALID_ARGUMENT);
     integration_dll_softpc_test_ordered_transfers(machine, lease);
     integration_dll_softpc_test_memory_word(machine, lease, 0x3000u, 0xaabbccddu);
     assert(integration_dll_softpc_test_execute_x86(machine, lease,

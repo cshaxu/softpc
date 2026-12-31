@@ -215,13 +215,6 @@ static int integration_dll_softpc_test_snapshot_run_transaction(void)
     assert(emulator_machine_stop(machine));
     assert(integration_dll_softpc_test_wait_state(machine, EMULATOR_MACHINE_STOPPED, 5000u, 10u));
 
-    /* Fixed-width format identity rejects incompatible raw video layouts. */
-    assert(stream.count >= 16u);
-    stream.offset = 4u; /* A truncated header must not decode as an image. */
-    assert(dll_softpc_machine_snapshot_image_read(&expected,
-        integration_dll_softpc_test_snapshot_read, &stream) ==
-        LIB_STATUS_INVALID_ARGUMENT);
-    stream.offset = 0u;
     assert(dll_softpc_machine_snapshot_image_read(&expected,
         integration_dll_softpc_test_snapshot_read, &stream) ==
         LIB_STATUS_OK);

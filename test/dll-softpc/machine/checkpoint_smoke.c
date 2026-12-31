@@ -629,7 +629,17 @@ static void dll_softpc_machine_test_verify_snapshot_archive(void)
 
     assert(dll_softpc_machine_snapshot_image_write(&image, dll_softpc_machine_test_checkpoint_write_bytes,
         &image_stream) == LIB_STATUS_OK);
-    assert(image_stream.byte_count != 0u);
+    assert(image_stream.byte_count >= 16u);
+    dll_softpc_machine_test_checkpoint_byte_stream header = image_stream;
+    header.byte_count = 3u; /* Short read of the four-byte format. */
+    assert(dll_softpc_machine_snapshot_image_read(&decoded_image,
+        dll_softpc_machine_test_checkpoint_read_bytes, &header) == LIB_STATUS_INVALID_ARGUMENT);
+    assert(header.offset == 0u);
+    header = image_stream;
+    header.offset = 4u; /* The RAM size cannot serve as a format identifier. */
+    assert(dll_softpc_machine_snapshot_image_read(&decoded_image,
+        dll_softpc_machine_test_checkpoint_read_bytes, &header) == LIB_STATUS_INVALID_ARGUMENT);
+    assert(header.offset == 8u);
     assert(image_stream.bytes[3] == 'W');
     image_stream.bytes[3] = 'V';
     assert(dll_softpc_machine_snapshot_image_read(&decoded_image,

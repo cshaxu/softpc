@@ -1,5 +1,6 @@
 add_executable(exe-nxvm-test-config config.c)
 target_link_libraries(exe-nxvm-test-config PRIVATE exe-nxvm-config)
+target_link_options(exe-nxvm-test-config PRIVATE -Wl,--wrap=fprintf)
 add_test(NAME host.config COMMAND exe-nxvm-test-config)
 set_tests_properties(host.config PROPERTIES LABELS "host;unit" TIMEOUT 30)
 add_dependencies(build-unit-tests exe-nxvm-test-config)

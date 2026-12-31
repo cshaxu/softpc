@@ -102,3 +102,73 @@ in depth, without claiming exhaustive assertion coverage.
 
 No cases were removed or moved. Proposed follow-up starts with missing
 owner regressions, then trims duplicate outer assertions after verification.
+
+## P17–P23 regression ownership
+
+Owner authorized test changes only on 3f09af86. Preserve functional coverage and production files. P17 verifies shared access, P18 the driver, P19 the image decoder and P20 the host parser. P21 and P22 narrow integration assertions after verifying their owners. P23 compares costs and qualifies the final candidate.
+
+### P17–P22 assertion mapping
+
+- P17. x86-debug.product/access owns linear.c validation. Existing cases
+  reject a zero search window, zero dump length and excessive transfer.
+  Add the upper search bound, overflowing compare second address and
+  overflowing dump address. All six require zero bus calls.
+- P18. dll-softpc/machine/machine_smoke uses the real driver on its existing
+  reset machine. Reject zero and short request or response buffers and an
+  excessive byte count. Require empty response length, untouched sentinel
+  and a successful exact-size register query. Shared machine_wait_smoke
+  retains variable length and cancellation coverage.
+- P19. checkpoint_smoke already changed W to V and checked RAM consistency.
+  Reuse that serialized image for a three-byte header and a four-byte
+  offset. Require rejection at offsets zero and eight respectively, then
+  keep the normal decode and byte comparison. No new media or allocation.
+- P20. host.config intercepts fprintf only in the GNU test target. Assert
+  stderr, full messages and invalid status for display=window, repeated
+  common section, second backend and unknown key. Reuse the real parser.
+- P21. command_provider_smoke drops six linear and four driver round trips.
+  Keep one short response through the lease, actual overlapping transfers,
+  partial writes, page faults, instruction effects and command sessions.
+- P22. snapshot_transaction_smoke retains valid image decoding, rollback,
+  retry and persistence. host.integration/loader now starts the host ten
+  times instead of fourteen without OTHER_BACKEND. Missing INI and a decoy
+  path retain exit 2. Keep actual loader, ABI, backend replacement and
+  process results. Four per-message process exits are now asserted as
+  parser errors in memory with representative process propagation at L2.
+
+### P23 verification and eight areas
+
+1. Performance. Serial CTest commands with isolated working directories
+   in inventory order (machine, debug_watch, checkpoint, snapshot transaction,
+   command provider, host.config, loader). Excluding one warm-up each, sums
+   in ms were 4072/4200/4055 before and 3454/3934/3777 after. Median 4072
+   to 3777. Host noise also affected unchanged cases. Separately ran both
+   loader scripts against the same final binaries in ABBAABBAAB order.
+   A from 3f09af86 took 858/806/845/836/916 ms. B took 671/662/704/710/660.
+   Median 845 to 671 ms. No claim of guest or full-suite acceleration.
+2. Complexity. Same P15 source estimate across the six changed C files.
+   114 to 116 functions, 425 to 433, peak 21 unchanged. Access +3 counts
+   assertions that no bus callback fired. Machine +4, config +2 and command
+   provider -1. Production unchanged.
+3. Boundaries. No new file, test executable or runtime service. Reuse
+   the owning drivers, streams and parser. Shared edits limited to
+   test/x86-debug/product/access_smoke.c and its manifest.
+4. Size. git diff --numstat 3f09af86 for test paths gives C +82/-36,
+   scripts +2/-8 and manifest +1/-1. Outer tests net -36 lines.
+5. Dependencies. Existing Machine driver interface, no new linked library.
+   Link interception applies only to the host config unit. Shared standalone
+   and embedded manifest, ownership and negative gates pass.
+6. Correspondence. Mapping above. Other L2 registrations retain distinct
+   audio delivery, device lifetimes, native MIDI, disk, cross-process,
+   boot, input, frontend, shutdown and package behavior. No removed test
+   identities. Shared standalone 145/145 in 10.20 s at four slots.
+7. Efficiency. Scoped preflight stopped before compilation because the
+   layer path filter excludes test/exe-nxvm from the selected owners.
+   Global run-13629-12751 qualified 142 L0, 75 L1, 20 L2 and 22 checks,
+   including six desktop and two native audio cases, both CPU profiles.
+   259/259 in 28.047 s before Git. Configure 2.022, build 3.454,
+   publish 0.853 and tests 19.467 seconds. L0 overlapped local work.
+8. Consistency. Owner naming, test registration and production contracts
+   unchanged. No production or mirror edits. Both destinations verified
+   with unchanged INIs. SHA-256 host
+   43439778a9ef76b52e0025145e19beae37fbc964f3308f83f51a73cb864874b2
+   and DLL dcef86070fabbf403eeba2df4c798dc3c7d9e85d25d2befae331e791d0dafdfe.

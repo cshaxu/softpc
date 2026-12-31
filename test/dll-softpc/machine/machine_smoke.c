@@ -1,6 +1,7 @@
 #include "../fixture_execution_interface.h"
 #include "lib/types/memory_interface.h"
 #include "machine/machine.h"
+#include "machine/driver_interface.h"
 #include "machine/input.h"
 #include "compat/devices/snapshot_interface.h"
 #include "../fixture_cleanup_interface.h"
@@ -697,6 +698,34 @@ static void dll_softpc_machine_test_run_hdd_pio_write_boot_image(const char *pat
     assert(written[0] == 0x5au && written[1] == 0xa5u);
 }
 
+static void dll_softpc_machine_test_debug_requests(dll_softpc_machine *machine)
+{
+    dll_softpc_machine_vm_driver *adapter;
+    emulator_machine_driver driver;
+    x86_debug_request request = { .operation = X86_DEBUG_READ_REGISTER, .register_id = X86_DEBUG_EIP };
+    x86_debug_response result;
+    lib_size size;
+    const struct { lib_size length, capacity; lib_u8 bytes; } invalid[] = {
+        {0, sizeof(result), 0}, {sizeof(request) - 1u, sizeof(result), 0},
+        {sizeof(request), 0, 0}, {sizeof(request), sizeof(result) - 1u, 0},
+        {sizeof(request), sizeof(result), X86_DEBUG_BYTES + 1u}
+    };
+    assert(dll_softpc_machine_vm_driver_create(&adapter, machine) == LIB_STATUS_OK);
+    dll_softpc_machine_vm_driver_describe(adapter, &driver);
+    for (lib_size i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
+        request.bytes = invalid[i].bytes;
+        size = 99u;
+        result.value = 0x55u;
+        assert(driver.execute_debug(driver.context, &request, invalid[i].length,
+            &result, invalid[i].capacity, &size) == LIB_STATUS_INVALID_ARGUMENT);
+        assert(size == 0u && result.value == 0x55u);
+    }
+    request.bytes = 0u;
+    assert(driver.execute_debug(driver.context, &request, sizeof(request),
+        &result, sizeof(result), &size) == LIB_STATUS_OK && size == sizeof(result));
+    dll_softpc_machine_vm_driver_destroy(adapter);
+}
+
 int main(void)
 {
     const char *floppy = "softpc-machine-floppy-smoke.img";
@@ -746,6 +775,7 @@ int main(void)
     dll_softpc_machine_test_write_hdd_pio_write_boot_image(hdd_pio_write);
     assert(dll_softpc_machine_create(&dual_media, &dual_machine) == DLL_SOFTPC_MACHINE_OK);
     assert(dll_softpc_machine_reset(dual_machine) == DLL_SOFTPC_MACHINE_OK);
+    dll_softpc_machine_test_debug_requests(dual_machine);
     assert(dll_softpc_test_execute(dual_machine, X86_DEBUG_EXECUTION_BREAK_LINEAR, 0x7c05u) == DLL_SOFTPC_MACHINE_OK);
     {
         unsigned char marker = 0u;
