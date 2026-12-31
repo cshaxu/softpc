@@ -199,7 +199,11 @@ endforeach()
 
 # Check real providers in place. Only missing-name tests need a directory.
 include("${LIBRARY_ROOT}/verify_types_pairs.cmake")
-lib_verify_native_types("${LIBRARY_ROOT}/types")
+include("${LIBRARY_ROOT}/base_sources.cmake")
+if(NOT "$ENV{LIB_TEST_CONFIGURED_ROOT}" STREQUAL "${LIBRARY_ROOT}")
+    lib_verify_native_types("${LIBRARY_ROOT}/types")
+    lib_base_sources("${LIBRARY_ROOT}/base" providers)
+endif()
 foreach(platform IN ITEMS linux win32)
     file(MAKE_DIRECTORY "${fixture}/types/${platform}")
     foreach(group IN LISTS types_groups_${platform})
@@ -314,10 +318,8 @@ foreach(host IN ITEMS win32 linux)
 endforeach()
 lib_test_source(base/linux/mixed.c "lib_win32_handle handle;\n" "Wrong native provider")
 
-include("${LIBRARY_ROOT}/base_sources.cmake")
-# Validate both real signature sets. Missing-provider checks only consume paths.
+# Check both selected lists independently of the signature checks.
 file(MAKE_DIRECTORY "${fixture}/base/linux" "${fixture}/base/win32")
-lib_base_sources("${LIBRARY_ROOT}/base" providers)
 foreach(host IN ITEMS linux win32)
     set(expected base/${host}/clock.c base/${host}/input.c base/${host}/process.c base/${host}/sync.c)
     if(host STREQUAL "linux")

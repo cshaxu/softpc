@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { handoff, inputRoots, mediaInputs } from './handoff.mjs';
-import { plan, reconcile, request, selection, layers } from './coverage.mjs';
+import { baseOwner, plan, reconcile, request, selection, layers } from './coverage.mjs';
 import { publishTests, loadTests } from './test_package.mjs';
 import { prepare, queue, runSuites, verifyStarts } from './test_queue.mjs';
 
@@ -92,16 +92,6 @@ async function build() {
     return second;
 }
 
-function timestamp() {
-    const { object, stamp, exe, dll, dllObject, dllStamp } = report.product;
-    command('cmake.exe', ['-DOBJECT=' + dllObject, '-DSTAMP=' + dllStamp, '-DEXE=' + dll,
-        '-P', 'tools/checks/build_timestamp.cmake']);
-    const proof = join(run, 'timestamp');
-    command('cmake.exe', ['-DOBJECT=' + object, '-DSTAMP=' + stamp, '-DEXE=' + exe,
-        '-DPROOF=' + proof, '-P', 'tools/checks/build_timestamp.cmake']);
-    return read(proof);
-}
-
 function verify(dir, before, value) {
     const file = join(dir, 'nxvm32.exe');
     const bytes = readFileSync(file);
@@ -114,12 +104,12 @@ function verify(dir, before, value) {
 }
 
 function verifyReleases() {
-    const value = timestamp();
+    const value = report.timestamp;
     destinations.forEach((dir, i) => verify(dir, report.releases[i].ini, value));
 }
 
 async function publish(dirs = destinations) {
-    const value = timestamp();
+    const value = report.timestamp;
     const before = dirs.map(ini);
     const pending = dirs.map(async (dir, i) => {
         const file = join(dir, 'nxvm32.exe');
@@ -127,7 +117,9 @@ async function publish(dirs = destinations) {
         const stale = !!old && digest(old) !== report.product.digest;
         if (stale) assert(!old.includes(value + '\0'), 'Old EXE contains current timestamp: ' + file);
         await cmake('release' + i, '-DDEST=' + dir, '-DWORK=' + join(run, 'transaction' + i),
-            '-DHOST=' + report.product.exe, '-DBACKEND=' + report.product.dll, '-P', 'tools/Publish.cmake');
+            '-DHOST=' + report.product.exe, '-DBACKEND=' + report.product.dll,
+            '-DEXPECTED_HOST=' + report.product.digest, '-DEXPECTED_BACKEND=' + report.product.backend,
+            '-P', 'tools/Publish.cmake');
         return stale;
     });
     const results = await Promise.allSettled(pending);
@@ -147,6 +139,8 @@ async function suite(name, directory, selected, slots = buildPreset.jobs) {
     const args = ['--test-dir', directory, '--tests-from-file', path('.txt'),
         '-j', String(slots), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
     const options = { windowsHide: true, maxBuffer: 32 << 20 };
+    options.env = { ...process.env, LIB_TEST_CONFIGURED_ROOT: name === 'L0' && report.baseOwner === 'configure'
+        ? resolve('src/lib').replaceAll('\\', '/') : '' };
     const { stdout: output } = await execute('ctest.exe', args, options).catch(error => {
         writeFileSync(path('.log'), error.stdout || error.message);
         throw error;
@@ -167,6 +161,11 @@ async function tests(groups, published, raw) {
     const checks = raw.filter(t => groups.checks.includes(t.name)).map(t => ({
         name: t.name, command: [...t.command], props: Object.fromEntries(t.properties.map(p => [p.name, p.value]))
     }));
+    report.baseOwner = baseOwner('configure' in report.seconds, shared);
+    if (report.baseOwner !== 'checks/standalone_source_boundary') {
+        const boundary = checks.find(t => t.name === 'checks/standalone_source_boundary');
+        boundary.command.splice(1, 0, '-DLIB_BASE_COVERED=ON');
+    }
     assert.equal(shared.length + app.size, groups.unit.length + groups.integration.length, 'Incomplete plan');
     write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
     await runSuites(
@@ -198,6 +197,7 @@ function resume(id, expected) {
     assert(!argv.includes('--from') || owners[0] === prior.owners[0], 'Phase scope changed');
     report.owners = prior.owners;
     report.product = prior.product;
+    report.timestamp = prior.timestamp;
     report.releases = prior.releases;
 }
 
@@ -229,7 +229,6 @@ async function prepareTests(previous) {
         return { raw, published: loadTests(tree, run, report.owners, identity(), raw) };
     }
     if (entry === 'test' && existsSync('assets/test/manifest.json')) {
-        if (owners.length !== layers.length && existsSync(layout)) await checkInner();
         try {
             report.product = product();
             const raw = inventory();
@@ -242,22 +241,25 @@ async function prepareTests(previous) {
     }
     report.product = await build();
     const raw = await stage('inventory', inventory);
-    plan(raw.tests, 'full', [], report.owners);
+    report.timestamp = read(join(run, 'timestamp'));
     write('inventory.json', raw.tests);
-    return { raw, published: await stage('package', () => publishTests(tree, raw, run, report.owners, identity())) };
+    return { raw };
 }
 
 async function main() {
     const { scope, names, previous } = request(entry, operation, args);
     report.git = command('git', ['rev-parse', 'HEAD']).trim();
     if (previous) resume(previous, operation === 'test' ? 'publish' : 'build');
-    const { raw, published } = await prepareTests(previous);
+    const { raw, published: reused } = await prepareTests(previous);
+    if (reused && !previous && owners.length !== layers.length) await checkInner();
+    const buildOnly = scope === 'build' || entry === 'package';
+    const groups = plan(raw.tests, buildOnly ? 'full' : scope, names, report.owners);
+    const published = reused ?? await stage('package', () => publishTests(tree, raw, run, report.owners, identity()));
     if (scope === 'build') return;
     if (entry === 'package') {
         if (scope === 'all') await stage('publish', () => publish(destinations.slice(0, 1)));
         return;
     }
-    const groups = plan(raw.tests, scope, names, report.owners);
     console.log('Coverage:', report.owners.join(' -> '));
     if (groups.integration.length && scope !== 'publish')
         await stage('supervisor', () => cmake('supervisor', '-P', 'tools/Headless-Run.cmake'));

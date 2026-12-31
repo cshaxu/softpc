@@ -339,7 +339,7 @@ ${product_stamp}
 ")
 add_custom_command(TARGET dll-softpc-product POST_BUILD
     COMMAND "${CMAKE_COMMAND}" "-DOBJECT=${host_object}" "-DSTAMP=${host_stamp}"
-        "-DEXE=$<TARGET_FILE:exe-nxvm>" -P "${CMAKE_SOURCE_DIR}/tools/checks/build_timestamp.cmake"
+        "-DEXE=$<TARGET_FILE:exe-nxvm>" -DHOST_PROOF=ON -P "${CMAKE_SOURCE_DIR}/tools/checks/build_timestamp.cmake"
     COMMAND "${CMAKE_COMMAND}" "-DOBJECT=$<TARGET_OBJECTS:dll-softpc-product-entry>"
         "-DSTAMP=${product_stamp}" "-DEXE=$<TARGET_FILE:dll-softpc-product>"
         -P "${CMAKE_SOURCE_DIR}/tools/checks/build_timestamp.cmake" VERBATIM)

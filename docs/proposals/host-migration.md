@@ -714,3 +714,55 @@ INIs and matched the new pair. SHA-256 for nxvm32.exe and softpc32.dll
 respectively was
 1D0D1355932300CE2D04819BB2CE3B0423091F16BBAE061BBB51617F02B3D6CC
 and 85C91841834228E35C5C210508569B9B56496A8A54EEA5B2133A110F6A295FBD.
+
+### S45 P22 verification ownership
+
+From 8c78bdfe, assign each identical positive check to one phase per
+invocation. Reuse actual Lib configuration outputs. Keep hot and standalone
+verification without relying on a prior run. Preserve fixture probes,
+distinct assertions, native consumers, drift checks and registration.
+Exercise fresh and hot paths and qualify globally. Freeze test/lib again
+after verification. No changes to shared production code or guest media.
+
+The audit covered all five shared packages, host, backend, both CPU builds,
+test registration, packaging, publication and handoff. The full Ninja graph
+does not run the standalone manifest, corpus, services or Types layout
+scripts as build commands. Keep service import checks on linked images,
+embedded firmware checks, C-VID mutation and regeneration cases, and unique
+CTest invocation checks. They exercise different inputs or assertions from
+source ownership, firmware input hashes, generation and label selection.
+
+| Execution | Real Base check | Result |
+| --- | --- | --- |
+| Full run-3504-21700 | configure | 262/262 in 59.63 s |
+| Hot L0 run-3730-9676 | Lib layout self-test | 143 units and 22 gates in 14.92 s |
+| Hot L1 run-3779-7062 | standalone source boundary | 75 units and 22 gates in 21.79 s |
+
+The generated boundary command received the covered argument once, once
+and zero times respectively. CMake tracing counted zero real Types and
+Base calls in the configured self-test and one each without configuration.
+An incorrect Linux list failed with Wrong Base sources for linux. Independent
+test/lib configuration passed both layout and manifest tests. Mutable
+provider fixtures and signature failures still run on both paths.
+
+Eight-area review
+
+- Performance. Configure 2.435 s, cached builds 3.293 and 3.052 s, dual
+  publish 1.185 s. L0 9.622 s overlapped preparation and 22 gates (13.364 s).
+  L1 and L2 ran in 32.620 s. Single samples give no guest speed claim.
+- Complexity. Across changed scripts, line-leading if, elseif and loop
+  sites went from 317 to 324. This is a branch count. Production CC is unchanged.
+- Boundaries. Configuration supplies both platform lists. Only test/lib
+  configuration, self-test and manifest changed inside the shared tree.
+- Size. Build, verifier, test and manifest changes total +68/-33 lines.
+  No production source change. Plan once per invocation.
+- Dependencies. Each link checks its own pair. Reuse the final timestamp
+  and candidate digests, eliminating four CMake launches and four candidate
+  hash reads on full delivery. Staging rejects an incorrect digest before
+  replacement. Both destinations, INIs, rollback and drift remain covered.
+- Correspondence. All 218 units and 22 integrations retained. Owner selection
+  and failed staging have permanent cases. No additional test executable.
+- Efficiency. Hot runs exercised different selections with no rebuild.
+  No persistent skip flags or new cache. Handoff verifies later changes.
+- Consistency. Both platforms and release destinations use the same rules.
+  Direct entry points retain their own checks. Shared directories refrozen.

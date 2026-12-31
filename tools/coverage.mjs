@@ -93,6 +93,12 @@ export function plan(tests, scope, names, owners = layers) {
     return groups;
 }
 
+// The configured Lib provider lists are valid only for this invocation.
+export function baseOwner(configured, shared) {
+    if (configured) return 'configure';
+    return shared.includes('lib.types-layout-selftest') ? 'lib.types-layout-selftest' : 'checks/standalone_source_boundary';
+}
+
 export function reconcile(expected, xml) {
     const actual = [];
     for (const [tag] of xml.matchAll(/<testcase\b[^>]*>/g)) {

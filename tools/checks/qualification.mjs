@@ -7,7 +7,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mediaInputs, staged } from '../handoff.mjs';
-import { plan, reconcile, request, selection, layers } from '../coverage.mjs';
+import { baseOwner, plan, reconcile, request, selection, layers } from '../coverage.mjs';
+
+const layoutTest = 'lib.types-layout-selftest';
+assert.equal(baseOwner(true, [layoutTest]), 'configure');
+assert.equal(baseOwner(true, []), 'configure');
+assert.equal(baseOwner(false, [layoutTest]), layoutTest);
+assert.equal(baseOwner(false, [layoutTest + '-extra']), 'checks/standalone_source_boundary');
 
 assert.throws(() => request('test', 'publish', []));
 assert.throws(() => request('delivery', 'medium', []));
@@ -227,11 +233,13 @@ const publish = fileURLToPath(new URL('../Publish.cmake', import.meta.url));
 const dest = resolve('fixture');
 mkdirSync(dest, { recursive: true });
 const old = resolve(dest, 'nxvm32.exe');
-const deploy = (path, target = dest, work = resolve('work')) => execFileSync(cmake, [
+const deploy = (path, target = dest, work = resolve('work'), ...expected) => execFileSync(cmake, [
     '-DDEST=' + target, '-DWORK=' + work,
-    '-DHOST=' + path, '-DBACKEND=' + backend, '-P', publish], { stdio: 'pipe' });
+    '-DHOST=' + path, '-DBACKEND=' + backend, ...expected, '-P', publish], { stdio: 'pipe' });
 writeFileSync(old, 'previous');
 assert.throws(() => deploy(old), /Expected a PE i386 candidate/);
+assert.throws(() => deploy(candidate, dest, resolve('work'), '-DEXPECTED_BACKEND=' + '0'.repeat(64)),
+    /Cannot stage candidate/);
 assert.equal(readFileSync(old, 'utf8'), 'previous');
 // One blocked transaction cannot overwrite the other destination or its INI.
 const second = resolve('second');

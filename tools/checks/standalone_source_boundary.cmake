@@ -76,8 +76,11 @@ foreach(platform_neutral_base IN ITEMS
             "Neutral component base contains platform selection: ${platform_neutral_base}")
     endif()
 endforeach()
-include("${LIBRARY_ROOT}/base_sources.cmake")
-lib_base_sources("${LIBRARY_ROOT}/base" checked_base_sources)
+# Direct runs and hot selections without the Lib unit still own this check.
+if(NOT LIB_BASE_COVERED)
+    include("${LIBRARY_ROOT}/base_sources.cmake")
+    lib_base_sources("${LIBRARY_ROOT}/base" checked_base_sources)
+endif()
 foreach(component_platform_source IN ITEMS
     "src/lib/storage/win32/file.c"
     "src/lib/storage/linux/file.c")
