@@ -62,12 +62,12 @@ function inputs() {
     return inputHash.digest('hex');
 }
 
-function product(proof) {
+function product(proof, start) {
     const [exe, object, stamp, dll, dllObject, dllStamp] = read(layout).trim().split(/\r?\n/);
     const inspect = (path, source, marker, key) => {
         const image = readFileSync(path);
         const bytes = readFileSync(source);
-        if (proof) proof[key] = buildTimestamp(bytes, image, statSync(source).mtimeMs, statSync(marker).mtimeMs);
+        if (proof) proof[key] = buildTimestamp(bytes, image, statSync(source).mtimeMs, statSync(marker).mtimeMs, start);
         return { image: digest(image), object: digest(bytes) };
     };
     const host = inspect(exe, object, stamp, 'host');
@@ -87,16 +87,11 @@ async function build() {
     if (owners.length !== layers.length) await checkInner();
     const targets = ['dll-softpc-tests', ...owners.slice(0, -1).flatMap(k => ['src/' + k + '/all', 'test/' + k + '/all'])];
     report.timestamps = {};
-    const compile = (name, selected) => stage(name, async () => {
-        await cmake(name, '--build', '--preset', buildPreset.name, '--target', ...selected);
-        return product(report.timestamps);
+    return stage('build', async () => {
+        const start = Date.now();
+        await cmake('build', '--build', '--preset', buildPreset.name, '--target', ...targets);
+        return product(report.timestamps, start);
     });
-    const first = await compile('build', delivery ? ['exe-nxvm', 'dll-softpc-product'] : targets);
-    if (!delivery) return first;
-    const second = await compile('rebuild', targets);
-    assert.notEqual(first.compiled, second.compiled, 'Unchanged timestamp object');
-    assert.notEqual(first.dllCompiled, second.dllCompiled, 'Unchanged DLL timestamp object');
-    return second;
 }
 
 function verify(dir, before, value) {

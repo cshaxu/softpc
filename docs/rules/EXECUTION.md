@@ -131,9 +131,9 @@ Every tier retains required gates, actual-diff self-review and artifact checks.
 
 Use `tools/delivery.cmd` for qualification. The default is full. Small
 and full select the corresponding tiers above. Standalone tests do not establish
-publication. Before
-delivery tests, prove consecutive cached builds refreshed the timestamp
-object, reject stale publication and verify the same fresh candidate at
+publication. Use one cached build for the selected targets. Before delivery
+tests, prove both timestamp objects were refreshed in that build, reject
+stale publication and verify the same fresh candidate at
 both destinations by digest and embedded timestamp. Preserve both INIs.
 A failed transaction blocks qualification until resolved.
 
@@ -238,8 +238,10 @@ owning product and bypass compiler launchers/caches. Incremental dependency
 skipping is also caching: disabling ccache alone is insufficient. Keep normal
 objects cached; never clear whole build trees or touch tracked sources to
 refresh a banner. Publication must verify the fresh object's compiler date/time
-in each published image (host and backend), not merely its filesystem modification time. Qualification includes
-an unchanged-source rebuild and rejection of an older published timestamp.
+in each published image (host and backend), not merely its filesystem modification time.
+When changing the build or timestamp refresh mechanism, run two consecutive
+cached builds with unchanged inputs as a focused check. Verify both objects
+and embedded timestamps refresh. Keep this check outside routine delivery.
 
 ### Long-running execution
 

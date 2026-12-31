@@ -167,3 +167,20 @@ First formal run-1137-3167 failed the build ownership gate on the new CMake func
 好，验收通过，收口S45，保持T107开放。准入S46，挑战:技术验证耗时压缩到30s以内，不得增加重复IO、重复计算。第一性原理找出所有没有真正必要性的测试予以删除。该合并的合并 该精简的精简 覆盖真实有意义的测试场景。批准，仅解冻相关测试与清单。好，S46追加P3，采用多agent并行预研如何将全仓大全套技术验证稳定压缩到25秒以内，先隔离实测，不增加重复IO和计算，不降低有效测试覆盖，给我完整的优化方案和预期收益，暂不实施。好，批准S46追加P4至P10，按照你的建议依次执行。采用多agent并行预研，P6、P7先隔离实测，P8、P9先深入调研，涉及生产代码修改另行申报原因和规模。严格落实八项质量规范，不增加重复IO和计算，不降低有效测试和门禁覆盖，自行设定目标持续执行，老规矩大全套。好，批准S46追加P11至P13，按照你的建议依次实施。采用多agent并行预研，保持生产代码和公共十组件冻结，先隔离实测，确认有净收益后再实施。严格落实八项质量规范，保持架构统一、代码极简，不增加重复IO和计算，不降低有效验证覆盖，老规矩大全套。单个测试不得占用多槽。仅解冻该注册和清单，所有入口统一单槽。
 
 批准收口s46
+
+## P14 single cached build
+
+T107 S46 P14. Compare the previous two passes with one final target set. Verify both timestamp-bearing objects and image literals, stale inputs, scoped targets, stage reuse, dual release, inventory and Git handoff. Stop on any lost coverage.
+
+### P14 verification and review
+
+Owner reopened the same S and authorized the execution-rule exception. Restore the brief from history with the previous acceptance intact. Baseline 02c98f1c. No new task number.
+
+1. Performance. Alternate the old delivery build A and single pass B on the same warm Ninja tree and input digest. Order A1 B1 B2 A2 A3 B3. Compile stage A 3.808, 3.423, 3.561 s, B 1.996, 1.738, 1.785 s. Median 3.561 to 1.785 s. Complete build entry including configure and packaging A 8.328, 7.494, 7.549 s, B 6.046, 5.702, 5.618 s. No cold or stable sub-25 s claim.
+2. Complexity. Same lexical JS method as P13, changed scripts 21 named functions, total 66 and peak main 19 unchanged. Build 4 to 2. Timestamp proof 2 to 4 to reject stale markers and out-of-interval compiler literals.
+3. Ownership. Qualification owns the start time, proof checks the existing marker, object and terminated image string. No cache or new phase. The ordinary CMake product build already ran once.
+4. Simplicity. Production and test C unchanged. Orchestration and proof +10/-13, regression script +11/-8. Eliminate the throwaway image pair, keep the final selected target closure.
+5. Dependencies. Searched README, rules, design and tools for consecutive builds, rebuild and timestamp consumers. Small, full and staged build use one common invocation. Later stages retain object and image digests, input checks and publication verification. No consumer requires a rebuild timer. No shared package or mirror edit.
+6. Correspondence. Existing qualification negatives extended with an older matching marker/object pair and a same-day stale compiler string despite refreshed metadata. Consecutive unchanged B1 and B2 changed both object hashes, both image hashes and both embedded times. Host 07:28:47 to 07:28:53, backend 07:28:46 to 07:28:52. Repeat that focused proof on build mechanism changes only.
+7. Efficiency. One fewer product build and four fewer logical payload reads and hashes (2926238 bytes in the trial). Release and handoff drift checks remain. Full run-5254-23723 reached 26.526 s before Git vs 29.485 s in P13. Configure 2.286, compile 1.798, publish 0.993, tests 18.821 including shared 5.498 and local 18.760 s. Each image linked once. Only the removed pass is an attributable saving.
+8. Consistency. Both images use the same freshness interval at compiler second resolution. Both destinations rejected stale publication and retained their INIs. Guest media unchanged. All 259 passed (217 units, 20 integrations including desktop and native audio, 22 checks). SHA-256 host 33ea18ba2086051786c843b27ebc7f34f9904cb7d8bf92a4a5028b086e518fff and backend f990385059981f38e880a0a5e9b9377141810fa4321eb4a1a320593b360c0332.

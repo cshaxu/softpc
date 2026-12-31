@@ -288,15 +288,18 @@ assert.deepEqual(readFileSync(other), readFileSync(candidate));
 assert.equal(readFileSync(ini, 'utf8'), 'keep');
 
 // The Node delivery path checks the exact object date and terminated image literal.
-const compiled = new Date(2026, 0, 2).getTime();
+const compiled = new Date(2026, 0, 2, 3, 4, 5, 500).getTime();
 const sample = Buffer.from('Jan  2 2026 03:04:05');
 const image = Buffer.concat([sample, Buffer.of(0)]);
-assert.equal(buildTimestamp(sample, image, compiled, compiled), sample.toString());
-assert.throws(() => buildTimestamp(sample, image, compiled, compiled + 1), /not refreshed/);
-assert.throws(() => buildTimestamp(sample, image, compiled + 86400000, compiled), /stale compiler/);
-assert.throws(() => buildTimestamp(Buffer.concat([image, sample]), image, compiled, compiled), /stale compiler/);
-assert.throws(() => buildTimestamp(sample, sample, compiled, compiled), /Missing build timestamp/);
-assert.throws(() => buildTimestamp(sample, Buffer.of(0), compiled, compiled), /Missing build timestamp/);
+// An old marker and object can agree, even on the same calendar day.
+assert.throws(() => buildTimestamp(sample, image, compiled, compiled, compiled + 1), /not refreshed/);
+assert.throws(() => buildTimestamp(sample, image, compiled + 1000, compiled + 1000, compiled), /Stale compiler time/);
+assert.equal(buildTimestamp(sample, image, compiled, compiled, compiled), sample.toString());
+assert.throws(() => buildTimestamp(sample, image, compiled, compiled + 1, compiled), /not refreshed/);
+assert.throws(() => buildTimestamp(sample, image, compiled + 86400000, compiled, compiled), /stale compiler/);
+assert.throws(() => buildTimestamp(Buffer.concat([image, sample]), image, compiled, compiled, compiled), /stale compiler/);
+assert.throws(() => buildTimestamp(sample, sample, compiled, compiled, compiled), /Missing build timestamp/);
+assert.throws(() => buildTimestamp(sample, Buffer.of(0), compiled, compiled, compiled), /Missing build timestamp/);
 
 // Bind the delivery proof to the actual object and its terminated PE string.
 const checker = fileURLToPath(new URL('build_timestamp.cmake', import.meta.url));
@@ -306,7 +309,7 @@ const literal = check().trim().split('timestamp: ')[1];
 const field = Buffer.from(literal);
 const built = statSync(object).mtimeMs;
 const marker = statSync(stamp).mtimeMs;
-const verify = bytes => buildTimestamp(field, bytes, built, marker);
+const verify = bytes => buildTimestamp(field, bytes, built, marker, marker);
 assert.equal(verify(installed), literal);
 const damaged = Buffer.from(installed.toString('latin1').replaceAll(literal + '\0', literal + 'X'), 'latin1');
 assert.throws(() => verify(damaged), /Missing build timestamp/);

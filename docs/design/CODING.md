@@ -210,7 +210,9 @@ tests do not count as passes. A changed inner tree or pending provider
 build stops the command. Prepare missing providers explicitly before retry.
 Global qualification still applies to changes to the qualification system
 itself and to final T closure. Each product entry supplies its own compiler timestamp.
-Delivery builds the image pair first and the pair plus selected tests next.
+Delivery builds both images and the selected tests in a single cached pass.
+Each marker must belong to that pass and precede or match its object.
+Check the compiler literal within that interval at whole-second precision.
 Qualification checks timestamps using the same object and image bytes as
 the digests. Product-only builds check both images in one CMake invocation. Read
 test inventory after the last build so CTest can resolve new executables.
