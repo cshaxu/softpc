@@ -198,7 +198,7 @@ function(lib_test_boundary_build build)
     string(REGEX MATCHALL "(^|[ \t\r\n])((target_)?link_libraries|lib_test_register)[ \t\r\n]*\\([^)]*\\)" links "${commands}")
     lib_test_check_links("${TEST_LAYER}" "${links}")
     string(REGEX REPLACE
-        [["\${CMAKE_CURRENT_(LIST|SOURCE)_DIR}/[.][.]/lib/support/(register|verify_(links|manifest|test_boundaries|types_boundary))[.]cmake"]]
+        [["\${CMAKE_CURRENT_(LIST|SOURCE)_DIR}/[.][.]/lib/support/(register|verify_(forbidden_link|links|manifest|test_boundaries|types_boundary))[.]cmake"]]
         "" build "${build}")
     if(build MATCHES "(CURRENT_LIST_DIR|CURRENT_SOURCE_DIR)}/[.][.]/(${packages})(/|\")" OR
        build MATCHES "[ \t\n\"]([.][.]/)+(${packages})/")

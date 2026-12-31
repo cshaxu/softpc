@@ -766,3 +766,174 @@ Eight-area review
   No persistent skip flags or new cache. Handoff verifies later changes.
 - Consistency. Both platforms and release destinations use the same rules.
   Direct entry points retain their own checks. Shared directories refrozen.
+
+### S45 P23 independent consumer cold cost
+
+Research only at 3aef6eed. No implementation approved. Run the four real
+CTest commands separately in clean work directories, retaining the source
+tree, binaries and shared ccache 4.13.6. Count child processes with a
+Windows Job and classify calls using individual CCACHE_STATSLOG files.
+Logical transfers include pipes, buffered data and instrumentation.
+Cold means new probe paths, not a cleared compiler cache or a cold OS.
+
+| Probe | New path s | Direct / preprocessed / miss | Read / write MB | Same path rebuild s | No change s |
+| --- | ---: | --- | --- | ---: | ---: |
+| KVM | 24.988 | 0 / 28 / 13 | 393.49 / 37.44 | 9.286 | 2.637 |
+| Emulator | 3.314 | 2 / 0 / 0 | 12.07 / 1.09 | 3.354 | 0.294 |
+| x86-debug | 7.146 | 6 / 0 / 0 | 26.88 / 4.04 | 4.727 | 1.087 |
+| IBMPC | 16.246 | 0 / 17 / 6 | 173.81 / 16.87 | 7.563 | 2.675 |
+
+Serial totals 51.694, 24.930 and 6.693 s. Moving aside just the four
+provider build trees retained the negative projects. All 72 direct hits
+on rebuild. No compiler launcher calls on unchanged runs. New paths cost
+176745 reads and 142274 writes, 606.25 and 59.44 MB. Unchanged cost
+3473 and 1750 operations, 5.22 and 0.88 MB. These are separate samples,
+not additive parts of concurrent elapsed time.
+
+- Six fresh configurations replayed separately took 13.754 s, 133719
+  reads and 123102 writes (40.20 and 5.47 MB). These include the two
+  expected link-edge rejections. Empty Ninja projects with NONE and C
+  took 0.247 and 2.291 s, respectively 27 and 20503 writes. Reconfiguring
+  the latter took 0.323 s and 27 writes. Compiler discovery dominates
+  operation counts. It does not account for most read bytes.
+- Actual objects 41/2/6/23, not all 112 declared edges. Of 72 calls,
+  70 share paths with the main graph. 55 unique sources, 17 shared across
+  probes (10 Lib Base, six KVM Base and Monitor). Only frontend.c and
+  actual.c are new. Seven IBMPC syntax-only checks bypass the launcher.
+- KVM missed on 13 Win32 providers. IBMPC missed on five Win32 providers
+  and actual.c. GCC preprocessing of Win32 clock differed only in generated
+  header path markers between roots. Neutral sync was identical. The
+  existing KVM base covers the generated project but not its sibling build.
+  IBMPC inherits no base in this environment.
+- In scratch only, set CCACHE_BASEDIR to each KVM and IBMPC probe's common
+  work root. The first pair still missed 13 and 6 times. A second pair
+  at new paths hit directly 41/41 and 23/23. Ninja recorded relative
+  generated header and frontend paths. Existing dependency checks passed.
+
+| Four-slot L0 in new directories | Passed | Seconds | Reads / writes | Read / write MB | Direct / preprocessed / miss |
+| --- | --- | ---: | --- | --- | --- |
+| Current | 143/143 | 39.851 | 183915 / 145729 | 616.46 / 61.91 | 8 / 45 / 19 |
+| Scratch after seeding relative keys | 143/143 | 20.307 | 165713 / 134174 | 187.91 / 15.12 | 72 / 0 / 0 |
+
+Single paired observation, not a stable speed guarantee. KVM 23.45 to
+9.46 s, IBMPC 16.56 to 10.34 s. No claim for empty caches, unchanged
+work trees, full delivery time or guest throughput.
+
+Main graph reuse experiment: relink the same frontend object with the
+eight main archives in the original order. Link 0.444 s and all eight
+archives contributed members in the map. All 40 object payloads matched
+by archive order although archive files differed. Other 30 shared-source
+calls have different flags and includes. Reuse cannot prove console-only,
+runtime-off, assembler-only or command-off configuration, actual header
+closure and forbidden target absence. Keep independent graphs. Prefer
+the local path correction first. Before adoption test path relocation,
+changed headers and restored timestamps, direct builds without ccache,
+dependency output, independent import and rollback. Preserve both negative
+configurations. Measure their C initialization separately before redesign.
+No new permanent cache or provider state. No production, test or gate
+changes, no complexity or ABI change. All shared roots remain frozen.
+
+### P23 follow-up on proportionate coverage
+
+The owner accepts narrower checks where they cover the intended risk.
+This follow-up at 3aef6eed evaluates P24 through P27 options in scratch
+only. The shared tree remains frozen.
+
+- For the two link policy negatives, configure a NONE-language driver
+  including the real test registrations in a child and the existing
+  diagnostic cases. Both reached their final expected failures, xasm32
+  to emulator/machine and ibmpc-product to lib/base. Fresh setup took
+  0.617 and 0.220 s, 469 reads and 66 writes combined. The earlier two
+  C projects took 4.511 s and 40996 writes. Four positive minimal projects
+  with NONE instead failed during generation for unknown linker language.
+  Do not accept that error as successful validation.
+- Taking out four consumer tests leaves 139 cases. First sample 13.500 s
+  and subsequent 5.087, 4.618 and 4.577 s. Dropping them without checking
+  their distinct assertions would also drop the two negative controls.
+- Build only the two dedicated C drivers against the existing main archives.
+  The KVM front end linked in 0.797 s with all eight archive contributions.
+  The IBMPC actual policy compiled and linked in 1.346 s, passed the map
+  exclusions and ran successfully. Those costs are outside CTest.
+- Replay the 139 original registrations plus the two real link rejection
+  checks and the policy executable in four slots. First 6.253 s, then
+  5.851, 5.837 and 5.851 s. A separate fresh fixture directory passed
+  142/142 in 5.869 s with 7375 reads (10599082 bytes) and 3502 writes
+  (2587001 bytes). Job counts include pipes. Existing program binaries,
+  OS and build caches were warm. The three scratch additions do not model
+  final owner labels, registration checks or cost tuning. No delivery claim.
+- Prefer main graph drivers for everyday testing. Retain real negative
+  controls and move independent public header checks to ordinary build
+  dependencies. The scratch timing excludes these header checks. Keep
+  optional build switches under separate standalone qualification if
+  required. Daily tests would no longer exercise isolated provider builds,
+  exact Ninja header closure, the independent chords map or OFF-specific
+  compilation. No product changes, new persistent cache or release.
+
+### S45 P24 through P27 shared test delivery
+
+Owner approved proportionate coverage after P23. Global qualification
+from 3aef6eed. Only the five shared test roots and CI changed alongside
+governance and the normal release pair. No production source, XP, ABI,
+product configuration or guest media changes.
+
+P24 checks configured KVM links and moves the minimal frontend into the
+Emulator Session tests, the owner allowed to combine Console Broker and
+KVM Session. The GNU link map must extract all eight libraries. No GUI is
+started. The existing Monitor unit owns Monitor behavior. P25 registers
+the real policy driver alongside the chords test. The main GNU build checks
+both maps and seven independent public header closures. GCC dependency
+files feed both Ninja and the checks directly. Adding a Command include
+to the exported Hotkey header failed the closure rule. Restoring it passed,
+then Ninja had no work. P26 removes the independent builder, tool and path
+keys, and per-consumer stamps. The two negative projects enable no compiler,
+use real registration and require both the marker and the expected failure.
+An exact support path and a near-name rejection cover the new shared checker.
+
+P27 compared clean exports containing only the ten directories in the same
+location. GNU x86 Release, Ninja, retained ccache, four CTest slots, first
+test run per fresh binary tree and three unchanged repeats. Windows Job
+logical counts include child processes and pipes. Builds excluded from
+the following table. Each run passed 146/146. The importing repository
+owns three of those checks globally, leaving 143 in embedded L0.
+
+| Export | Seconds | Reads | Read MB | Writes | Write MB |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Before first | 40.552 | 186865 | 634.73 | 147018 | 66.07 |
+| After first | 9.667 | 8878 | 13.19 | 3575 | 2.60 |
+| Before repeats | 7.377 / 7.000 / 7.200 | 12087 | 17.96 | 5280 | 3.29 |
+| After repeats | 5.071 / 5.027 / 5.114 | 8958 | 13.52 | 3507 | 2.40 |
+
+Counts and MB for repeats are means. First configuration and build took
+5.385 + 40.347 s before and 3.657 + 18.473 s after. Cache warming favors
+the later build. Do not infer a compiler speedup. Daily CTest no longer
+recompiles providers. Separate CI checks retain optional configurations.
+Local GNU probes confirmed KVM console-only, Monitor without Runtime,
+xasm32 and linear without Product and a no-Debug export building Hotkey
+and Floppy. No hosted MSVC run. Four checks replaced four. The previous
+per-consumer Ninja input scan and isolated runtime binaries are retired.
+
+Eight-area review covers elapsed time above, control flow, boundaries,
+size, inward links, test correspondence, execution efficiency and peer
+symmetry. Across changed C and CMake tests, 1266 to 984 lines and 156 to
+127 line-leading decisions or loops including embedded examples. Peak
+file count 48 unchanged. This is a script proxy, production CC unchanged.
+One owner per link check, one rejection runner and no new cache state.
+
+Full run-10434-23290 passed 22 gates, 218 units and 22 integrations
+including seven desktop and three native audio, both CPU profiles. Cached
+builds 3.921 and 2.687 s, publication 1.011 s. Embedded L0 5.647 s overlapped
+gates 11.061 s, application 38.004 s, tests 49.129 s. Technical wall
+71.436 s versus P22 59.634 s. Inventory 7.817 s was not reproduced in three
+direct listings (0.169, 0.129, 0.153 s). No full delivery speedup claim.
+Both INIs preserved. Both published SHA-256 pairs matched.
+
+- nxvm32.exe B628C910E2FBF6354D23E44A597F15B6A6CB1A5561206CB8B74FB868C02ABA88
+- softpc32.dll 8B6BC23DD39BA419FECA39D2DB3C91054256ABE969CEF7128288AA497B7FA4F4
+
+Review after staging deletions changed the Git input list and invalidated
+the first run for handoff. Requalified the staged inputs in run-11002-25737.
+262/262 passed in 54.986 s (inventory 0.373, L0 5.790, gates 10.979,
+application 31.658 s). The second pair supersedes the previous release.
+
+- nxvm32.exe 427DAA74B625B6D0745C96D2782837264D68D2187B461ECD36255BCC4CE5D073
+- softpc32.dll E7206631CAFA893A6DE604C922020D6A30345A99C511502EC7C1EDA82A81BC23

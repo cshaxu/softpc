@@ -52,6 +52,20 @@ lib_test_register(emulator product/monitor emulator-product-monitor)
 lib_test_register(emulator product/machine emulator-machine kvm-base)
 target_sources(emulator-test-product-machine PRIVATE product/machine_fixture.c)
 
+# Session owns the combination of the KVM and Console Broker interfaces.
+# Link only. The map verifies archive extraction without starting a host UI.
+if(lib_test_desktop AND CMAKE_C_COMPILER_ID STREQUAL "GNU" AND CMAKE_GENERATOR STREQUAL "Ninja")
+    set(frontend emulator-test-session-frontend-link)
+    set(link_map "${CMAKE_CURRENT_BINARY_DIR}/${frontend}.map")
+    add_executable(${frontend} session/frontend_link_smoke.c)
+    target_link_libraries(${frontend} PRIVATE kvm-session lib-console-broker)
+    target_link_options(${frontend} PRIVATE "-Wl,-Map=${link_map}")
+    list(APPEND SHARED_EMULATOR_TEST_TARGETS ${frontend})
+    add_test(NAME emulator.session/frontend_link COMMAND "${CMAKE_COMMAND}"
+        "-DMAP=${link_map}" -P "${CMAKE_CURRENT_SOURCE_DIR}/session/frontend_link.cmake")
+    set_tests_properties(emulator.session/frontend_link PROPERTIES LABELS "unit;emulator" TIMEOUT 30)
+endif()
+
 foreach(check IN ITEMS manifest corpus)
     add_test(NAME emulator.${check} COMMAND "${CMAKE_COMMAND}"
         "-DEMULATOR_ROOT=${EMULATOR_ROOT}"
@@ -61,11 +75,6 @@ add_test(NAME emulator.verifier-negative COMMAND "${CMAKE_COMMAND}"
     "-DEMULATOR_ROOT=${EMULATOR_ROOT}"
     "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/verifier-probe"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_negative.cmake")
-add_test(NAME emulator.consumer-link COMMAND "${CMAKE_COMMAND}"
-    "-DEMULATOR_ROOT=${EMULATOR_ROOT}"
-    "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
-    "-Dcompiler=${CMAKE_C_COMPILER}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/consumer-link"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_consumer.cmake")
 add_test(NAME emulator.test-types-boundary COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOTS=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_types_boundary.cmake")
@@ -77,12 +86,11 @@ set_tests_properties(
     emulator.manifest
     emulator.corpus
     emulator.verifier-negative
-    emulator.consumer-link
     emulator.test-types-boundary
     emulator.test-manifest
     PROPERTIES LABELS "unit;emulator" TIMEOUT 30)
 
-set_tests_properties(emulator.verifier-negative emulator.consumer-link PROPERTIES TIMEOUT 60 COST 15)
+set_tests_properties(emulator.verifier-negative PROPERTIES TIMEOUT 60 COST 15)
 include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")
 lib_test_verify_registration(emulator)
 

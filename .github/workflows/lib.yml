@@ -60,9 +60,30 @@ jobs:
           mkdir build\isolated
           git archive --output=build/trees.tar HEAD src/lib src/kvm src/emulator src/x86-debug src/ibmpc-product test/lib test/kvm test/emulator test/x86-debug test/ibmpc-product
           tar -xf build/trees.tar -C build/isolated
+      - name: Verify optional providers outside the daily test graph
+        shell: pwsh
+        run: |
+          function Test-ProviderGraph($package, $option, $required, $forbidden) {
+            $tree = "build/min-$package"
+            cmake -G Ninja -S "build/isolated/src/$package" -B $tree "-D$option" -DCMAKE_BUILD_TYPE=Release
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $targets = ninja -C $tree -t targets all
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+            $names = $targets -replace ': .*$'
+            if ($required -notin $names -or $forbidden -in $names) { throw "Unexpected targets for $option" }
+          }
+          Test-ProviderGraph kvm LIB_CONSOLE_ONLY=ON kvm-session lib-storage
+          Test-ProviderGraph emulator EMULATOR_BUILD_RUNTIME=OFF emulator-product-monitor emulator-machine
+          Test-ProviderGraph x86-debug X86_DEBUG_BUILD_PRODUCT=OFF x86-debug-xasm32 x86-debug-product
+          cmake --build build/min-emulator --target emulator-product-monitor
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          cmake --build build/min-x86-debug --target x86-debug-xasm32 x86-debug-product-linear
       - name: Build isolated shared suites
         run: cmake -G Ninja -S build/isolated/test/lib/support -B build/shared -DCMAKE_BUILD_TYPE=Release && cmake --build build/shared --parallel 8
       - name: Run every isolated suite
         run: ctest --test-dir build/shared --parallel 8 --no-tests=error --output-on-failure
-      - name: Verify isolated GNU frontend
-        run: cmake -G Ninja -S build/isolated/test/lib/support -B build/gnu -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release && ctest --test-dir build/gnu -R "^kvm[.]integration/kvm_frontend$" --no-tests=error --output-on-failure
+      - name: Verify isolated GNU frontend and Hotkey link closures
+        run: |
+          cmake -G Ninja -S build/isolated/test/lib/support -B build/gnu -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release || exit /b 1
+          cmake --build build/gnu --target emulator-test-session-frontend-link test/ibmpc-product/closure.checked --parallel 8 || exit /b 1
+          ctest --test-dir build/gnu -R "^emulator[.]session/frontend_link$" --no-tests=error --output-on-failure
