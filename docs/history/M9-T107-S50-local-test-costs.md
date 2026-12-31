@@ -205,3 +205,5 @@ Small run-25384-18028 passed 234/234 in 24.728 s. Full run-25466-24594 passed 25
 Both input digests a3a78adecfd0646c3c54cbed159df74931a2a12d08be06b82bfe37c8e235d5b6. Both destinations passed the timestamp and digest checks, preserving INIs and the guest image. Final host 3cbd9d6881a181c13f6b235943865f35564658697ca0a9d8a032721407d759f3 and DLL 496b39ddea53b4f45b21b5a1c39ccb69a5e076b9f0ed53c1b367a7e2a83ca40c both stamped Dec 31 2026 14:47:45.
 
 The full run's lib_console_broker_display_smoke took 5.417 s while holding the interactive lock. Two fresh isolated local queues using the final binaries passed 93/93 each in 19.77 and 20.26 s, with display times of 1.20 and 0.88 s. The cause of the single slow display result remains undetermined. No timeout or assertion adjustment. These are not replacement delivery times.
+
+Owner accepted and closed S50 at a18a9c42. T107 remains open.

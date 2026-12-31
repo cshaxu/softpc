@@ -2,28 +2,30 @@
 
 ## Current Work
 
-T107 S50 P8 through P14 delivered for owner review. Frozen production and public packages unchanged.
+T107 S51 P1 investigation complete for owner review. No implementation.
 
-## M9 T107 S50 Packet
+## M9 T107 S51 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | P1 through P7 accepted for publication. Owner approved P8 through P14 with isolated trials before adoption. |
-| Objective | Reduce redundant L1 and L2 work with demonstrated benefit and retained coverage. |
-| Non-goals | No production, public package or XP changes. P13 research only. |
-| Reference Baseline | d1b6cec0 with S49 executable baseline 886d63dd. |
-| Candidate Proposal | [Local test costs](../proposals/local-test-costs.md) |
-| Files And ABI Surface | Local test drivers, local scheduling and evidence. No ABI changes. |
+| Admission And Approval | Owner accepted S50 and admitted parallel isolated research. |
+| Objective | Attribute the private desktop Broker outlier and VGA dirty alignment cost. |
+| Non-goals | No implementation or publication. Freeze production, all public packages and the XP mirror. |
+| Reference Baseline | a18a9c42, S50 full 254/254. |
+| Candidate Proposal | [Desktop and VGA timing](../proposals/desktop-vga-costs.md) |
+| Files And ABI Surface | Task records only. No ABI change. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Measure isolated variants, small and full qualification with four jobs and private desktops. |
-| Expected Markers | 73 unit and 20 integration identities per baseline run. |
-| Asset Needs | Existing media and disposable build/run-* and build/s50-* owned by this session. Stop on 120 s test inactivity or unexpected growth above 4 GiB. Remove after evidence extraction. |
-| Reporting Requirements | Identify coverage, costs, overlap and realistic savings. |
-| Stop Conditions | Unexpected drift, missing coverage or invalid measurement. |
-| Exit Criteria | P13 report, both suite timings, eight-area review and verified full delivery. |
-| Original Owner Request | 好，准入T107 S50，按照你的建议采用多agent并行审计L1和L2的测试效率及必要性，保持生产代码、公共十二目录和XP镜像冻结，先隔离实测，给我完整的保留、合并、删除、补充清单及预期收益，暂不实施。 Subsequent approval: 好，批准提交推送这两份审计文档，S50追加P8至P14，按照你的建议依次执行。采用多agent并行执行，保持生产代码、公共十二目录和XP镜像冻结，性能优化先隔离实测，确认有收益且不降低有效测试覆盖后再实施。P13先给我专项调查报告和优化建议。严格落实八项质量规范，保持四并发和隔离桌面，最后实测小全套和大全套各阶段槽秒及墙钟耗时。 |
-| Similar-Issue Sweep | Review shared boot work, repeated waits, fixture ownership and scheduling across both tiers. |
+| Verification | Isolated observations on private desktops and both VGA profiles. Documentation gates. |
+| Expected Markers | Passing assertions, phase timings and cost attribution. |
+| Asset Needs | Coordinator owns build/s51-broker and build/s51-vga. Four slots maximum, 120 s inactivity stop per probe, 2 GiB scratch limit. |
+| Reporting Requirements | Separate measured causes, uncertainty and potential savings. |
+| Stop Conditions | Fixture failure, changed baseline, or invalid measurement. |
+| Exit Criteria | Present workload evidence and recommendations for both cases. |
+| Original Owner Request | 好，验收通过，收口S50，准入T107 S51，采用多agent并行调查Console Broker偶发5秒异常和VGA脏区对齐验证的计算成本，保持生产代码、公共十二目录和XP镜像冻结，先隔离实测，找到确切原因，给我完整的调查报告和优化建议，暂不实施。 |
+| Similar-Issue Sweep | Separate supervisor, console and test work. Compare full and dirty routes on both CPUs. |
+
+Owner accepted and closed [S50](../history/M9-T107-S50-local-test-costs.md) at a18a9c42.
 
 Owner accepted and closed [S49](../history/M9-T107-S49-foundation-costs.md) at 886d63dd. Public packages remain frozen.
 
@@ -64,6 +66,8 @@ Owner accepted and closed [S25](../history/M9-T107-S25-test-driver-costs.md) at 
 Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.md) at 8d0d13b7. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
 
 ## Current Technical Baseline
+
+S50 at a18a9c42 passed 234/234 small and 254/254 full.
 
 S49 [full delivery](../history/M9-T107-S49-foundation-costs.md) at 886d63dd, 254/254 in 35.741 s before Git.
 
