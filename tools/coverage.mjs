@@ -17,6 +17,7 @@ export function selection(args) {
 // The repository gates inspect the candidate. These probes inspect the
 // tools themselves, so an ordinary product edit need not exercise them.
 const toolTests = new Map([
+    ['checks/cvid_templates', /^(?:src\/dll-softpc\/cvidc\/|tools\/(?:cvid_sources\.cmake|mvdm-templates\/|checks\/cvid_)|docs\/etc\/evidence\/softpc\/m9-t101-s15-units\.tsv$)/],
     ['checks/qualification', /^tools\/(?:(?:handoff|test_package|test_queue)\.mjs|[^/]+\.cmd|Publish\.cmake|layers\.txt|checks\/(?:qualification|build_timestamp)\.)/],
     ['checks/build_cleanup/selftest', /^tools\/(?:Clean-Build|checks\/build_cleanup_selftest)\./],
     ['checks/documentation_governance/selftest', /^tools\/Verify-DocumentationGovernance\./],
@@ -27,8 +28,10 @@ const toolTests = new Map([
     ['checks/xp_mirror/selftest', /^tools\/checks\/xp_mirror[_.]/]
 ]);
 
-export function selectChecks(checks, changes) {
-    if (changes.some(path => /^(?:CMakeLists\.txt$|CMakePresets\.json$|cmake\/|tools\/(?:coverage\.mjs|qualify\.mjs|checks\/fixture_check\.cmake)$|(?:src|test)\/lib\/(?:support\/)?verify_diagnostic\.cmake$)/.test(path)))
+export function selectChecks(checks, changes, allTools = false) {
+    if (!changes.some(path => /[.]md$/i.test(path)))
+        checks = checks.filter(name => name !== 'checks/documentation_links' && name !== 'checks/documentation_governance');
+    if (allTools || changes.some(path => /^(?:CMakeLists\.txt$|CMakePresets\.json$|cmake\/|tools\/(?:coverage\.mjs|qualify\.mjs|checks\/fixture_check\.cmake)$|(?:src|test)\/lib\/(?:support\/)?verify_diagnostic\.cmake$)/.test(path)))
         return checks;
     return checks.filter(name => !toolTests.has(name) || changes.some(path => toolTests.get(name).test(path)));
 }

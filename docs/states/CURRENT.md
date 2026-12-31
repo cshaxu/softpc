@@ -2,14 +2,14 @@
 
 ## Current Work
 
-Owner admitted S47 after [S46](../history/M9-T107-S46-qualification-time.md) delivered at aeca4578 (259/259). T107 open. S47 P10–P15 delivered at 985afe5c. S47 P24 delivered, 263/263 in 31.441 s, P25 delivered the four qualification stages, 263/263 in 27.772 s, P26 delivered 263/263 in 25.914 s, pending owner acceptance. Public twelve directories frozen. Production logic unchanged.
+Owner admitted S47 after [S46](../history/M9-T107-S46-qualification-time.md) delivered at aeca4578 (259/259). T107 open. S47 P10–P15 delivered at 985afe5c. S47 P24 delivered, 263/263 in 31.441 s, P25 delivered the four qualification stages, 263/263 in 27.772 s, P26 delivered 263/263 in 25.914 s. P27 includes standalone host tests and independent package discovery, 263/263 in 29.676 s, pending owner acceptance. Public twelve directories frozen. Production logic unchanged.
 
 ## M9 T107 S47 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved S47 P1–P9 including affected shared contracts and tests for this review only. P10–P15 cover host interfaces, loader diagnostics, link costs, unit coverage, services and full delivery. Owner explicitly authorized the P16 architecture rule and audit in S47. P17–P23 cover owner regressions, integration simplification and full delivery. P24 authorizes the layered guard, host as the fourth Class A package, ABI header moves, build wiring and rules. Original ten directories frozen except the standalone entry, Lib test bindings, DAG probes and manifest. Owner requires in-place verification across all packages and the P25 four-stage rule. P26 removes external tool tests and scopes project tool probes by ownership. |
+| Admission And Approval | Owner approved S47 P1–P9 including affected shared contracts and tests for this review only. P10–P15 cover host interfaces, loader diagnostics, link costs, unit coverage, services and full delivery. Owner explicitly authorized the P16 architecture rule and audit in S47. P17–P23 cover owner regressions, integration simplification and full delivery. P24 authorizes the layered guard, host as the fourth Class A package, ABI header moves, build wiring and rules. Original ten directories frozen except the standalone entry, Lib test bindings, DAG probes and manifest. Owner requires in-place verification across all packages and the P25 four-stage rule. P26 removes external tool tests and scopes project tool probes by ownership. P27 scopes documentation checks and reuses build outputs. Owner included the two shared test entry points, their manifests and design note. |
 | Objective | Remove checks and repeated initialization already guaranteed by actual callers. |
 | Non-goals | No guest, mirror, ABI, user configuration or external repository changes. |
 | Reference Baseline | aeca4578, 259/259 full in 27.455 s. |

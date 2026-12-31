@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 
 const directory = resolve(process.argv[2]);
@@ -53,11 +54,18 @@ function verify(source) {
     return { capacity, entries };
 }
 
-const files = readdirSync(directory).filter(name => /^(?:sevid\d{3}|sinit01[123])\.c$/.test(name)).sort();
-assert.equal(files.length, 34);
-let entries = 0;
-for (const file of files) {
-    const source = readFileSync(resolve(directory, file), 'utf8');
+const ledger = new URL('../../docs/etc/evidence/softpc/m9-t101-s15-units.tsv', import.meta.url);
+const rows = readFileSync(ledger, 'utf8').trimEnd().split('\n').slice(1).map(row => row.split('\t'));
+assert.equal(rows.length, 34);
+assert.deepEqual(readdirSync(directory).filter(name => name.endsWith('.c')).sort(), rows.map(row => row[0]));
+let entries = 0, markers = 0;
+for (const [file, , expected] of rows) {
+    const bytes = readFileSync(resolve(directory, file));
+    assert(!bytes.includes(13), file + ' must use LF');
+    assert.equal(createHash('sha256').update(bytes).digest('hex'), expected, file);
+    const source = bytes.toString();
+    if (/^sevid0(1[6-9]|20)[.]c$/.test(file))
+        markers += (source.match(/r1 [+] (1356|1360)[)]/g) || []).length;
     const count = verify(source);
     const local = /^sevid01[78]\.c$/.test(file);
     assert.equal(/^SAVED IUH\s+\*LocalIUH\b/m.test(source), !local, file);
@@ -76,5 +84,6 @@ for (const file of files) {
         assert.throws(() => verify(source.replace('LocalIUH+0', 'LocalIUH+3')), /exceeds entry/);
     }
 }
+assert.equal(markers, 6, 'CHAIN2 scalar markers');
 assert.equal(entries, 1062);
 console.log('C-VID local storage: 34 bounded frames, 1062 direct entries, negative controls passed');

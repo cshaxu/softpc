@@ -1,3 +1,13 @@
+cmake_minimum_required(VERSION 3.23)
+if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
+    project(shared-test-exe-nxvm LANGUAGES C)
+    enable_testing()
+    math(EXPR repository_width "8 * ${CMAKE_SIZEOF_VOID_P}")
+    foreach(layer IN ITEMS lib kvm emulator exe-nxvm)
+        add_subdirectory("${CMAKE_CURRENT_LIST_DIR}/../../src/${layer}" "${layer}")
+    endforeach()
+endif()
+
 add_executable(exe-nxvm-test-config config.c)
 target_link_libraries(exe-nxvm-test-config PRIVATE exe-nxvm-config)
 target_link_options(exe-nxvm-test-config PRIVATE -Wl,--wrap=fprintf)
@@ -24,3 +34,6 @@ add_test(NAME exe-nxvm.services COMMAND "${CMAKE_COMMAND}"
     "-DIMAGE=$<TARGET_FILE:exe-nxvm>" "-DOBJDUMP=${CMAKE_OBJDUMP}" "-DWIDTH=${repository_width}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/verify_services.cmake")
 set_tests_properties(exe-nxvm.services PROPERTIES LABELS "exe-nxvm;unit" TIMEOUT 30)
+
+add_custom_target(shared-exe-nxvm-tests DEPENDS
+    exe-nxvm exe-nxvm-test-config exe-nxvm-test-presentation)

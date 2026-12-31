@@ -273,3 +273,40 @@ rejection. Native cases exercise project adapters, lifecycle and IO.
    and backend c074191355150f1a53dde6937ee0e594cbcd63effc0ac029cd867474a00124e3.
 8. Consistency. Both delivery scopes and standalone local test runs
    use the same selector. Unselected probes are listed separately.
+
+## P27 repository gate ownership
+
+1. Performance. Clean f7f9bf8c full test run-21950-5643, 255/255.
+   Setup, gates, L0, L1 and L2 slot/wall seconds respectively
+   0.020/0.020, 11.39/5.99, 23.39/6.04, 27.69/8.50, 38.78/16.67.
+   Markdown links 2.52 and template replay 1.56. Skip unchanged inputs.
+2. Complexity. One existing status query, no retained validation state.
+   Skip tokenization when the shared source contains no relevant word.
+3. Ownership. Build renders current C-VID once. One generated-file pass
+   checks names, LF, hashes, CHAIN2 markers and 1062 local entries.
+   Only the renderer probe needs the XP replay and malformed inputs.
+4. Size. Removed the second current render and five marker file reads.
+   Reuse the shared scan for both neutral platform checks. No runtime delta.
+5. Dependencies. Retain actual DLL imports, exports and link map verification
+   (2.37 slot seconds). Declaring targets cannot establish final PE contents.
+   Source ownership still needs the actual compile commands. The existing
+   Base check has one owner per run.
+6. Coverage. Selector cases cover empty, Markdown, forced probes, templates,
+   ledger and mixed changes. Documentation inventory includes new Markdown
+   and excludes deleted paths. Direct checks retain their full scope.
+7. Execution. Final run-24298-499 passed 263/263 with both releases.
+   Setup 0.056/0.056, gates 27.13/9.88, L0 33.14/8.57, L1 35.72/10.58,
+   L2 43.38/18.37. Concurrent tests 20.760 s, qualification 29.676 s
+   including configuration 2.963 s. All tool and documentation probes ran.
+   P26 formal qualification was faster. No guaranteed wall gain.
+   Host b15326b25a562b8e777cfb853e4a87c063cdebabb89f010c7a24add9326aaeeb
+   and backend 2ba907c58a40c14511d4ba923d97c7d01f1d7dbaa82630b4f84268b11be6884b.
+8. Symmetry. The owner included two shared test entry points and manifests.
+   Discover packages in dependency order without class flags. One-sided
+   packages fail add_subdirectory, missing x86-debug fails the real PC
+   command dependency. Directory junctions broke source ownership checks,
+   so positive configurations used hard links to original files without
+   copying code. Lib/KVM, plus Emulator/host, plus debug, plus PC registered
+   92/122/136/150 respectively. Standalone host built and passed 5/5.
+   The complete repository still requires all six. No changes to production
+   source, XP mirror or INI.

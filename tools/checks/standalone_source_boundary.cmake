@@ -66,15 +66,6 @@ if(NOT lib_cmake_types_source MATCHES "${id_start}add_library[ \t\r\n]*[(][ \t\r
    lib_cmake_types_source MATCHES "${id_start}LIBRARY_TYPES_SOURCES${id_end}")
     message(FATAL_ERROR "types must remain an INTERFACE-only vocabulary target")
 endif()
-foreach(platform_neutral_base IN ITEMS
-    "src/lib/storage/file.c"
-    "src/kvm/base/mailbox.c")
-    file(READ "${SOFTPC_SOURCE_DIR}/${platform_neutral_base}" base_source)
-    if(base_source MATCHES "#[ \t]*(if|ifdef|ifndef|elif)[^\n]*${id_start}(_WIN32|WIN32|_WIN64|__linux__|__APPLE__)${id_end}")
-        message(FATAL_ERROR
-            "Neutral component base contains platform selection: ${platform_neutral_base}")
-    endif()
-endforeach()
 # Direct runs and hot selections without the Lib unit still own this check.
 if(NOT LIB_BASE_COVERED)
     include("${LIBRARY_ROOT}/base_sources.cmake")
@@ -225,10 +216,17 @@ file(GLOB_RECURSE shared_neutral_corpus
     "${SOFTPC_SOURCE_DIR}/src/lib/*.md"
     "${SOFTPC_SOURCE_DIR}/src/kvm/*.[ch]"
     "${SOFTPC_SOURCE_DIR}/src/kvm/*.md")
+if(SKIP_DOCS)
+    list(FILTER shared_neutral_corpus EXCLUDE REGEX "[.]md$")
+endif()
 foreach(source IN LISTS shared_neutral_corpus)
     file(READ "${source}" shared_neutral_contents)
     file(RELATIVE_PATH shared_path "${SOFTPC_SOURCE_DIR}/src" "${source}")
     string(TOLOWER "${shared_path}" shared_path)
+    if(shared_path MATCHES "^(lib/storage/file|kvm/base/mailbox)[.]c$" AND
+       shared_neutral_contents MATCHES "#[ \t]*(if|ifdef|ifndef|elif)[^\n]*${id_start}(_WIN32|WIN32|_WIN64|__linux__|__APPLE__)${id_end}")
+        message(FATAL_ERROR "Neutral component base contains platform selection: ${source}")
+    endif()
     if(shared_path MATCHES "^lib/.*[.][ch]$" AND shared_neutral_contents MATCHES "native|internal|private")
         string(REGEX REPLACE "/\\*([^*]|\\*+[^*/])*\\*+/" " " naming_source "${shared_neutral_contents}")
         string(REGEX REPLACE "//[^\n]*" " " naming_source "${naming_source}")
@@ -246,6 +244,9 @@ foreach(source IN LISTS shared_neutral_corpus)
         string(TOLOWER "${shared_neutral_contents}" normalized_shared_identity)
         if(normalized_shared_identity MATCHES "(softpc|insignia|nxvm)")
             message(FATAL_ERROR "Shared library leaks importing application identity: ${source}")
+        endif()
+        if(NOT normalized_shared_identity MATCHES "guest|vm|machine")
+            continue()
         endif()
     endif()
     # Audit symbols, including code spans in documentation, not explanatory prose.
@@ -744,18 +745,6 @@ if(sas_bulk)
     message(FATAL_ERROR "Revalidate C-VID bulk rules before changing SAS dispatch")
 endif()
 
-# Scalar CHAIN2 writers dispatch through the installed byte and word markers.
-set(chain2_marker_count 0)
-foreach(unit IN ITEMS 016 017 018 019 020)
-    file(READ "${CVID_DIR}/sevid${unit}.c"
-        chain2_rules)
-    string(REGEX MATCHALL "r1 \\+ (1356|1360)\\)" markers "${chain2_rules}")
-    list(LENGTH markers marker_count)
-    math(EXPR chain2_marker_count "${chain2_marker_count} + ${marker_count}")
-endforeach()
-if(NOT chain2_marker_count EQUAL 6)
-    message(FATAL_ERROR "CHAIN2 marker ledger must contain six scalar entries")
-endif()
 if(build_definition MATCHES "tests/")
     message(FATAL_ERROR "CMake retains a legacy tests/ source reference")
 endif()

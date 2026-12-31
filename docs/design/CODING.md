@@ -195,7 +195,15 @@ Ninja, Node, command shells, OS components or other third-party tools.
 Use those tools to build, run and observe the actual project. Keep external
 tool selection and real release, source and artifact checks in place.
 
-L1 retains repository gates. Tool regression probes follow staged, unstaged
+L1 retains repository gates. Check documentation links and governance only
+when Markdown changes in the working tree or index, including new files.
+For a committed documentation review run both scripts directly. Use the
+build's generated C-VID units for digest, storage and marker checks. Replay
+the historical templates only for changes to their inputs, renderer, ledger
+or checks, or for a full tool audit. Never repeat a completed build check
+in the test stage of the same run.
+
+Tool regression probes follow staged, unstaged
 and untracked changes to their owners. Changes to the shared selector or
 root build definitions enable all probes. For an already committed change,
 set `SOFTPC_ALL_SELFTESTS=1` before qualification to include every project

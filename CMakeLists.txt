@@ -694,7 +694,7 @@ add_test(NAME "dll-softpc/softpc.new/base/cvidc/gdp_state_smoke" COMMAND dll-sof
 add_test(NAME "checks/standalone_source_boundary"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
         "-DBOUNDARY_CONFIGURATION=$<CONFIG>" "-DCOMPILATION_DATABASE=${CMAKE_BINARY_DIR}/compile_commands.json"
-        "-DCVID_DIR=${cvid_output}" -P "${CMAKE_SOURCE_DIR}/tools/checks/standalone_source_boundary.cmake")
+        -P "${CMAKE_SOURCE_DIR}/tools/checks/standalone_source_boundary.cmake")
 find_program(SOFTPC_NODE_EXECUTABLE NAMES node)
 if(SOFTPC_NODE_EXECUTABLE)
     add_test(NAME "checks/documentation_links"

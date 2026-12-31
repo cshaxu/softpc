@@ -1,7 +1,7 @@
 // Local Markdown links and ATX headings. No network access or generated inputs.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { posix as path } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -9,11 +9,16 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 
 // Git owns exact spelling even on a case-insensitive working volume.
 function inventory() {
-    const files = execFileSync('git', ['ls-files', '-z', '--cached'],
+    const files = execFileSync('git', ['ls-files', '-z', '-t', '--cached', '--deleted', '--others', '--exclude-standard'],
         { cwd: root, encoding: 'utf8' });
+    const tracked = new Set();
+    for (const entry of files.split('\0')) {
+        const file = entry.slice(2);
+        if (entry.startsWith('R ')) tracked.delete(file);
+        else if (file && (entry[0] !== '?' || /[.]md$/i.test(file))) tracked.add(file);
+    }
     const paths = new Set(['.']);
-    for (const file of files.split('\0')) {
-        if (!file || !existsSync(path.join(root, file))) continue;
+    for (const file of tracked) {
         for (let name = file; !paths.has(name); name = path.dirname(name)) paths.add(name);
     }
     return paths;

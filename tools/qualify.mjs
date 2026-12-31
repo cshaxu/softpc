@@ -168,9 +168,14 @@ async function tests(groups, published, raw) {
         name: t.name, command: [...t.command], props: Object.fromEntries(t.properties.map(p => [p.name, p.value]))
     }));
     report.baseOwner = baseOwner('configure' in report.seconds, shared);
-    if (checks.length && report.baseOwner !== 'checks/standalone_source_boundary') {
+    if (checks.length) {
         const boundary = checks.find(t => t.name === 'checks/standalone_source_boundary');
-        boundary.command.splice(1, 0, '-DLIB_BASE_COVERED=ON');
+        if (report.baseOwner !== boundary.name) boundary.command.splice(1, 0, '-DLIB_BASE_COVERED=ON');
+        if (!groups.checks.includes('checks/documentation_links')) {
+            for (const check of checks)
+                if (check === boundary || check.name === 'checks/inward_component_boundaries')
+                    check.command.splice(1, 0, '-DSKIP_DOCS=ON');
+        }
     }
     assert.equal(shared.length + app.size, groups.unit.length + groups.integration.length, 'Incomplete plan');
     write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
@@ -270,12 +275,13 @@ async function main() {
     if (reused && !previous && owners.length !== layers.length) await checkInner();
     const buildOnly = scope === 'build' || entry === 'package';
     const groups = plan(raw.tests, buildOnly ? 'full' : scope, names, report.owners);
-    if (!buildOnly && groups.checks.length && !process.env.CI && process.env.SOFTPC_ALL_SELFTESTS !== '1') {
+    if (!buildOnly && groups.checks.length) {
         const changes = command('git', ['status', '--porcelain=v1', '--no-renames', '-z', '-uall', '--',
-            ...inputRoots]).split('\0').filter(Boolean).map(record => record.slice(3));
-        const selected = selectChecks(groups.checks, changes);
-        report.deferredSelftests = groups.checks.filter(name => !selected.includes(name));
-        if (report.deferredSelftests.length) console.log('Unchanged tool self-tests omitted:', report.deferredSelftests);
+            ...inputRoots, 'docs', ':(icase)*.md']).split('\0').filter(Boolean).map(record => record.slice(3));
+        const selected = selectChecks(groups.checks, changes,
+            process.env.CI || process.env.SOFTPC_ALL_SELFTESTS === '1');
+        report.omittedChecks = groups.checks.filter(name => !selected.includes(name));
+        if (report.omittedChecks.length) console.log('Unchanged checks omitted:', report.omittedChecks);
         groups.checks = selected;
     }
     const published = reused ?? await stage('package', () => publishTests(tree, raw, run, report.owners, identity()));

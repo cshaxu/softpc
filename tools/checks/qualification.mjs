@@ -19,6 +19,16 @@ assert.deepEqual(selectChecks(gates, []), gates.slice(0, 1));
 assert.deepEqual(selectChecks(['checks/build_cleanup/selftest', ...gates], ['tools/Clean-Build.mjs']),
     ['checks/build_cleanup/selftest', gates[0]]);
 
+const docs = ['checks/documentation_links', 'checks/documentation_governance'];
+const templates = ['checks/cvid_templates'];
+const scoped = [...docs, ...templates];
+assert.deepEqual(selectChecks(scoped, []), []);
+assert.deepEqual(selectChecks(scoped, ['test/README.MD']), docs);
+assert.deepEqual(selectChecks(scoped, [], true), templates);
+assert.deepEqual(selectChecks(scoped, ['src/dll-softpc/cvidc/new/a.tpl']), templates);
+assert.deepEqual(selectChecks(scoped, ['docs/etc/evidence/softpc/m9-t101-s15-units.tsv']), templates);
+assert.deepEqual(selectChecks(scoped, ['README.md', 'CMakeLists.txt']), scoped);
+
 const layoutTest = 'lib.types-layout-selftest';
 assert.equal(baseOwner(true, [layoutTest]), 'configure');
 assert.equal(baseOwner(true, []), 'configure');

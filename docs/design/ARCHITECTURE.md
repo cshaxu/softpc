@@ -376,7 +376,12 @@ verification tools in `test/lib/support` assemble L0 without the backend,
 firmware or media. On Windows with the MinGW toolchain, configure with
 `cmake -S test/lib/support -B build/shared -G Ninja`, build with
 `cmake --build build/shared` and run `ctest --test-dir build/shared -j4`.
-Pass `-DSHARED_CLASS_B=OFF` for A alone. Use the original source tree
+The standalone runner registers each present package in dependency order.
+Both source and test directories are required for each selected package.
+Package targets declare their dependencies. The importing repository owns
+required package lists, layer selection and full coverage. To test the host alone,
+configure `test/exe-nxvm` in a separate build directory, build the
+`shared-exe-nxvm-tests` target and run CTest there. Use the original source tree
 with separate binary directories and inspect the actual build dependencies.
 
 SoftPC's checked-in `lib/` corpus is the shared-library source of truth. NXVM

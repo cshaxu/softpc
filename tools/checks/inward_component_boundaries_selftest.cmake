@@ -17,6 +17,9 @@ function(softpc_expect_outward_rejection path contents owner dependency)
     file(REMOVE "${SELF_TEST_ROOT}/${path}")
 endfunction()
 
+softpc_expect_outward_rejection(test/lib/support/CMakeLists.txt
+    "target_link_libraries(probe PRIVATE x86-debug-product)" lib x86-debug)
+
 file(WRITE "${SELF_TEST_ROOT}/src/emulator/legal.h" "#include <lib/storage/file_interface.h>")
 file(WRITE "${SELF_TEST_ROOT}/src/dll-softpc/CMakeLists.txt" "target_link_libraries(probe PRIVATE lib-ini emulator-snapshot)")
 softpc_check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" pass)

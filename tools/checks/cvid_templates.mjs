@@ -36,27 +36,22 @@ function cmake(args, failure) {
     } else assert.equal(result.status, 0, log);
 }
 
-function verify(dir, column) {
+function verifyOriginal(dir) {
     assert.deepEqual(fs.readdirSync(dir).filter(x => x.endsWith('.c')).sort(), names);
     for (const row of rows) {
         const bytes = read(join(dir, row[0]));
         assert(!bytes.includes(13), row[0] + ' must use LF');
-        const digest = column === 1 ? createHash('sha1').update('blob ' + bytes.length + '\0')
-            .update(bytes).digest('hex') : sha(bytes);
-        assert.equal(digest, row[column], row[0]);
+        const digest = createHash('sha1').update('blob ' + bytes.length + '\0')
+            .update(bytes).digest('hex');
+        assert.equal(digest, row[1], row[0]);
     }
 }
 
 const fixture = fs.mkdtempSync(join(dirname(built), 'cvid-test-'));
 try {
-    verify(built, 2);
     const xp = join(fixture, 'original');
     cmake(['-DINPUT=' + original, '-DOUTPUT=' + xp, '-P', renderer]);
-    verify(xp, 1);
-
-    const actual = join(fixture, 'actual');
-    cmake(['-DINPUT=' + join(root, templates, 'new'), '-DOUTPUT=' + actual, '-P', renderer]);
-    verify(actual, 2);
+    verifyOriginal(xp);
 
     // Exercise renderer diagnostics directly, without a second build graph.
     const input = join(fixture, 'input');
@@ -66,7 +61,7 @@ try {
     cmake(args, /Incomplete template directory/);
     fs.writeFileSync(join(input, 'known.tpl'), 'fragment\n');
     cmake(args, /Unresolved template/);
-    console.log('C-VID XP and current outputs, LF and renderer diagnostics passed');
+    console.log('C-VID XP outputs, LF and renderer diagnostics passed');
 } finally {
     fs.rmSync(fixture, { recursive: true, force: true });
 }
