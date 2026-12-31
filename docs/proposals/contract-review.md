@@ -29,3 +29,28 @@ The review covers the nine approved groups against aeca4578. Search tracked C/H 
 6. Coverage. Independent support project, four slots, 145/145 in 9.87 s. Embedded L0 142, L1 75, L2 20 including desktop and native audio, checks 22. Both CPU profiles retained. All 259 passed in run-13983-16677, including the previously failing unchanged Window test.
 7. Efficiency. Final full technical wall 27.909 s versus prior 27.455 s. Configure 2.521, cached build 2.233, publish 0.939 and tests 19.643 including concurrent L0 6.466 and local 19.578 seconds. First attempt is excluded. No delivery speedup claimed.
 8. Consistency. Product presentation, command strings and cancellation have explicit contracts and focused assertions. Both destinations verified with unchanged INIs. SHA-256 host 7e1e831a4034af871ea26bec3360a20ab18749825955a3b41eb8123afa7958be and backend 112266effbf054aac92807ad9d6462e848884e87fed857bdc033d9788218fe39.
+
+## P10–P15 host review
+
+Owner approved host-only corrections on dcaa4476. Keep shared directories frozen and NXVM read-only. P10 narrows the pause callback. P11 reproduces loader diagnostics before correction. P12 measures isolated linkage before adoption. P13 covers independent options and failures. P14 probes service enforcement before changing it. P15 qualifies the final tree.
+
+### P11 and P12 experiments
+
+The real x86 loader was exercised with controlled Win32 success results because creating symlinks was unavailable. With last error seeded to 193, both a reparse flag and a mismatched loaded path produced a false bitness hint. Both now report 5. A failed comparison keeps the API error. Missing and malformed images still report 2 and 193, and the fixture returns 37. The integration check now requires those two system diagnostics. A dual-width caller may supply OTHER_BACKEND. SoftPC does not supply it or claim that coverage.
+
+Removing the Session library lost the real pause selector. Replacing it reduced median presentation link time from 206.1 to 165.45 ms over six samples per variant (192.7–221.9 and 153.0–171.6 ms), but would duplicate behavior or introduce test state. Retain real dispatch. Instead, identical object bytes across host and test builds allowed reuse. Four isolated cold compile rounds excluding the first gave median redundant costs of 830.4 and 895.5 ms for Product, 328.1 for Config and 167.1 for Storage. Two object targets and the existing Storage archive linked all four consumers. The remaining four backend fixture variants exercise distinct loader contracts.
+
+### P14 service checks
+
+Isolated mutations of real image copies and link maps passed before correction. Unknown name prefix, decorated name suffix and ordinal-only import now fail as undeclared services. A backslash path to private Lib code now fails the implementation check. Both unmodified service checks passed. The parser targets the repository toolchain's objdump import columns.
+
+## P15 eight areas
+
+1. Performance. No new runtime state. No change to successful launch policy. The cold estimate of 2.22 s is serial work saved, not elapsed delivery or guest speed. No guest performance claim.
+2. Complexity. Recounted all explicit C function bodies including pointer returns and exported fixture variants, excluding macro-generated bodies. One per body plus if, for, while, case, short-circuit and ternary operators. Production 21 functions, 111 to 112, peak 15. The loader distinguishes comparison errors from mismatches. Tests 15 to 16 functions, 77 to 84, peak 17. Extra choices exercise previously untested outcomes.
+3. Boundaries. The launch callback is the sole consumer of the private pause handler. The host owns loader rejection, backend policy remains external. No ABI or package changes.
+4. Size. Against dcaa4476, git diff --numstat for src/exe-nxvm C/H +14/-13, test/exe-nxvm C +70/-20, root and host CMake including checks +23/-15. No file split.
+5. Dependencies. Four host C files compile once each in compile_commands.json. Real Session, Monitor and KVM behavior retained. Both object targets added to DLL exclusions. Frozen shared trees and XP unchanged.
+6. Correspondence. Config tests exercise 512 and 513 pairs in memory. Presentation uses independent inputs, both startup policies, exact errors and handler retention. Loader and PE checks retain actual artifacts. Full run-10841-8652 passed 142 L0, 75 L1, 20 L2 (6 desktop and 2 native audio), 22 gates, both CPU profiles.
+7. Efficiency. First full passed in 37.574 s. Independent scaling and capture inputs replaced correlated values after review. Final full 25.189 s before Git, configure 1.890, cached build 1.504, publish 0.905, tests 18.753 s. No attribution of wall variation to compilation alone.
+8. Consistency. Host naming and original file layout retained. Both releases verified, INIs unchanged. SHA-256 host 85638421dd2944cb51456124bbcdd9b67792dfc8e0304dc8d7ef1e31a9cd5df0 and backend 5527c5b81a034c46b391d0890f3139e6771b313a31624e1934d9fbac09a9b77b.

@@ -6,6 +6,7 @@
 #include "lib/types/file_interface.h"
 #include "lib/types/text_interface.h"
 #include "lib/types/os_window_interface.h"
+#include "emulator/session/session_interface.h"
 #include "emulator/product/composition_interface.h"
 #include "emulator/product/monitor_interface.h"
 
@@ -52,7 +53,7 @@ static void exe_nxvm_start_guest(void *context, emulator_session_command_result 
         EMULATOR_PRODUCT_MONITOR_COMMAND_START, EMULATOR_SESSION_MACHINE_STOPPED, out);
 }
 
-lib_bool exe_nxvm_pause(void *context, emulator_session_machine_state state,
+static lib_bool exe_nxvm_pause(void *context, emulator_session_machine_state state,
     const lib_u8 *identifier, emulator_session_command_result *out)
 {
     if (lib_text_compare((const char *)identifier, "pause-toggle")) return LIB_FALSE;

@@ -118,6 +118,18 @@ static void exe_nxvm_test_invalid(void)
         if (i < 2) lib_test_assert(config.console_control == (lib_i32)i);
         lib_release(config.document);
     }
+    char entries[64u + EXE_NXVM_PAIR_CAPACITY * 16u] = "[common]\nbackend=x.dll\n[extension]\n";
+    lib_size used = lib_text_length(entries);
+    exe_nxvm_test_document = entries;
+    /* The section header occupies the first backend pair. */
+    for (lib_u32 i = 1; i <= EXE_NXVM_PAIR_CAPACITY; ++i) {
+        used += (lib_size)lib_c_snprintf(entries + used, sizeof(entries) - used, "k%u=x\n", i);
+        if (i + 1u < EXE_NXVM_PAIR_CAPACITY) continue;
+        lib_test_assert(exe_nxvm_config_load(&config, 1, argv) ==
+            (i < EXE_NXVM_PAIR_CAPACITY ? LIB_STATUS_OK : LIB_STATUS_LIMIT_EXCEEDED));
+        lib_test_assert(config.request.count == EXE_NXVM_PAIR_CAPACITY);
+        lib_release(config.document);
+    }
     exe_nxvm_test_document = LIB_NULL;
     lib_test_assert(exe_nxvm_config_load(&config, 1, argv) == LIB_STATUS_IO_ERROR);
     lib_test_assert(!config.document);

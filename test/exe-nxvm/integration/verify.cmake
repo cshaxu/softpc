@@ -1,6 +1,5 @@
 cmake_minimum_required(VERSION 4.4.1)
 
-# This graph's WORK is already inside the T616 per-width temporary tree.
 # Copy a host exactly once. Execute from another directory with a decoy.
 foreach(path IN ITEMS HOST BACKEND BAD_ABI OLD_LAYOUT NO_QUERY WORK)
     if(NOT IS_ABSOLUTE "${${path}}")
@@ -59,15 +58,16 @@ exe_nxvm_test_check(2 "unknown=7: unknown option")
 file(WRITE "${ini}" "[common]\nbackend=cwd/extension.dll\n")
 exe_nxvm_test_check(2 "backend=cwd/extension.dll: expected a DLL filename without a path")
 file(WRITE "${ini}" "${settings}")
-exe_nxvm_test_check(3 "cannot load")
+exe_nxvm_test_check(3 "cannot load [^\n]+Win32 2,")
 file(WRITE "${dll}" "not a PE image")
-exe_nxvm_test_check(3 "cannot load")
+exe_nxvm_test_check(3 "cannot load [^\n]+Win32 193,[^\n]+\nInvalid image or bitness mismatch")
 file(COPY_FILE "${NO_QUERY}" "${dll}")
 exe_nxvm_test_check(4 "incompatible backend")
 file(COPY_FILE "${OLD_LAYOUT}" "${dll}")
 exe_nxvm_test_check(4 "expected ABI 0[.]5[.]623[.]6")
 file(COPY_FILE "${BAD_ABI}" "${dll}")
 exe_nxvm_test_check(4 "incompatible backend")
+# A dual-width build can also supply a valid DLL of the other architecture.
 if(DEFINED OTHER_BACKEND)
     file(COPY_FILE "${OTHER_BACKEND}" "${dll}")
     exe_nxvm_test_check(3 "cannot load")
