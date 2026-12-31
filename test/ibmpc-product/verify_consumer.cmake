@@ -5,23 +5,15 @@ endif()
 file(MAKE_DIRECTORY "${PROBE_ROOT}")
 find_program(CMAKE_MAKE_PROGRAM ninja REQUIRED)
 
-# Build real providers with neither the PC composition sources nor Debug present.
-set(probe "${PROBE_ROOT}/hotkey-only")
+# Build real providers without enabling PC composition or Debug.
+set(probe "${PROBE_ROOT}/hotkey-project")
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/consumer.cmake")
-file(REMOVE_RECURSE "${probe}")
-file(MAKE_DIRECTORY "${probe}/ibmpc-product")
-foreach(path IN ITEMS CMakeLists.txt hotkey.c hotkey_interface.h hotkey_policy.c hotkey_policy_interface.h)
-    file(COPY "${CORPUS_ROOT}/${path}" DESTINATION "${probe}/ibmpc-product")
-endforeach()
-foreach(package IN ITEMS lib kvm emulator)
-    file(COPY "${CORPUS_ROOT}/../${package}" DESTINATION "${probe}")
-endforeach()
+lib_test_consumer_inputs(lib kvm emulator ibmpc-product/CMakeLists.txt
+    ibmpc-product/hotkey.c ibmpc-product/hotkey_interface.h ibmpc-product/hotkey_policy.c
+    ibmpc-product/hotkey_policy_interface.h)
 set(consumer_source [=[
 #include "ibmpc-product/hotkey_policy_interface.h"
 #include "lib/types/text_interface.h"
-#if __has_include("x86-debug/product/debug_interface.h") || __has_include("ibmpc-product/entry_interface.h")
-#error "Hotkey can see the excluded product"
-#endif
 static lib_bool submit(void *context, emulator_machine *machine,
     emulator_session_machine_state state, const char *id, emulator_session_command_result *out_result)
 {
@@ -61,8 +53,7 @@ cmake_minimum_required(VERSION 3.23)
 project(hotkey-only C)
 set(CMAKE_C_STANDARD 11)
 enable_testing()
-# Keep all headers out of the isolated Hotkey include path. Each check
-# has its own translation unit, Ninja dependencies and inspectable output.
+# Check each public header separately from the linked consumer.
 file(GLOB headers "${corpus}/*_interface.h")
 foreach(header IN LISTS headers)
     get_filename_component(name "${header}" NAME)
@@ -75,7 +66,7 @@ foreach(header IN LISTS headers)
 endforeach()
 add_custom_target(header-checks DEPENDS ${closures})
 set(IBMPC_PRODUCT_BUILD_COMMAND OFF)
-add_subdirectory(ibmpc-product)
+add_subdirectory("@shared_src@/ibmpc-product" ibmpc-product)
 add_executable(chords "${driver}")
 add_executable(actual actual.c)
 foreach(target IN ITEMS chords actual)
@@ -100,6 +91,7 @@ if(configure_consumer)
 endif()
 execute_process(COMMAND "${CMAKE_COMMAND}" --build "${bin}" --target chords actual header-checks --parallel 2
     COMMAND_ERROR_IS_FATAL ANY)
+lib_test_consumer_dependencies()
 # Inspect each compiler dependency closure even on a cache hit.
 file(GLOB headers "${CORPUS_ROOT}/*_interface.h")
 foreach(header IN LISTS headers)
@@ -132,7 +124,7 @@ execute_process(COMMAND "${CMAKE_CTEST_COMMAND}" --test-dir "${bin}"
     --output-on-failure --no-tests=error COMMAND_ERROR_IS_FATAL ANY)
 
 # Reconfigure the standalone registration hook on every invocation.
-file(WRITE "${PROBE_ROOT}/links.cmake" [=[
+lib_test_consumer_file("${PROBE_ROOT}" links.cmake [=[
 function(ibmpc_product_test_probe_links)
     include("${CMAKE_CURRENT_SOURCE_DIR}/../lib/support/verify_diagnostic.cmake")
     set(target ibmpc-product-test-command)

@@ -2,28 +2,28 @@
 
 ## Current Work
 
-S39 through S44 complete. S45 qualified, pending owner acceptance. T107 open. Shared components frozen.
+S39 through S44 complete. S45 P1 qualified at 237fe0be. P2 verified locally, pending acceptance. T107 open. Shared production remains frozen.
 
 ## M9 T107 S45 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner authorized S39 through S45 in order, including rule changes and conversion of both original INIs. |
-| Objective | Qualify both releases, old guests, shared imports and the final change ledger. |
+| Admission And Approval | Owner authorized S39 through S45 in order, including rule changes and conversion of both original INIs. Owner added P2 for public test I/O. |
+| Objective | Qualify both releases, old guests, shared imports and the final change ledger. P2 uses memory for non-filesystem unit inputs and outputs and reduces unnecessary file work. |
 | Non-goals | No new CPU, XP changes, peer edits, media writes or shared production edits. |
 | Reference Baseline | SoftPC 28711cc9 and read-only NXVM 48aafd0e55. |
 | Candidate Proposal | [Host migration](../proposals/host-migration.md) |
-| Files And ABI Surface | Product, host imports, tests, scripts, docs and release pair. ABI 0.5.620.7. |
+| Files And ABI Surface | Product, host imports, tests, scripts, docs and release pair. ABI 0.5.620.7. P2 covers public unit fixtures and test orchestration only. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Targeted checks per step, final full suite for the coordinated candidate. |
+| Verification | Targeted checks per step, final full suite for the coordinated candidate. P2 requires write tracing, negative controls, full coverage and eight-area review. |
 | Expected Markers | i386 pair, clean service maps, unchanged firmware and working guests. |
-| Asset Needs | Convert adjacent INIs once. Overlay only. Disposable build/host-import. |
+| Asset Needs | Convert adjacent INIs once. Overlay only. Disposable build/host-import. P2 keeps the existing test directories. |
 | Reporting Requirements | Eight areas, measured tests, change scope, failures and limitations. |
-| Stop Conditions | Stop on unexpected changes to user data or frozen code. |
+| Stop Conditions | Stop on unexpected changes to user data or frozen code. Preserve real filesystem and independent consumer coverage. |
 | Exit Criteria | Record focused proof, review final pair and verify main. |
-| Original Owner Request | 审计最新公共十组件看看是否可以原样导入 然后导入exe-nxum，并且开始按照你的路线适配实现重构。授权整轮推进并同步规范。现有的softpc.ini不用保留了，直接给我转换成新的nxvm.ini |
-| Similar-Issue Sweep | Inspect registrations, path and symbol owners, exports, loaders, stamps, configuration, packaging and service imports. |
+| Original Owner Request | 审计最新公共十组件看看是否可以原样导入 然后导入exe-nxum，并且开始按照你的路线适配实现重构。授权整轮推进并同步规范。现有的softpc.ini不用保留了，直接给我转换成新的nxvm.ini。P2 我的目标是：非文件系统的单元测试，输入输出应当使用内存而不是文件系统；文件系统的单元测试也应当删减不必要的文件读写。对；然后，文件系统的真实操作，全部使用ramdisk，不要写入我的真实本地磁盘。准入新P任务治理。后续修订：算了别搞RAM盘了，就和现在一致。真要验证单独编译的能力，为什么非要复制？不能直接原地测试？你把它改成这个方案 |
+| Similar-Issue Sweep | Inspect registrations, path and symbol owners, exports, loaders, stamps, configuration, packaging and service imports. P2 covers native files, CRT streams, verifier fixtures, CTest scratch and nested consumer builds. |
 
 Owner accepted and closed [S38](../history/M9-T107-S38-host-probe.md) at 28711cc9.
 

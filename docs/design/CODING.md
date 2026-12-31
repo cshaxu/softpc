@@ -193,12 +193,13 @@ It is excluded from Git. Publish one copy per target, including helpers,
 then replace the manifest. Validate inputs, coverage, commands and executable
 digests on reuse. A partial refresh cannot claim a larger scope.
 Only application programs are published. After the build and any required publication,
-selected L0 runs unchanged in the original CTest tree in parallel with
+selected L0 runs with four slots in the original CTest tree in parallel with
 App preparation and global checks. Only successful checks admit the App
 queue. Both branches must finish successfully before handoff. Each CTest
-tree has its own parallel budget. Application
+tree has its own parallel budget. Global checks and the application queue
+retain eight slots each. Application
 cases have private run directories. CTest admits L1 before L2 without a
-completion barrier. Keep eight slots, locks, multi-slot reservations and
+completion barrier. Keep locks, multi-slot reservations and
 timeouts. Verify application starts and exact JUnit membership per phase.
 
 For bounded changes Codex passes `--from OWNER` with the innermost

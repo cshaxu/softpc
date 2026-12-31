@@ -141,11 +141,11 @@ function mediaDigests(media) {
     return Object.fromEntries(media.map(file => [file, hash(file)]));
 }
 
-async function suite(name, directory, selected) {
+async function suite(name, directory, selected, slots = buildPreset.jobs) {
     const path = suffix => join(run, name + suffix);
     writeFileSync(path('.txt'), selected.join('\n') + '\n');
     const args = ['--test-dir', directory, '--tests-from-file', path('.txt'),
-        '-j', String(buildPreset.jobs), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
+        '-j', String(slots), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
     const options = { windowsHide: true, maxBuffer: 32 << 20 };
     const { stdout: output } = await execute('ctest.exe', args, options).catch(error => {
         writeFileSync(path('.log'), error.stdout || error.message);
@@ -170,7 +170,7 @@ async function tests(groups, published, raw) {
     assert.equal(shared.length + app.size, groups.unit.length + groups.integration.length, 'Incomplete plan');
     write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
     await runSuites(
-        async () => shared.length && stage('L0', () => suite('L0', tree, shared)),
+        async () => shared.length && stage('L0', () => suite('L0', tree, shared, 4)),
         async () => {
             await stage('prepare', () => prepare([...checks, ...jobs], run, report.product));
             await stage('checks', () => suite('checks', run, groups.checks));

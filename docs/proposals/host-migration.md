@@ -43,3 +43,35 @@ Both release directories matched by SHA-256. Host 6ac09c05205c7cee60f6b23b5d34fc
 - Correspondence. Host config and loader fixtures follow host ownership. Backend tests retain machine, monitor and package coverage. Negative checks reject host access to machine internals and reverse imports.
 - Efficiency. Cached passes 3.64 and 3.21 s, publication 2.03 s, tests 49.47 s, technical wall 67.16 s. Combined handoff for the coupled replacement.
 - Consistency. Matching source and test roots, owner prefixes and release checks at both destinations. Only the host displays its build stamp.
+
+## S45 P2 public unit I/O
+
+Owner admitted a follow-up at 237fe0be. The existing four-slot run produced 986 file creations per warm pass twice. Of these 969 were verifier and consumer work, 14 were native tests and three were CTest bookkeeping. Zero net new paths does not mean zero writes.
+
+Classify each operation by the contract under test. Supply non-filesystem unit data in memory. Keep actual path, locking, stream and import checks where necessary, eliminating duplicate setup. Owner withdrew the RAM disk requirement. Keep existing scratch locations. Keep production and guest media unchanged. Verify equivalent membership, failure cases and actual write locations, then review all eight quality areas before acceptance.
+
+The four independent consumer checks now configure minimal targets against the
+repository sources in place. Only their drivers, generated build descriptions
+and outputs live under the test build tree. Ninja records identify actual project
+dependencies, with separate checks for the assembler and Linear. Hotkey header
+probes and link maps remain independent. This checks real compiler and linker
+inputs, not whether a physically incomplete checkout configures. Missing input
+authorization and an explicitly forbidden Linear header both failed as expected.
+
+S45 P2 verification on Windows with four public slots
+
+- Full test run passed 217 units, 22 integration cases and 22 global checks in
+  65.46 s including preparation. After tightening the two debug leaf checks,
+  all 143 public cases passed again, including after removing the old copies.
+- ReadDirectoryChangesW creation events in two clean warm observations dropped
+  from 986 to 374 per run, directories from 148 to 62. Both runs removed 374
+  files, with no net paths added. Times were 10.67 and 9.68 s against 10.62 and
+  9.82 s previously. This measures directory events, not physical disk traffic.
+- The 97 native cases created 11 files excluding CTest, down from 14. Storage
+  read batching uses memory and failed lock probes no longer open real streams.
+  Real stream, path, snapshot, layout mutation and configure tests retain disk
+  access. In-memory ownership cases call the same rules as the file scanner.
+- No product or ABI changes. Shared test support owns dependency inspection,
+  each consumer declares its own providers. Test-only complexity increases
+  for dependency inspection and bounded memory reads. Existing suite membership,
+  owner boundaries and four-slot scheduling remain intact.
