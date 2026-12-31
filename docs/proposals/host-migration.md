@@ -140,3 +140,63 @@ cached access. They do not measure physical disk transfers.
   unchanged. EXE SHA-256 62CCE57802523667E16A2CF6E1881B046226FCB4FACE103B942375E0267B931A
   and DLL SHA-256 9213A9525693EAA686B6B2E843B4889D5401B12774B3C4FABFC1A144337294FF
   matched both destinations.
+
+## S45 P4 verifier review
+
+Freeze the ee99e7a2 inventory. Measure manifest input, independent consumer
+fingerprints, shared scanners, global checks, C-VID probes and delivery
+hashes, then check the final candidate. Keep independent processes and
+time-separated rechecks. Require equivalent valid and invalid cases, raw
+template identity and a full repository delivery. Retain the original where
+a candidate offers no net benefit. No product changes or persistent cache.
+
+### P4 delivery evidence
+
+1. The ten manifests cover 240 production-tree and 182 test-tree entries.
+   Content reads fell from 844 to 422. Check byte length against file size
+   and reject CR before hashing the string. The old checker accepted CRLF
+   with an updated file hash. The permanent negative case rejects it.
+   Isolated checks included LF, empty, semicolon, CR, NUL and changed bytes.
+2. Four consumer probes had 471 input paths, 256 distinct across processes.
+   Deduplication within each probe saves two Hotkey reads (2,102 bytes).
+   Retain independent tool and source checks. Restoring timestamps after
+   changing provider or tool bytes still invalidated the isolated probe.
+3. Emulator, IBMPC Product and x86-debug reuse complete recursive listings.
+   KVM's narrower list cannot substitute for portable tree discovery.
+   Ten manifests plus three scanners interleaved on identical inputs took
+   1.835/1.610/1.963 s before and 1.592/1.565/1.529 s after.
+4. Retain the standalone boundary scan. Combining reads and enumeration
+   took 2.678–3.002 s vs 2.584–2.615 s. Reusing include text also failed
+   to improve consistently. Inactive source coverage, compiler resolution
+   and document/configuration checks differ in scope.
+5. Link 34 read-only C-VID templates in the fixture. Copy all three
+   modified inputs, renderer and rule. Template copy bytes fell from
+   6,123,713 to 355,911. Isolated seconds were 8.443/8.990/9.168 before
+   and 7.744/8.305/8.876 after. Normal and forced EXDEV paths passed.
+   All 74 source hashes, mtimes and link counts matched after cleanup.
+   Output digests, no-op timestamps, regeneration, mutation, restoration,
+   renderer failures, unresolved macros and local storage checks remain.
+6. Delivery had 1,193 unique inputs in 1,193 paths. Removing existence
+   probes took 192 vs 182 ms median over five runs. Retain current checks
+   including rollback and drift detection across review, commit and push.
+7. Same 143 L0 tests at four slots, ee99e7a2 vs candidate. Warm seconds
+   8.46/7.93 vs 10.21/8.70/8.91 (first invalidation run 20.10 excluded).
+   Mean job reads 36,224 to 34,858 and 91.63 to 88.80 MB. Writes 5,377
+   to 5,381 and 3,301,260 to about 3,301,514 bytes. Job counters include
+   pipes and cached I/O. Directory observation counted 157 creates and
+   157 deletes on both sides. No physical disk or overall speedup claim.
+
+Full run-13067-25732 took 61.26 s before Git. Cached builds 3.360/3.245 s,
+dual publish 2.027 s with INIs unchanged. Tests 45.651 s including concurrent
+L0 143 in 11.072 s and gates 22 in 13.136 s, then App 96 in 32.455 s.
+All 217 unit, 22 integration and 22 gates passed including desktop 7 and
+native audio 3. Both locations matched nxvm32.exe
+F29DD9CF607A42A492530E339F7AC7D6AB1102D99A825EC78E6669D9123D5F9D
+and softpc32.dll
+A05D2012A41B7ED3250CD7646A5A72A90856CEB793E398D2A74797B4ABD116AC.
+
+Quality review covers the timings above, unchanged product CC, checker
+branch proxy 221 to 226 (file peak 33), unchanged component boundaries,
+18 script/manifest files +81/-37, no new dependency or persistent cache,
+matching source/test checks, isolated rejection of slower candidates and
+consistent manifest rules. No product C/H, ABI or XP template change.

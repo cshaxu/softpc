@@ -164,13 +164,21 @@ execute_process(COMMAND "${CMAKE_COMMAND}" -DEMULATOR_ROOT=${PROBE_ROOT}
 if(NOT result EQUAL 0)
     message(FATAL_ERROR "Legal Types vocabulary rejected: ${output}${error}")
 endif()
-file(WRITE "${PROBE_ROOT}/MANIFEST.sha256" "# sha256-manifest-v1\n")
-execute_process(COMMAND "${CMAKE_COMMAND}" -DEMULATOR_ROOT=${PROBE_ROOT}
-    -P "${EMULATOR_ROOT}/verify_manifest.cmake" RESULT_VARIABLE result
-    OUTPUT_VARIABLE output ERROR_VARIABLE error)
-if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "manifest missing path")
-    message(FATAL_ERROR "Manifest failed to reject unlisted corpus content")
-endif()
+function(emulator_test_manifest entries expected)
+    file(WRITE "${PROBE_ROOT}/MANIFEST.sha256" "# sha256-manifest-v1\n${entries}")
+    execute_process(COMMAND "${CMAKE_COMMAND}" "-DEMULATOR_ROOT=${PROBE_ROOT}"
+        -P "${EMULATOR_ROOT}/verify_manifest.cmake" RESULT_VARIABLE result
+        OUTPUT_VARIABLE output ERROR_VARIABLE error)
+    if(result EQUAL 0 OR NOT "${output}${error}" MATCHES "${expected}")
+        message(FATAL_ERROR "Expected ${expected}: ${output}${error}")
+    endif()
+endfunction()
+emulator_test_manifest("" "manifest missing path")
+# A matching raw digest must not hide CRLF normalization by file(READ).
+file(WRITE "${PROBE_ROOT}/machine/probe.c" "int value;\r\n")
+file(SHA256 "${PROBE_ROOT}/machine/probe.c" digest)
+string(TOUPPER "${digest}" digest)
+emulator_test_manifest("${digest}  machine/probe.c\n" "source must use LF")
 set(EMULATOR_TEST_ROOT "${PROBE_ROOT}")
 file(WRITE "${PROBE_ROOT}/machine/probe.c" "int clock = LIB_LINUX_CLOCK_MONOTONIC;")
 lib_test_verify("Platform implementation" include "${verifier}")

@@ -55,14 +55,31 @@ try {
     verify(xp, 1);
 
     // The clean build below also proves all 34 new template round trips.
-    for (const path of [templates + '/new', renderer, 'tools/cvid_sources.cmake'])
-        fs.cpSync(join(root, path), join(fixture, path), { recursive: true });
+    const input = join(fixture, templates, 'new');
+    const source = join(root, templates, 'new');
+    const sample = 'sevid016.c';
+    const broken = names[0] + '.in';
+    fs.mkdirSync(input, { recursive: true });
+    fs.mkdirSync(join(fixture, dirname(renderer)), { recursive: true });
+    // Only immutable inputs may share a file with the source tree.
+    for (const name of fs.readdirSync(source)) {
+        const from = join(source, name), to = join(input, name);
+        if (![sample + '.in', broken, 'frame.tpl'].includes(name)) {
+            try {
+                fs.linkSync(from, to);
+                continue;
+            } catch (error) {
+                if (!['EXDEV', 'EPERM', 'ENOSYS', 'ENOTSUP'].includes(error.code)) throw error;
+            }
+        }
+        fs.copyFileSync(from, to);
+    }
+    for (const path of [renderer, 'tools/cvid_sources.cmake'])
+        fs.copyFileSync(join(root, path), join(fixture, path));
     fs.writeFileSync(join(fixture, 'CMakeLists.txt'),
         'cmake_minimum_required(VERSION 3.23)\nproject(roundtrip NONE)\ninclude(tools/cvid_sources.cmake)\n');
     const build = join(fixture, 'build');
     const output = join(build, 'generated/cvidc');
-    const input = join(fixture, templates, 'new');
-    const sample = 'sevid016.c';
     const unit = join(input, sample + '.in');
     const file = join(output, sample);
     const restore = name => fs.writeFileSync(join(input, name), read(join(root, templates, 'new', name)));
@@ -87,7 +104,6 @@ try {
     fs.writeFileSync(tool, '\nmessage(FATAL_ERROR "renderer probe")\n');
     compile(/renderer probe/);
     fs.copyFileSync(join(root, renderer), tool);
-    const broken = names[0] + '.in';
     fs.appendFileSync(join(input, broken), '@unknown()@\n');
     compile(/Unresolved template/);
     restore(broken);
