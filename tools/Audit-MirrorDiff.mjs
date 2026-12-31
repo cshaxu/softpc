@@ -66,13 +66,13 @@ function templatePaths(left, right) {
 }
 
 function templateAudit(repo, peer) {
-    const base = 'src/mvdm-templates';
+    const base = 'src/dll-softpc/cvidc';
     const files = root => [...originalFiles(root)].sort();
-    const original = join(repo, base, 'original');
+    const original = join(repo, base, 'old');
     const current = join(repo, base, 'new');
     let reference = original;
     if (peer) {
-        const other = join(peer, base, 'original');
+        const other = join(peer, 'src/mvdm-templates/original/cvidc');
         const paths = files(original);
         if (JSON.stringify(paths) !== JSON.stringify(files(other)) ||
             paths.some(path => !readFileSync(join(original, path)).equals(readFileSync(join(other, path)))))
@@ -80,14 +80,14 @@ function templateAudit(repo, peer) {
         const renderer = 'tools/mvdm-templates/render.cmake';
         if (!readFileSync(join(repo, renderer)).equals(readFileSync(join(peer, renderer))))
             throw new Error('Different renderer');
-        reference = join(peer, base, 'new');
+        reference = join(peer, 'src/mvdm-templates/new/cvidc');
     }
     const total = { added: 0, deleted: 0, U0: 0, U3: 0 };
     const paths = templatePaths(reference, current);
     const rows = paths.map(path => {
         const left = join(reference, path), right = join(current, path);
         const a = readPeer(left), b = readPeer(right);
-        const row = { path, added: 0, deleted: 0, U0: 0, U3: 0 };
+        const row = { path: 'cvidc/' + path, added: 0, deleted: 0, U0: 0, U3: 0 };
         if (!a || !b) {
             const bytes = a ?? b;
             const lines = bytes.toString('latin1').split('\n').length - Number(!bytes.length || bytes.at(-1) === 10);
@@ -200,10 +200,10 @@ function selectedAudit(repo, originalRepo, work) {
         compare(path.slice(prefix.length), original, current,
             selectedBodies(original.toString('latin1'), current.toString('latin1')), header[0]);
     }
-    const base = join(repo, 'src/mvdm-templates');
-    const units = templatePaths(join(base, 'original'), join(base, 'new'));
-    for (const path of units) compare('templates/' + path,
-        readPeer(join(base, 'original', path)) ?? Buffer.alloc(0), readPeer(join(base, 'new', path)) ?? Buffer.alloc(0));
+    const base = join(repo, 'src/dll-softpc/cvidc');
+    const units = templatePaths(join(base, 'old'), join(base, 'new'));
+    for (const path of units) compare('templates/cvidc/' + path,
+        readPeer(join(base, 'old', path)) ?? Buffer.alloc(0), readPeer(join(base, 'new', path)) ?? Buffer.alloc(0));
     const totals = { paths: files.length, different: 0, U0: 0, U3: 0, added: 0, deleted: 0 };
     for (const row of files) {
         totals.different += Number(row.points.length > 0); totals.U0 += row.points.length;

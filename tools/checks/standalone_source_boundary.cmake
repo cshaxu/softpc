@@ -117,7 +117,7 @@ foreach(retired_root IN ITEMS mvdm vm compat)
 endforeach()
 file(GLOB product_entries RELATIVE "${SOFTPC_SOURCE_DIR}/src/dll-softpc"
     "${SOFTPC_SOURCE_DIR}/src/dll-softpc/*")
-if(NOT product_entries STREQUAL "compat;machine;product;sb_config_interface.h;softpc.new")
+if(NOT product_entries STREQUAL "compat;cvidc;machine;product;sb_config_interface.h;softpc.new")
     message(FATAL_ERROR "Unexpected App root layout: ${product_entries}")
 endif()
 foreach(app_source IN ITEMS

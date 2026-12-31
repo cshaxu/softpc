@@ -15,9 +15,9 @@ src/
       {bios,ccpu,cmos,devices,system}/
     machine/
       machine backend, driver, input, debug, snapshots and vm_interface.h
-  mvdm-templates/
-    original/cvidc/   XP reconstruction witness
-    new/cvidc/        build inputs for both guest CPU profiles
+    cvidc/
+      old/           XP reconstruction witness
+      new/           build inputs for both guest CPU profiles
   emulator/
     product/     neutral monitor, composition and session lifetime
     control/     cooked logical Console, line requests and output
