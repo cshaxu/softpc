@@ -912,14 +912,13 @@ foreach(target IN ITEMS dll-softpc-test-platform-failure-smoke dll-softpc-test-p
 endforeach()
 list(APPEND SOFTPC_TEST_TARGETS dll-softpc-test-platform-failure-spc386-smoke)
 add_executable(integration-dll-softpc-test-presentation-shutdown-smoke
-    test/integration/dll-softpc/presentation_shutdown_smoke.c)
+    test/integration/dll-softpc/presentation_shutdown_smoke.c src/exe-nxvm/product.c)
 target_include_directories(integration-dll-softpc-test-presentation-shutdown-smoke PRIVATE src src/dll-softpc
     src/dll-softpc/compat src/dll-softpc/product)
 get_target_property(shutdown_test_sources dll-softpc-product SOURCES)
-list(REMOVE_ITEM shutdown_test_sources $<TARGET_OBJECTS:dll-softpc-product-entry>)
 target_sources(integration-dll-softpc-test-presentation-shutdown-smoke PRIVATE ${shutdown_test_sources})
 target_link_libraries(integration-dll-softpc-test-presentation-shutdown-smoke PRIVATE dll-softpc-runtime
-    ${shutdown_test_links})
+    emulator-product ${shutdown_test_links})
 add_test(NAME "integration/dll-softpc/presentation_shutdown_smoke"
     COMMAND integration-dll-softpc-test-presentation-shutdown-smoke)
 set_tests_properties("integration/dll-softpc/presentation_shutdown_smoke" PROPERTIES LABELS "integration" TIMEOUT 10)

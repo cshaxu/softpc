@@ -10,7 +10,10 @@ borrows one synchronous launch request and links Class B and the XP machine.
 Firmware resources 101 through 103 are read from the backend image.
 The pinned host, ABI headers, service binding and host tests are synchronized
 as a unit outside the ten shared directories. No peer checkout is required.
-The host remains loaded for the lifetime of the process.
+The host remains loaded for the lifetime of the process. It owns the
+common display settings, presentation, startup prompt and Product run.
+The backend supplies the machine and synchronous policy callbacks.
+Replace the host and backend together when the launch ABI changes.
 
 Lib, KVM and Emulator form Class A. The Class B PC packages add x86-debug
 and ibmpc-product for debugging, commands, hotkeys and assembly.

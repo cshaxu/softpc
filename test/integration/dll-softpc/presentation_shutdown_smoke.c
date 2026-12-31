@@ -2,10 +2,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "emulator/session/presentation_interface.h"
-#include "ibmpc-product/entry_interface.h"
-#include "product/config_interface.h"
-#include "product/composed_machine_interface.h"
-#include "product/composed_ui_interface.h"
+#include "exe-nxvm/product_interface.h"
 
 #include <assert.h>
 #include "../../dll-softpc/fixture_floppy_interface.h"
@@ -143,37 +140,23 @@ lib_bool kvm_session_take_viewport(kvm_session *ui, lib_u64 source_identity,
 lib_status emulator_session_presentation_cancel_monitor_line(emulator_session_presentation *ui, lib_bool *out_completed)
 { (void)ui; (void)out_completed; assert(0); return LIB_STATUS_IO_ERROR; }
 
-static unsigned integration_dll_softpc_test_announcements;
-static void integration_dll_softpc_test_show_machine(const char *machine, lib_bool whp)
-{
-    assert(!lib_text_compare(machine, "test") && !whp);
-    ++integration_dll_softpc_test_announcements;
-}
-
 int main(void)
 {
     const char *path = "presentation-shutdown.img";
-    dll_softpc_product_startup_config config = {0};
-    ibmpc_product_definition definition = {0};
+    const nxvm_backend_pair pairs[] = {
+        {"softpc", "floppy_disk0", path}, {"softpc", "floppy_disk0_mode", "readonly"}
+    };
+    exe_nxvm_config config = {
+        .request = {.argc = 1, .directory = "./", .pairs = pairs, .count = 2},
+        .console_control = -1, .initial_full_screen = -1
+    };
 
     dll_softpc_test_blank_image(path, 512L);
-    lib_text_copy(config.floppy_path, path);
-    config.floppy_mode = LIB_STORAGE_MEDIUM_READONLY;
-    config.hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY;
-    definition.ui = dll_softpc_product_compose_ui(&config);
-    definition.name = "presentation-shutdown";
-    definition.banner = definition.name;
-    definition.build_timestamp = "fixture";
     for (integration_dll_softpc_test_scenario = INTEGRATION_DLL_SOFTPC_TEST_NORMAL_EXIT; integration_dll_softpc_test_scenario <= INTEGRATION_DLL_SOFTPC_TEST_DESTROY_ERROR; ++integration_dll_softpc_test_scenario) {
         integration_dll_softpc_test_requests = integration_dll_softpc_test_destroyed = integration_dll_softpc_test_reported = integration_dll_softpc_test_generations = integration_dll_softpc_test_states = 0u;
-        const nxvm_backend_product product = {.machine = "test", .show_machine = integration_dll_softpc_test_show_machine};
-        dll_softpc_product_binding binding = {.product = &product};
-        integration_dll_softpc_test_announcements = 0;
-        assert(dll_softpc_product_compose_machine(&config, &binding, &definition.machine) ==
-            LIB_STATUS_OK);
-        assert(definition.machine.machine && definition.machine.bind && definition.machine.destroy);
-        assert(ibmpc_product_run(&definition) == (integration_dll_softpc_test_scenario == INTEGRATION_DLL_SOFTPC_TEST_NORMAL_EXIT ? 0 : 1));
-        assert(integration_dll_softpc_test_announcements == 1u);
+        assert(exe_nxvm_product_launch(nxvm_backend_query(), &config, "fixture") ==
+            (integration_dll_softpc_test_scenario == INTEGRATION_DLL_SOFTPC_TEST_NORMAL_EXIT ? 0 : 1));
+        assert(!config.request.product);
         assert(integration_dll_softpc_test_destroyed == 1u && integration_dll_softpc_test_generations != 0u && integration_dll_softpc_test_states != 0u &&
             integration_dll_softpc_test_reported == (integration_dll_softpc_test_scenario == INTEGRATION_DLL_SOFTPC_TEST_CONSOLE_ERROR || integration_dll_softpc_test_scenario == INTEGRATION_DLL_SOFTPC_TEST_DELIVERY_ERROR));
     }

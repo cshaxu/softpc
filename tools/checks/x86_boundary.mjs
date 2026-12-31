@@ -365,7 +365,9 @@ export function checkBoundary({ root, key, files, commands }, release = true) {
             const host = /^(src|test)\/exe-nxvm\//.test(file);
             if (/^src\/nxvm_(backend|storage)_interface\.h$/.test(target) &&
                 !host && owner(file) !== 'dll-softpc/product') fail(token);
-            if (!host && target.startsWith('src/exe-nxvm/')) fail(token);
+            if (!host && target.startsWith('src/exe-nxvm/') &&
+                !(file === 'test/integration/dll-softpc/presentation_shutdown_smoke.c' &&
+                  target === 'src/exe-nxvm/product_interface.h')) fail(token);
             if (host && (target.startsWith(app) || /^src\/(ibmpc-product|x86-debug)\//.test(target))) fail(token);
             if (peerTest && !appTest.test(target) && !adapter.test(target) && owner(target) !== 'app-utils') {
                 if (target.startsWith(app)) fail(token + ' -> ' + target);

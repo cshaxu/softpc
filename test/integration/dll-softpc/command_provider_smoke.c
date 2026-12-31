@@ -911,8 +911,7 @@ static void integration_dll_softpc_test_check_inactive_commands(emulator_session
     assert(lib_text_compare(result.text, "Floppy inserted.\r\n") == 0);
     integration_dll_softpc_test_check_failed_session(provider);
     /* Exercise the actual composed provider, not a second hotkey dispatcher. */
-    assert(provider.context == &commands->monitor &&
-        provider.open == emulator_product_monitor_provider_open);
+    assert(provider.context == &commands->monitor && !provider.open);
     assert(provider.submit_line && provider.reject_line && provider.note_runtime);
     const char *keys[] = {"send-ctrl-alt-del", "send-alt-tab"};
     for (index = 0; index < sizeof(keys) / sizeof(keys[0]); ++index) {
@@ -956,7 +955,6 @@ int main(void)
     kvm_base_publisher publisher;
     emulator_machine *machine = NULL;
     ibmpc_product_context commands = { 0 };
-    ibmpc_product_extensions extensions = { 0 };
     emulator_session_command_provider provider = { 0 };
     emulator_session_command_result result = { 0 };
     emulator_machine_debug_lease lease;
@@ -979,8 +977,7 @@ int main(void)
     assert(emulator_machine_create(&driver, kvm_base_publisher_output(&publisher),
         &machine) == LIB_STATUS_OK);
     emulator_machine_set_state_sink(machine, integration_dll_softpc_test_note_state, &events);
-    assert(dll_softpc_product_configure_extensions(LIB_NULL,
-        &extensions) == LIB_STATUS_OK);
+    ibmpc_product_extensions extensions = dll_softpc_product_extensions();
     assert(ibmpc_product_initialize(&commands, machine,
         &extensions,
         &provider) == LIB_STATUS_OK);

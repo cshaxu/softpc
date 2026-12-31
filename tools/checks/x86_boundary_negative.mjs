@@ -103,6 +103,7 @@ const char *dll_softpc_machine_s = "\"/* // #include <compat/device.h>";
 `);
     reject('src/dll-softpc/machine/probe.c', '#include "nxvm_backend_interface.h"', /nxvm_backend_interface/);
     reject('src/dll-softpc/product/probe.c', '#include "exe-nxvm/config_interface.h"', /config_interface/);
+    reject('test/integration/dll-softpc/probe.c', '#include "exe-nxvm/product_interface.h"', /product_interface/);
     reject('src/exe-nxvm/probe.c', '#include "dll-softpc/machine/vm_interface.h"', /vm_interface/);
     write('src/lib/base/sync.h', 'void lib_base_signal(void);');
     reject('test/integration/dll-softpc/kvm_window_retirement_smoke.c',
@@ -373,9 +374,9 @@ const char *dll_softpc_machine_s = "\"/* // #include <compat/device.h>";
         ['dll-softpc/compat/probe.c', 'kvm/types/event_interface.h'],
         ['dll-softpc/product/probe.c', 'kvm/session/session_interface.h'],
         ['../test/integration/dll-softpc/probe.c', 'kvm/base/mailbox_interface.h'],
-        ['dll-softpc/product/config.c', 'ibmpc-product/ui_interface.h'],
+        ['dll-softpc/product/config.c', 'ibmpc-product/hotkey_interface.h'],
         ['dll-softpc/product/config.h', 'emulator/product/machine_interface.h'],
-        ['dll-softpc/product/config.c', 'dll-softpc/product/composed_ui_interface.h'],
+        ['dll-softpc/product/config.c', 'dll-softpc/product/composed_machine_interface.h'],
         ['dll-softpc/product/extensions_interface.h', 'ibmpc-product/entry_interface.h'],
         ['dll-softpc/product/config.c', 'compat/sb_resources.h'],
         ['dll-softpc/product/config.c', 'sb_resources.h'],

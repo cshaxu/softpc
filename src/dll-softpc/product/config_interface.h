@@ -12,11 +12,9 @@ typedef struct dll_softpc_product_startup_config {
     char serial_output_path[DLL_SOFTPC_PRODUCT_CONFIG_PATH_MAX];
     char printer_output_path[DLL_SOFTPC_PRODUCT_CONFIG_PATH_MAX];
     lib_u32 memory_bytes;
-    lib_bool console_control;
     lib_storage_medium_mode floppy_mode;
     lib_storage_medium_mode hard_disk_mode;
     lib_u8 sb_resources;
-    lib_bool initial_full_screen;
 } dll_softpc_product_startup_config;
 
 int dll_softpc_product_resolve_paths(dll_softpc_product_startup_config *config, const char *path);

@@ -4,6 +4,7 @@ endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_diagnostic.cmake")
 include("${CORPUS_ROOT}/verify_corpus.cmake")
 lib_test_forbidden_links(ibmpc_product_check_corpus "${CORPUS_ROOT}" "${PROBE_ROOT}/edges" "Forbidden ibmpc-product edge"
+    "target_link_libraries(ibmpc-product-entry PUBLIC emulator-product)"
     "target_link_libraries(ibmpc-product-floppy PRIVATE x86-debug-product)"
     "target_link_libraries(ibmpc-product-entry PUBLIC ibmpc-product-floppy)"
     "target_link_libraries(ibmpc-product INTERFACE kvm-session)"
@@ -67,7 +68,7 @@ foreach(pair IN ITEMS "floppy.c entry_interface.h" "command.c floppy_interface.h
         "hotkey_policy_interface.h extensions_interface.h" "floppy_interface.h hotkey_policy_interface.h"
         "command_extensions_interface.h hotkey_interface.h" "command_interface.h extensions_interface.h"
         "hotkey_policy.c command_interface.h" "extensions_interface.h entry_interface.h"
-        "ui_interface.h command_interface.h" "command.c entry_interface.h" "command_interface.h hotkey_interface.h")
+        "extensions_interface.h command_interface.h" "command.c entry_interface.h" "command_interface.h hotkey_interface.h")
     string(REPLACE " " ";" fields "${pair}")
     list(GET fields 0 source)
     list(GET fields 1 header)

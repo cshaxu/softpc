@@ -56,11 +56,9 @@ static lib_bool dll_softpc_product_extension_submit_snapshot(void *context,
     return LIB_TRUE;
 }
 
-lib_status dll_softpc_product_configure_extensions(const emulator_product_machine *machine,
-    ibmpc_product_extensions *out_extensions)
+ibmpc_product_extensions dll_softpc_product_extensions(void)
 {
-    (void)machine;
-    *out_extensions = (ibmpc_product_extensions){ .command = ibmpc_product_floppy };
-    out_extensions->command.submit_snapshot = dll_softpc_product_extension_submit_snapshot;
-    return LIB_STATUS_OK;
+    ibmpc_product_extensions extensions = { .command = ibmpc_product_floppy };
+    extensions.command.submit_snapshot = dll_softpc_product_extension_submit_snapshot;
+    return extensions;
 }

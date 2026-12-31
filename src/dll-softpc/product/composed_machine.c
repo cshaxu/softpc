@@ -13,8 +13,9 @@ static const char *dll_softpc_product_optional_path(const char *path)
 }
 
 lib_status dll_softpc_product_compose_machine(const dll_softpc_product_startup_config *config,
-    dll_softpc_product_binding *binding, emulator_product_machine *out_machine)
+    emulator_product_machine *out_machine)
 {
+    dll_softpc_machine_vm_driver *driver;
     lib_status status;
 
     if (config == LIB_NULL || out_machine == LIB_NULL)
@@ -29,10 +30,10 @@ lib_status dll_softpc_product_compose_machine(const dll_softpc_product_startup_c
         .serial_output_path = dll_softpc_product_optional_path(config->serial_output_path),
         .printer_output_path = dll_softpc_product_optional_path(config->printer_output_path),
         .sb_resources = config->sb_resources
-    }, &binding->driver);
+    }, &driver);
     if (status != LIB_STATUS_OK) return status;
-    out_machine->machine = binding;
-    dll_softpc_machine_vm_driver_describe(binding->driver, &out_machine->driver);
+    out_machine->machine = driver;
+    dll_softpc_machine_vm_driver_describe(driver, &out_machine->driver);
     out_machine->bind = dll_softpc_product_bind;
     out_machine->destroy = dll_softpc_product_destroy;
     return LIB_STATUS_OK;
@@ -40,13 +41,12 @@ lib_status dll_softpc_product_compose_machine(const dll_softpc_product_startup_c
 
 static lib_status dll_softpc_product_bind(void *machine, emulator_machine *emulator)
 {
-    const dll_softpc_product_binding *binding = machine;
-    if (emulator) binding->product->show_machine(binding->product->machine, LIB_FALSE);
+    (void)machine;
+    (void)emulator;
     return LIB_STATUS_OK;
 }
 
 static lib_status dll_softpc_product_destroy(void *machine)
 {
-    dll_softpc_product_binding *binding = machine;
-    return dll_softpc_machine_vm_destroy(binding->driver);
+    return dll_softpc_machine_vm_destroy(machine);
 }

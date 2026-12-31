@@ -3,7 +3,6 @@
 #include "lib/types/text_interface.h"
 #include "dll-softpc/product/config_interface.h"
 #include "dll-softpc/product/composed_machine_interface.h"
-#include "dll-softpc/product/composed_ui_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/base/process_interface.h"
 #include "lib/ini/ini_interface.h"
@@ -31,8 +30,7 @@ static int dll_softpc_product_test_load_input(dll_softpc_product_startup_config 
     char *cursor = document;
     const char *key, *value;
     nxvm_backend_pair pairs[16] = {{"other", "unknown", "ignored"}, {"softpc", NULL, NULL}};
-    nxvm_backend_request request = {.pairs = pairs, .count = 2,
-        .console_control = config->console_control, .initial_full_screen = config->initial_full_screen};
+    nxvm_backend_request request = {.pairs = pairs, .count = 2};
     lib_ini_kind kind;
     while ((kind = lib_ini_next(&cursor, &key, &value)) == LIB_INI_PAIR) {
         assert(request.count < 16);
@@ -47,7 +45,6 @@ int main(void)
 {
     dll_softpc_product_startup_config config = {
         .memory_bytes = 16u * 1024u * 1024u,
-        .console_control = 0,
         .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
         .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY
     };
@@ -86,9 +83,8 @@ int main(void)
         dll_softpc_product_test_input = profiles[i];
         assert(dll_softpc_product_test_load_input(&config) && config.sb_resources == 2 * i);
     }
-    dll_softpc_product_binding binding = {0};
     emulator_product_machine machine = { .machine = &config };
-    assert(dll_softpc_product_compose_machine(&config, &binding, &machine) == LIB_STATUS_IO_ERROR);
+    assert(dll_softpc_product_compose_machine(&config, &machine) == LIB_STATUS_IO_ERROR);
     assert(machine.machine == NULL);
     dll_softpc_product_test_input = "sb_port=220\n";
     assert(dll_softpc_product_test_load_input(&config) && config.sb_resources == 12);
@@ -100,10 +96,6 @@ int main(void)
     assert(!dll_softpc_product_test_load_input(&config));
     dll_softpc_product_test_input = "sb_dma=2\n";
     assert(!dll_softpc_product_test_load_input(&config));
-    ibmpc_product_ui_options ui;
-    assert(config.console_control == 0);
-    ui = dll_softpc_product_compose_ui(&config);
-    assert(ui.kvm.display == KVM_TYPES_SESSION_CONSOLE && !ui.kvm.window.full_screen && !ui.console_control);
     assert(config.floppy_mode == LIB_STORAGE_MEDIUM_READONLY);
     assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_READONLY);
     dll_softpc_product_test_input = "fixed_disk0=\"disk#one;two.img\"\n";
@@ -124,19 +116,10 @@ int main(void)
     assert(dll_softpc_product_test_load_input(&config));
     assert(config.floppy_mode == LIB_STORAGE_MEDIUM_DIRECT);
     assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_READONLY);
-    nxvm_backend_request request = {.console_control = 1, .initial_full_screen = 1};
-    assert(dll_softpc_product_load_startup_config(&request, &config));
-    ui = dll_softpc_product_compose_ui(&config);
-    assert(ui.kvm.display == KVM_TYPES_SESSION_WINDOW && ui.kvm.window.full_screen && ui.console_control);
-    request.initial_full_screen = 0;
-    assert(dll_softpc_product_load_startup_config(&request, &config));
-    ui = dll_softpc_product_compose_ui(&config);
-    assert(ui.kvm.display == KVM_TYPES_SESSION_CONSOLE && !ui.kvm.window.full_screen && ui.console_control);
-    request.initial_full_screen = 1;
-    request.console_control = 0;
-    assert(dll_softpc_product_load_startup_config(&request, &config));
-    ui = dll_softpc_product_compose_ui(&config);
-    assert(ui.kvm.display == KVM_TYPES_SESSION_WINDOW && ui.kvm.window.full_screen && !ui.console_control);
+    dll_softpc_product_test_input = "console_control=1";
+    assert(!dll_softpc_product_test_load_input(&config));
+    dll_softpc_product_test_input = "initial_full_screen=1";
+    assert(!dll_softpc_product_test_load_input(&config));
     dll_softpc_product_test_input = "memory_kib=16385";
     assert(!dll_softpc_product_test_load_input(&config));
     dll_softpc_product_test_input = "initial_full_screen=10";
@@ -170,9 +153,9 @@ int main(void)
     dll_softpc_product_test_input = "unknown=1";
     assert(!dll_softpc_product_test_load_input(&config));
     dll_softpc_product_startup_config paths = { .floppy_path = "disk.img" };
-    assert(dll_softpc_product_resolve_paths(&paths, "C:/test/nxvm.ini"));
+    assert(dll_softpc_product_resolve_paths(&paths, "C:/test/"));
     assert(lib_text_compare(paths.floppy_path, "C:/test/disk.img") == 0);
-    assert(dll_softpc_product_resolve_paths(&paths, "D:/else/nxvm.ini"));
+    assert(dll_softpc_product_resolve_paths(&paths, "D:/else/"));
     assert(lib_text_compare(paths.floppy_path, "C:/test/disk.img") == 0);
     paths.floppy_path[0] = 0;
     assert(dll_softpc_product_resolve_paths(&paths, "no-directory"));
@@ -202,7 +185,7 @@ int main(void)
     assert(lib_text_compare(config.floppy_path, "C:/\xe6\xb5\x8b\\\xe6\xb5\x8b.img") == 0);
     dll_softpc_product_test_input = "floppy_disk0=a.img\r\nfixed_disk0=b.img\nserial_output=c.log\rprinter_output=d.log";
     assert(dll_softpc_product_test_load_input(&config));
-    assert(dll_softpc_product_resolve_paths(&config, "C:/test\\disk/nxvm.ini"));
+    assert(dll_softpc_product_resolve_paths(&config, "C:/test\\disk/"));
     assert(lib_text_compare(config.floppy_path, "C:/test\\disk/a.img") == 0);
     assert(lib_text_compare(config.hard_disk_path, "C:/test\\disk/b.img") == 0);
     assert(lib_text_compare(config.serial_output_path, "C:/test\\disk/c.log") == 0);
@@ -210,7 +193,7 @@ int main(void)
     dll_softpc_product_test_input = "memory_kib=65536\nfixed_disk0_mode=readonly\n";
     assert(dll_softpc_product_test_load_input(&config));
     machine.driver.context = &config;
-    assert(dll_softpc_product_compose_machine(&config, &binding, &machine) == LIB_STATUS_NO_MEMORY);
+    assert(dll_softpc_product_compose_machine(&config, &machine) == LIB_STATUS_NO_MEMORY);
     assert(machine.driver.context == NULL);
     return 0;
 }

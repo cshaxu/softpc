@@ -552,3 +552,55 @@ Technical wall time 63.155 s. Two builds (21:33:01 and 21:33:05) took
 cases passed. Both destinations preserved INIs and matched SHA-256
 nxvm32.exe 3DB91403EE0039B20BF58E541808E585590877D0F9DC7824BD5864FA58788CF8
 and softpc32.dll 5C4AA9A4CF6DF6F0CFC8701B0FBF52850199F89F2CD18D84AFDC78A6D610F668.
+
+## S45 P13 host composition import
+
+Compare all ten shared roots, exe-nxvm and the ABI at NXVM T623 S6
+(7f074454db to 02a2b3b610). Import its product and host changes, keep
+local verifier improvements and reconcile manifests. Exercise the new
+host-owned configuration, SoftPC launch, teardown, error paths, service
+boundary and full suite. Keep NXVM read-only and preserve both INIs.
+
+### P13 results
+
+ABI 0.5.623.6 replaces 0.5.620.7. Deploy the pair together. Of 24
+upstream paths changed in scope, 19 match including one deletion.
+The two IBMPC Product verifiers and their manifests retain local
+in-memory checks. Host product.c uses the public os_window_interface.h
+instead of reaching into Lib Types Win32. Also synchronized the host
+test registration for presentation. No wholesale replacement of earlier
+local test I/O work. All shared production C/H match the S6 pin.
+
+The host owns common options, presentation and the first prompt.
+The DLL interprets only its section, resolves paths from the supplied
+directory and lends its command and hotkey contexts for synchronous run.
+The machine driver replaces the redundant binding wrapper. No extra
+thread, persistent state or dual ABI. The DLL drops four service imports.
+The host test verifies startup choices and the loader checks the banner.
+The shutdown integration driver alone may include the host product
+interface. It now exercises the real host and backend with display faults.
+The old command assertion expecting a DLL opener failed as expected,
+now checks its absence. The platform gate caught the private include.
+Both checks passed on rerun. No XP, firmware or user INI edits.
+
+Eight-area review: no runtime speed claim or new hot loop. Changed C/H
+lines 1022 to 1029 production and 2264 to 2266 tests. Raw decision tokens
+(if, while, for, case, logical operators, ternary) 160 to 170 and 321 to
+294 respectively, a branch proxy only. Host callbacks concentrate policy
+at one boundary. Removed duplicate UI options, startup and binding glue.
+Class B supplies commands without calling Product run. Tests follow
+the new owners. Full run-23935-13773 took 58.90 s including build 2.93,
+rebuild 2.82 and publication 2.00 s. All 262 passed (143 shared, 22 gates,
+97 app including seven desktop and three native audio). Host names and
+ABI match upstream. Both destinations matched SHA-256 for nxvm32.exe
+1893D0A13B273C2480A4D2388AABEDBA64723BC562D0E7091F2004194CAB2CE1
+and softpc32.dll
+D60FE6A773D3462E558C7E4E8B76A29546A9CB66A962BBFC65C244EFE0DB6E2C.
+
+Staging the two removed headers changed the indexed verification input
+list. Review rejected reuse of the first run. Final run-24343-13835
+passed 262/262 in 57.48 s (L0 9.01 s, checks 11.63 s, app 32.12 s,
+75 local units and 22 integrations). Final publication SHA-256 in both
+directories for nxvm32.exe and softpc32.dll respectively:
+68A798FE7A9D765F9475117E1C065BF57A28DAE32DFD94432C6CF77D94786C6D
+and 3842D2E742305F7F2CED8245C4AAE1C57D2EB72DB873102DF51860A73C70B065.

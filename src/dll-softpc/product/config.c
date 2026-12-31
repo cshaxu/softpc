@@ -54,8 +54,6 @@ static int dll_softpc_product_apply_setting(dll_softpc_product_startup_config *c
 int dll_softpc_product_load_startup_config(const nxvm_backend_request *request,
     dll_softpc_product_startup_config *config)
 {
-    config->console_control = request->console_control == 1;
-    config->initial_full_screen = request->initial_full_screen == 1;
     for (lib_size i = 0; i < request->count; ++i) {
         const nxvm_backend_pair *pair = &request->pairs[i];
         if (pair->key && !lib_text_compare(pair->section, "softpc") &&
