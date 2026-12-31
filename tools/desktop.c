@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <wchar.h>
 
 static int desktop_error(const char *operation)
@@ -47,11 +48,17 @@ int main(int argc, char **argv)
     startup.cb = sizeof(startup);
     startup.lpDesktop = name;
     startup.dwFlags = STARTF_USESTDHANDLES;
+    DWORD flags = CREATE_NO_WINDOW;
+    if (argc == 3 && strcmp(argv[2], "--private-console") == 0) {
+        flags = CREATE_NEW_CONSOLE;
+        startup.dwFlags |= STARTF_USESHOWWINDOW;
+        startup.wShowWindow = SW_HIDE;
+    }
     startup.hStdInput = GetStdHandle(STD_INPUT_HANDLE);
     startup.hStdOutput = GetStdHandle(STD_OUTPUT_HANDLE);
     startup.hStdError = GetStdHandle(STD_ERROR_HANDLE);
     PROCESS_INFORMATION child;
-    if (!CreateProcessW(NULL, command, NULL, NULL, TRUE, CREATE_NO_WINDOW, NULL, NULL, &startup, &child))
+    if (!CreateProcessW(NULL, command, NULL, NULL, TRUE, flags, NULL, NULL, &startup, &child))
         return desktop_error("CreateProcess");
     free(command);
     CloseHandle(child.hThread);

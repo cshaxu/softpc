@@ -30,7 +30,7 @@ const adapter = /^(?:src|test)\/(lib\/ini|emulator\/snapshot)\//;
 // layers access to Machine. A probe is private to its provider and driver.
 const appTest = /^test\/(integration\/)?app-softpc\//;
 const hostDrivers = new Map([
-    ['test/lib/console-broker/display_interface.h', /^(lib|kvm)_console_broker_display$/],
+    ['test/lib/console-broker/display_interface.h', /^(win32\/lib|kvm)_console_broker_display$/],
     ['test/lib/window/desktop_interface.h', /^kvm_(frontend|window_modal)$/],
     ['test/kvm/fixtures/window_frame_interface.h', /^kvm_window_(modal|retirement)$/],
     ['test/kvm/window/retirement_interface.h', /^kvm_window_retirement$/],
@@ -68,7 +68,7 @@ function allowed(file, token, target) {
         if (!target.endsWith('_interface.h')) return dirname(file) === dirname(target);
         return fixtureUsers.get(target.replace(appTest, '$1'))?.test(file.replace(appTest, '$1'));
     }
-    const driver = /^test\/integration\/app-softpc\/(\w+)_smoke\.c$/.exec(file);
+    const driver = /^test\/integration\/app-softpc\/((?:win32\/)?\w+)_smoke\.c$/.exec(file);
     if (driver && hostDrivers.get(target)?.test(driver[1])) return true;
     const service = adapter.exec(target)?.[1];
     if (service) return adapter.exec(file)?.[1] === service ||

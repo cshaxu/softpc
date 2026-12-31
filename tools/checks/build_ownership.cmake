@@ -76,6 +76,8 @@ function(softpc_check_test_input target path)
     set(allowed_integration-app-softpc-test-kvm-window-modal-smoke test/lib/window/win32/desktop.c)
     set(allowed_integration-app-softpc-test-kvm-window-retirement-smoke
         test/lib/window/win32/retirement.c test/kvm/window/retirement.c)
+    set(allowed_integration-app-softpc-test-lib-console-broker-display-smoke
+        test/integration/app-softpc/win32/lib_console_broker_display_smoke.c)
     set(allowed_integration-app-softpc-test-package-smoke test/integration/app-softpc/win32/package_smoke.c)
     set(allowed_integration-app-softpc-test-sb-midi-native-smoke test/integration/app-softpc/win32/sb_midi_native_smoke.c)
     set(allowed_app-softpc-test-pcm test/app-softpc/fixture_pcm.c)

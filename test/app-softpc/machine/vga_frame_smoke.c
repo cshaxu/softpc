@@ -256,6 +256,21 @@ static void app_softpc_machine_test_verify_panning_pixels(void)
     extensions_controller.ram_bank_select.as_bfld.counter_bank_enable = saved_bank;
 }
 
+static lib_size app_softpc_machine_test_first_ega_difference(const unsigned char *expected,
+    const unsigned char *actual, lib_size size)
+{
+    lib_size p = 0;
+    while (size - p >= sizeof(lib_u32)) {
+        lib_u32 left, right;
+        lib_memory_copy(&left, expected + p, sizeof(left));
+        lib_memory_copy(&right, actual + p, sizeof(right));
+        if (left != right) break;
+        p += sizeof(left);
+    }
+    while (p < size && expected[p] == actual[p]) ++p;
+    return p;
+}
+
 static void app_softpc_machine_test_verify_ega_dirty_alignment(void)
 {
     static const struct {
@@ -276,11 +291,15 @@ static void app_softpc_machine_test_verify_ega_dirty_alignment(void)
     app_softpc_compat_test_painter painter = app_softpc_compat_test_current_painter();
     unsigned char *surface = painter.pixels;
     lib_size size = (lib_size)painter.width * painter.height;
+    const lib_size active = (lib_size)painter.width * 4;
     unsigned char *complete = lib_allocate(size);
     int offset, i, stride, split, bank, scale, pan;
     int saved_split = EGA_GRAPH.screen_split.as_word;
     int saved_bank = extensions_controller.ram_bank_select.as_bfld.counter_bank_enable;
     assert(complete != NULL);
+    /* Keep independent guards beyond the four painted rows, including sparse updates. */
+    lib_memory_set(complete, 0xa5, size);
+    lib_memory_set(surface, 0xa5, size);
     set_pc_pix_height(1);
     set_char_height(1);
     set_screen_height(3);
@@ -316,7 +335,7 @@ static void app_softpc_machine_test_verify_ega_dirty_alignment(void)
         set_screen_split(cut * scale - 1 + (split == 3 && scale == 2 && (offset & 1)));
         set_screen_start(origin);
         /* Independent row/address oracle, still using the real painter. */
-        lib_memory_set(surface, 0xa5, size);
+        lib_memory_set(surface, 0xa5, active);
         for (i = 0; i < 4; ++i) {
             int address = (split % 2 && i >= cut ? (i - cut) * stride :
                 origin + i * stride) % plane_limit;
@@ -327,14 +346,16 @@ static void app_softpc_machine_test_verify_ega_dirty_alignment(void)
             if (first < columns)
                 (*paint_screen)(0, first * 8, i, columns - first, 1);
         }
-        lib_memory_copy(complete, surface, size);
-        lib_memory_set(surface, 0xa5, size);
+        lib_memory_copy(complete, surface, active);
+        lib_memory_set(surface, 0xa5, active);
         lib_memory_set(video_copy, 1, 0x8000);
         setVideodirty_total(20001);
         update();
-        if (lib_memory_compare(complete, surface, size) != 0)
-            fprintf(stderr, "EGA full/oracle mismatch route %d stride %d residue %d\n", split, stride, offset);
-        assert(lib_memory_compare(complete, surface, size) == 0);
+        lib_size p = app_softpc_machine_test_first_ega_difference(complete, surface, size);
+        if (p != size)
+            fprintf(stderr, "EGA full/oracle mismatch route %d stride %d residue %d, pixel %zu\n",
+                split, stride, offset, p);
+        assert(p == size);
         if (!pan && !bank && split == 1 && scale == 1 && stride == 80 && !offset) {
             /* Register-only changes must repaint even when VRAM is clean. */
             struct attribute_controller previous = attribute_controller;
@@ -361,19 +382,18 @@ static void app_softpc_machine_test_verify_ega_dirty_alignment(void)
                     split, stride, offset, address);
             assert(video_copy[address >> 2] == 0);
         }
-        lib_memory_set(surface, 0xa5, size);
+        lib_memory_set(surface, 0xa5, active);
         lib_memory_set(video_copy, 1, 0x8000);
         setVideodirty_low(0);
         setVideodirty_high(0x7fff);
         setVideodirty_total(1);
         update();
-        if (lib_memory_compare(complete, surface, size) != 0) {
-            lib_size p = 0;
-            while (complete[p] == surface[p]) ++p;
+        p = app_softpc_machine_test_first_ega_difference(complete, surface, size);
+        if (p != size) {
             fprintf(stderr, "EGA dirty/full mismatch route %d stride %d residue %d, pixel %zu: %u/%u, height %d\n",
                 split, stride, offset, p, complete[p], surface[p], get_screen_height());
         }
-        assert(lib_memory_compare(complete, surface, size) == 0);
+        assert(p == size);
         /* A lone terminal group must not disappear through floor division;
            nor may clearing a shared row mark lose its next-row coverage. */
         const int probes[] = {0, 13, columns - 1};
@@ -392,13 +412,14 @@ static void app_softpc_machine_test_verify_ega_dirty_alignment(void)
                 fprintf(stderr, "EGA uncleared sparse mark route %d stride %d residue %d address %d\n",
                     split, stride, offset, address);
             assert(video_copy[address >> 2] == 0);
-            lib_memory_copy(complete, surface, size);
+            lib_memory_copy(complete, surface, active);
             setVideodirty_total(20001);
             update();
-            if (lib_memory_compare(complete, surface, size) != 0)
-                fprintf(stderr, "EGA sparse/full mismatch route %d stride %d residue %d address %d\n",
-                    split, stride, offset, address);
-            assert(lib_memory_compare(complete, surface, size) == 0);
+            p = app_softpc_machine_test_first_ega_difference(complete, surface, size);
+            if (p != size)
+                fprintf(stderr, "EGA sparse/full mismatch route %d stride %d residue %d address %d, pixel %zu\n",
+                    split, stride, offset, address, p);
+            assert(p == size);
         }
     }
     }

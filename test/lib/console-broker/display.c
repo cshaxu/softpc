@@ -98,7 +98,7 @@ void lib_console_broker_test_display_check(void)
     lib_console_cell cells[80u * 50u] = {0};
     lib_console_text_frame frame = {.stride=80u, .capacity=80u*50u,
         .cells = cells};
-    lib_console_test_display_open();
+    /* The integration driver supplies an exclusive hidden console. */
     lib_test_assert(lib_console_create(&cooked) == 0);
     for (lib_console_test_display_probe.fail_mutex = 1; lib_console_test_display_probe.fail_mutex <= 2; ++lib_console_test_display_probe.fail_mutex) {
         lib_console_broker *failed = LIB_NULL;

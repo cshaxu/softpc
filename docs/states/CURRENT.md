@@ -2,27 +2,27 @@
 
 ## Current Work
 
-T107 S51 P1 investigation complete for owner review. No implementation.
+T107 S51 P2 through P5 verified for owner review. Public packages refrozen.
 
 ## M9 T107 S51 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S50 and admitted parallel isolated research. |
-| Objective | Attribute the private desktop Broker outlier and VGA dirty alignment cost. |
-| Non-goals | No implementation or publication. Freeze production, all public packages and the XP mirror. |
+| Admission And Approval | Owner approved P1 publication and P2 through P5 with four slots and private desktops. |
+| Objective | P2 independent VGA oracle, P3 owned console, P4 regressions, P5 small and full delivery. |
+| Non-goals | Freeze production and XP. Only required public test fixtures and manifests may change. |
 | Reference Baseline | a18a9c42, S50 full 254/254. |
 | Candidate Proposal | [Desktop and VGA timing](../proposals/desktop-vga-costs.md) |
-| Files And ABI Surface | Task records only. No ABI change. |
+| Files And ABI Surface | VGA test, isolated desktop launch, Broker fixture and wiring. No product ABI change. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Isolated observations on private desktops and both VGA profiles. Documentation gates. |
+| Verification | Private desktop trials, both VGA profiles and injected failures. Small 234/234 and full 254/254. |
 | Expected Markers | Passing assertions, phase timings and cost attribution. |
-| Asset Needs | Coordinator owns build/s51-broker and build/s51-vga. Four slots maximum, 120 s inactivity stop per probe, 2 GiB scratch limit. |
+| Asset Needs | Coordinator owns build/s51-check and qualification runs. Four slots maximum, 120 s inactivity stop per probe, 2 GiB scratch limit. |
 | Reporting Requirements | Separate measured causes, uncertainty and potential savings. |
 | Stop Conditions | Fixture failure, changed baseline, or invalid measurement. |
-| Exit Criteria | Present workload evidence and recommendations for both cases. |
-| Original Owner Request | 好，验收通过，收口S50，准入T107 S51，采用多agent并行调查Console Broker偶发5秒异常和VGA脏区对齐验证的计算成本，保持生产代码、公共十二目录和XP镜像冻结，先隔离实测，找到确切原因，给我完整的调查报告和优化建议，暂不实施。 |
+| Exit Criteria | Measure both tiers by stage, review eight areas and verify remote delivery. |
+| Original Owner Request | 好，验收通过，收口S50，准入T107 S51，采用多agent并行调查Console Broker偶发5秒异常和VGA脏区对齐验证的计算成本，保持生产代码、公共十二目录和XP镜像冻结，先隔离实测，找到确切原因，给我完整的调查报告和优化建议，暂不实施。随后批准 P2 至 P5，公共十二目录仅解冻必要的测试夹具及清单，实测小全套和大全套各阶段槽秒及墙钟耗时。 |
 | Similar-Issue Sweep | Separate supervisor, console and test work. Compare full and dirty routes on both CPUs. |
 
 Owner accepted and closed [S50](../history/M9-T107-S50-local-test-costs.md) at a18a9c42.

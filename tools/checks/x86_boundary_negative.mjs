@@ -43,6 +43,9 @@ try {
     write('test/app-softpc/machine/frame.c', '#include <kvm/base/window_frame_interface.h>');
     write('test/integration/app-softpc/display.c', '#include <kvm/base/publisher_interface.h>');
     write('test/lib/window/desktop_interface.h', '');
+    write('test/lib/console-broker/display_interface.h', '');
+    write('test/integration/app-softpc/win32/lib_console_broker_display_smoke.c',
+        '#include "../../../lib/console-broker/display_interface.h"');
     write('test/integration/app-softpc/kvm_frontend_smoke.c',
         '#include "../../lib/window/desktop_interface.h"\n#include "kvm/session/session_interface.h"');
     write('src/app-softpc/compat/device.h', '/* private */\n');
@@ -117,6 +120,8 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
     reject('test/exe-nxvm/probe.c', '#include "x86-debug/product/debug_interface.h"', /debug_interface/);
     reject('test/exe-nxvm/probe.c', '#include "ibmpc-product/entry_interface.h"', /entry_interface/);
     write('src/lib/base/sync.h', 'void lib_base_signal(void);');
+    reject('test/integration/app-softpc/win32/kvm_console_broker_display_smoke.c',
+        '#include "../../../lib/console-broker/display_interface.h"', /display_interface/);
     reject('test/integration/app-softpc/kvm_window_retirement_smoke.c',
         '#include "../../lib/window/desktop_interface.h"', /desktop_interface/);
     reject('test/integration/app-softpc/kvm_frontend_extra_smoke.c',

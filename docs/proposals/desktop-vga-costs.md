@@ -53,3 +53,42 @@ The combined change saves 6.995 slot seconds across the two tests. No independen
 ## Review boundary
 
 Keep setup in the test harness, comparisons in the VGA test and existing production ownership intact. No new runtime state, ABI, dependencies, permanent code or complexity. Both CPU variants follow the same path. Preserve the negative injection as adoption evidence and exercise the actual test assertion on a failing candidate before merging. Recheck both suite sizes and handle cleanup after any approved implementation.
+
+## P2 through P5 delivery
+
+The owner approved both changes after P1. Baseline 7a3771cd. Production and XP remain frozen. Public scope was limited to the Broker test fixture and its manifest, now frozen again.
+
+1. Performance. The P2 test preserves full equality using independent padding. P3 moves private console creation to the isolated launcher for the Lib display case only. In P4 the registered binaries in separate working directories took 3.583 and 3.554 s for SPC486 and SPC386 alongside 20/20 Lib display passes at 424/444/522 ms minimum/median/maximum. No guest performance change is claimed.
+2. Complexity. Same lexical count as S50 on four C files, one per function plus branches, ternaries and logical operators. 55 to 56 functions, 469 to 480 decisions including bases, peak 38 to 37. The first-difference search adds five, replacing a diagnostic loop. Launcher adds two and the native driver five to require explicit mode and an exclusive native console before any writes.
+3. Ownership. Desktop supervisor owns creation, job cleanup and the message pump. The native integration driver verifies ownership. The Broker fixture retains display, input, handle, failure and restoration checks. KVM still allocates for its own monitor fixture. One focused KVM run took 7.812 s and full took 1.431 s. Investigate that remaining path separately before changing its startup.
+4. Simplicity. Zero production edits. Test C +55/-25 including the driver relocation, launcher +8/-1. One comparison result per site, no persistent state. No new executable, timeout, wait or polling. The fixture no longer allocates a second console for the Lib test.
+5. Dependencies. Only the Win32 driver needs native process ownership APIs. The build and include gates name that driver explicitly and reject a misplaced KVM driver. Other desktop commands, locks and time limits stay intact.
+6. Correspondence. Injecting a one-bit change at byte 3200 via compiler stdin failed both CPU variants at the sparse assertion with pixel 3200. The first manual simultaneous run mistakenly shared one directory and the same softpc-original-dib-smoke.img. SPC386 failed at reset before the matrix. Correcting the probe to match registered per-test directories passed both. Direct invocation with no flag, flag without an eligible console, and launcher without flag each returned 125 before use. KVM monitor restoration passed.
+7. Execution. Global scope, forced repository checks, four single-slot workers, private desktops. S50 timing method, deduplicated Ninja intervals plus configure, serial inventory and preparation plus check times, JUnit slots and streamed CTest local spans. Both tiers use one final Git handoff. No disabled or skipped cases.
+8. Symmetry. Both CPU profiles share the same test and fault check. Lib and KVM retain the shared fixture object. Only the authorized Lib driver requests a private console at process creation.
+
+| Stage | Small count | Slot s | Wall s | Full count | Slot s | Wall s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Configure and build | 8 | 4.872 | 3.550 | 8 | 6.419 | 4.895 |
+| Inventory, prepare and checks | 19 | 17.206 | 5.859 | 19 | 17.305 | 5.540 |
+| L0 | 142 | 22.153 | 5.951 | 142 | 19.370 | 5.152 |
+| L1 | 73 | 15.716 | 4.362 | 73 | 15.874 | 5.673 |
+| L2 | 0 | 0 | 0 | 20 | 39.565 | 16.874 |
+
+Small run-1802-8431 passed 234/234 in 22.762 s. Full run-1907-24700 passed 254/254 in 38.113 s including six desktop and two native audio cases. Local L1 and L2 overlap, with 19.326 s for the combined supervisor. Technical wall includes preflight, packaging, dual publication (0.869 and 0.902 s) and recheck before Git. Full VGA cases took 3.468 and 3.429 s. Lib display took 0.573 s. Compare with the [S50 measurements](../history/M9-T107-S50-local-test-costs.md#p14-review) as individual samples.
+
+Input SHA-256 f93a0709f20e1ad8ebc23e5c71e20b8269b82f060c251b2c72e71bd575dd96cb matched across runs. First full host fabd2e88193f7009d73a117629953aa10c3332fb8fdfc245bdc2a831837ec7ac and DLL 2d1d31758bb56de45972684fe0c4c37b7dee324eb86f8c189ba068dd73f94e90 verified at both destinations with fresh timestamps. Both INIs and the guest image were preserved.
+
+## Final staged qualification
+
+The first review rejected the changed input list after staging the driver relocation. Recomputing the original digest with just the deleted path and missing-file marker restored reproduced the first digest exactly. Repeated both scopes with the final indexed paths. No test source changed between measurements.
+
+| Stage | Small slot s | Small wall s | Full slot s | Full wall s |
+| --- | ---: | ---: | ---: | ---: |
+| Configure and build | 5.255 | 3.929 | 4.881 | 3.596 |
+| Inventory, prepare and checks | 16.087 | 5.142 | 15.729 | 5.011 |
+| L0 | 18.925 | 5.050 | 18.164 | 4.825 |
+| L1 | 15.270 | 3.922 | 14.081 | 4.925 |
+| L2 | 0 | 0 | 38.665 | 16.523 |
+
+Small run-2201-9017 passed 234/234 in 20.879 s. Full run-2269-5357 passed 254/254 in 35.278 s. Publication took 0.871 and 0.935 s. Full local supervisor took 18.837 s. Lib Broker took 0.437 s and KVM Broker 1.431 s. VGA SPC486 and SPC386 took 2.866 and 2.833 s. Both scopes used 737e869380ec2286143bcc8824c2e257edfca29b90ff6d93de47871aac6d1a06. Both destinations verified host ba87f0b89290c9b5a0d3ae91c327658b395d08cd6e011814ec9cef5ea2b25be1 and DLL d38d8283f4815036f52581bab96e863a931ff20461426be593bbdad2aed69c38 stamped Dec 31 2026 15:36:36 with configuration and media preserved.
