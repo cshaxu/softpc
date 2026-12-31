@@ -64,10 +64,17 @@ function(x86_debug_test_probe_links)
     lib_test_verify("product -> lib/base" lib_test_verify_registration x86-debug)
     set_property(TARGET ${product} PROPERTY LINK_LIBRARIES "${original}")
     target_link_libraries(${target} PRIVATE emulator-machine)
-    lib_test_verify("xasm32 -> emulator/machine" lib_test_verify_registration x86-debug)
+    # Exercise real rejection before generating a malformed build graph.
+    message(STATUS "Checking forbidden test edge")
+    lib_test_verify_registration(x86-debug)
 endfunction()
 cmake_language(DEFER CALL x86_debug_test_probe_links)
 ]=])
 execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${CMAKE_CURRENT_LIST_DIR}"
     -B "${PROBE_ROOT}/links" "-DCMAKE_C_COMPILER=${compiler}"
-    "-DCMAKE_PROJECT_INCLUDE=${PROBE_ROOT}/links.cmake" COMMAND_ERROR_IS_FATAL ANY)
+    "-DCMAKE_PROJECT_INCLUDE=${PROBE_ROOT}/links.cmake"
+    RESULT_VARIABLE result OUTPUT_VARIABLE log ERROR_VARIABLE error)
+if(result EQUAL 0 OR NOT log MATCHES "Checking forbidden test edge" OR
+   NOT error MATCHES "Forbidden x86-debug edge: xasm32 -> emulator/machine")
+    message(FATAL_ERROR "Expected configured edge rejection: ${error}")
+endif()

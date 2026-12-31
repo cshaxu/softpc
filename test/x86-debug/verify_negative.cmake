@@ -15,7 +15,6 @@ endfunction()
 foreach(path IN ITEMS probe.c xasm32/nested/probe.c)
     set(probe "${PROBE_ROOT}/layout")
     file(MAKE_DIRECTORY "${probe}/xasm32/nested")
-    file(WRITE "${probe}/CMakeLists.txt" "")
     file(WRITE "${probe}/${path}" "/* Unowned source must not be skipped. */\n")
     x86_debug_test_reject("Noncanonical x86-debug source")
     file(REMOVE "${probe}/${path}")
@@ -26,9 +25,8 @@ message(STATUS "x86-debug dependency negative coverage: OK")
 set(probe "${PROBE_ROOT}/build-bypass")
 file(REMOVE_RECURSE "${probe}")
 file(MAKE_DIRECTORY "${probe}/nested")
-configure_file("${CORPUS_ROOT}/CMakeLists.txt" "${probe}/CMakeLists.txt" COPYONLY)
 foreach(build_file IN ITEMS nested/CMakeLists.txt nested/links.cmake)
-    file(APPEND "${probe}/CMakeLists.txt" "\ninclude(${build_file})\n")
+    file(WRITE "${probe}/CMakeLists.txt" "include(${build_file})\n")
     foreach(statement IN ITEMS
             "TaRgEt_LiNk_LiBrArIeS(x86-debug-xasm32 PRIVATE emulator-machine)"
             "LINK_LIBRARIES(emulator-machine)"

@@ -21,7 +21,6 @@ endfunction()
 foreach(path IN ITEMS product/probe.c product/nested/probe.c)
     set(probe "${PROBE_ROOT}/layout")
     file(MAKE_DIRECTORY "${probe}/product/nested")
-    file(WRITE "${probe}/CMakeLists.txt" "")
     file(WRITE "${probe}/${path}" "/* Unowned source must not be skipped. */\n")
     ibmpc_product_test_reject("Noncanonical ibmpc-product source")
     file(REMOVE "${probe}/${path}")
@@ -31,9 +30,8 @@ endforeach()
 set(probe "${PROBE_ROOT}/build-bypass")
 file(REMOVE_RECURSE "${probe}")
 file(MAKE_DIRECTORY "${probe}/nested")
-configure_file("${CORPUS_ROOT}/CMakeLists.txt" "${probe}/CMakeLists.txt" COPYONLY)
 foreach(build_file IN ITEMS nested/CMakeLists.txt nested/links.cmake)
-    file(APPEND "${probe}/CMakeLists.txt" "\ninclude(${build_file})\n")
+    file(WRITE "${probe}/CMakeLists.txt" "include(${build_file})\n")
     foreach(statement IN ITEMS
             "TaRgEt_LiNk_LiBrArIeS(ibmpc-product PRIVATE lib-base)"
             "LINK_LIBRARIES(lib-base)"

@@ -75,3 +75,68 @@ S45 P2 verification on Windows with four public slots
   each consumer declares its own providers. Test-only complexity increases
   for dependency inspection and bounded memory reads. Existing suite membership,
   owner boundaries and four-slot scheduling remain intact.
+
+## S45 P3 public test filesystem review
+
+Compare the same 143 public tests against P2 with four slots. Cover Types
+layout, registration, KVM and Emulator scanners, both product consumers and
+Storage. Pass only with the original cases and diagnostics, actual build
+and file contracts, no production edits and complete repository delivery.
+Track file creation separately from process-tree I/O and wall time.
+
+### P3 delivery evidence
+
+Baseline f0b3ee94, Windows x86 cached tree, four CTest slots. All four
+measured runs passed the same 143 registered names. Windows directory
+notifications count creation events, including files removed during the run.
+Job object counters cover CTest and its children, including pipes and
+cached access. They do not measure physical disk transfers.
+
+| Per run | Before 1 | Before 2 | Final 1 | Final 2 |
+| --- | ---: | ---: | ---: | ---: |
+| File creations | 374 | 374 | 157 | 157 |
+| Directory creations | 62 | 62 | 46 | 46 |
+| Read operations | 44475 | 44758 | 36218 | 36426 |
+| Write operations | 6129 | 6129 | 5377 | 5377 |
+| Bytes read | 98017615 | 98031538 | 91619241 | 91623395 |
+| Bytes written | 4231518 | 4231515 | 3301259 | 3301260 |
+| Seconds | 11.60 | 11.20 | 9.48 | 9.12 |
+
+- Performance and execution efficiency. Mean 11.40 to 9.30 seconds. First
+  final run retired six obsolete KVM placeholders. The next created and
+  deleted 157 files with zero net paths. No RAM disk or test result cache.
+- Complexity and simplicity. Across the two changed C drivers, 11 functions,
+  total 97 and peak 18 in medium fill unchanged, counting one per function
+  plus branches, loops, cases, ternaries and short-circuit operators. The
+  changed CMake scripts have 145 to 151 conditional and loop statements,
+  including embedded scripts. Types peaks at 43 versus 38 for the file,
+  including explicit missing-provider setup. This is a script count, not
+  per-function CC. Git test delta across 19 files is +268/-327, production zero.
+- Ownership and dependencies. Types checks use the production parsers, real
+  signatures and empty filenames for missing-pair tests. Registration applies
+  each label set to a real child and tests parent mutations. Both product
+  consumers require the final illegal edge to fail configuration at the
+  expected diagnostic. Real links still build. KVM and Emulator use the same
+  in-memory ownership rules, retaining real cycle, directory, manifest and
+  multi-file probes. No production or peer input changed.
+- Correspondence and symmetry. Twelve scripts passed with fresh work roots.
+  Registration and both product configurations also generated successfully
+  with their last forbidden link replaced by a legal link in isolated checks.
+  A prior forbidden-edge test failed when its injection was neutralized.
+  The Storage boundary rejected a platform call in the first candidate.
+  Reused the ordinary binary path instead. Five stale bytes test truncation
+  by a four-byte write and EOF. The medium test reads larger blocks while
+  still checking every byte and all write, flush and failure counts.
+- Remaining cost. The 97 native cases create ten stream/path files plus
+  three CTest files. The other 144 creations are verifier and tool fixtures,
+  including real negative source trees for frozen scanners without an
+  in-memory entry, layout failures and compiler/configure artifacts. The
+  earlier estimate of fewer than 100 was not attained. No assertion was
+  removed to reach a file count.
+- Full delivery run 9403-24644. Cached builds 3.063 and 2.827 s, dual release
+  2.098 s, public 10.169 s concurrent with global checks 12.631 s, App
+  32.768 s. Technical wall time 59.888 s. Passed 217 units, 22 integrations
+  including seven desktop and three native audio, and 22 checks. Both INIs
+  unchanged. EXE SHA-256 62CCE57802523667E16A2CF6E1881B046226FCB4FACE103B942375E0267B931A
+  and DLL SHA-256 9213A9525693EAA686B6B2E843B4889D5401B12774B3C4FABFC1A144337294FF
+  matched both destinations.
