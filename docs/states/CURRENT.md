@@ -2,8 +2,28 @@
 
 ## Current Work
 
-No implementation subtask is active.
-Open task awaiting owner: T107.
+T107 S50 P1 through P7 audit ready for owner review. Research only.
+
+## M9 T107 S50 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner admitted parallel investigation only. |
+| Objective | Assess the necessity and cost of L1 and L2. |
+| Non-goals | No implementation, publication, production, public package or XP changes. |
+| Reference Baseline | d1b6cec0 with S49 executable baseline 886d63dd. |
+| Candidate Proposal | [Local test costs](../proposals/local-test-costs.md) |
+| Files And ABI Surface | Task documents only. No ABI changes. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
+| Verification | Reconcile L1 and L2 JUnit with the isolated four-job run and review documentation gates. |
+| Expected Markers | 73 unit and 20 integration identities per baseline run. |
+| Asset Needs | Existing media and disposable build runs only. |
+| Reporting Requirements | Identify coverage, costs, overlap and realistic savings. |
+| Stop Conditions | Unexpected drift, missing coverage or invalid measurement. |
+| Exit Criteria | Present a disposition for each case and separate measured from potential gains. |
+| Original Owner Request | 好，准入T107 S50，按照你的建议采用多agent并行审计L1和L2的测试效率及必要性，保持生产代码、公共十二目录和XP镜像冻结，先隔离实测，给我完整的保留、合并、删除、补充清单及预期收益，暂不实施。 |
+| Similar-Issue Sweep | Review shared boot work, repeated waits, fixture ownership and scheduling across both tiers. |
 
 Owner accepted and closed [S49](../history/M9-T107-S49-foundation-costs.md) at 886d63dd. Public packages remain frozen.
 
