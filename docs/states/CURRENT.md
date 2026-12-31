@@ -2,8 +2,28 @@
 
 ## Current Work
 
-No implementation subtask is active.
-Open task awaiting owner: T107.
+S38 P1 isolated investigation complete, awaiting owner review. No production migration admitted.
+
+## M9 T107 S38 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner admitted S38 only. P1 isolated qualification. |
+| Objective | Verify the complete x86 host and backend migration candidate. |
+| Non-goals | No production changes, release, shared edits or XP delta. |
+| Reference Baseline | SoftPC 968cb4f4 and read-only NXVM e5105398d5. |
+| Candidate Proposal | [Host migration](../proposals/host-migration.md) |
+| Files And ABI Surface | Task documents and disposable build/s38 only. Host imports and backend query. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
+| Verification | PE and negative loader probes, ROM ownership, POST and guest runs. Documentation checks only on main. Full production regression reserved for implementation. |
+| Expected Markers | Correct x86 ABI, resolved imports, DLL ROM bytes, guest output. |
+| Asset Needs | Disposable media copies or overlays only. |
+| Reporting Requirements | Record measurements, limitations, eight checks and recommendations in the brief. |
+| Stop Conditions | Stop on risk to media, frozen sources or peer repository. Report failed experiments. |
+| Exit Criteria | Review evidence and migration costs with owner before implementation. |
+| Original Owner Request | 好，准入T107 S38，按照你的建议将S38至S45写入proposal。先采用多agent并行预研，隔离构建nxvm32.exe和softpc32.dll完整候选，验证ABI、链接、ROM、POST及真实客体运行。保持公共十组件冻结，XP镜像diff零增长，NXVM只读，严格落实八项质量规范，给我完整的实测报告和迁移建议，暂不修改生产代码。 |
+| Similar-Issue Sweep | Inspect host exports, backend imports, resource lookup, configuration, release and test ownership. |
 
 Owner accepted and closed [S37](../history/M9-T107-S37-test-tiers.md) at e74ecf42. Public packages remain frozen.
 
