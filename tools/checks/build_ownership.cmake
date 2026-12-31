@@ -114,7 +114,7 @@ function(softpc_check_build_source target source)
     string(TOLOWER "${path}" path)
     if(path MATCHES "^test/.*[.]c$" AND NOT target STREQUAL "test-owner")
         softpc_check_test_input("${target}" "${path}")
-    elseif(path MATCHES "^test/(lib|kvm|emulator|x86-debug|ibmpc-product)/")
+    elseif(path MATCHES "^test/(lib|kvm|emulator|x86-debug|ibmpc-product|exe-nxvm)/")
         lib_reject("Build ownership: unauthorized test source for ${target}: ${path}")
     endif()
     if(path MATCHES "^test/dll-softpc/(.+)/[^/]+[.][ch]$")
@@ -123,7 +123,7 @@ function(softpc_check_build_source target source)
             lib_reject("Build ownership: test directory has no source owner: ${path}")
         endif()
     endif()
-    if(path MATCHES "^src/(lib|kvm|emulator|x86-debug|ibmpc-product|app-utils)/" OR
+    if(path MATCHES "^src/(lib|kvm|emulator|x86-debug|ibmpc-product|exe-nxvm|app-utils)/" OR
        path MATCHES "^test/app-utils/" OR
        (path MATCHES "^src/dll-softpc/machine/" AND NOT target STREQUAL "dll-softpc-machine") OR
        (target STREQUAL "dll-softpc-machine" AND NOT path MATCHES "^src/dll-softpc/machine/") OR
@@ -214,7 +214,7 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
     endforeach()
     foreach(foreign IN ITEMS lib/audio/pcm/probe.c lib/console-broker/display.c
             kvm/window/kvm_input_admission_smoke.c emulator/session/session_monitor_smoke.c
-            x86-debug/product/machine_smoke.c ibmpc-product/command_smoke.c
+            x86-debug/product/machine_smoke.c ibmpc-product/command_smoke.c exe-nxvm/config.c
             dll-softpc/compat/win32/dib_probe.c)
         lib_test_verify("unauthorized test source" softpc_check_build_source
             dll-softpc-test-config-smoke "test/${foreign}")
@@ -230,7 +230,7 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
         "dll-softpc-product|src/dll-softpc/machine/driver.c|1" "probe|src/dll-softpc/machine/debug.c|1"
         "dll-softpc-test-runtime-smoke|src/emulator/session/event_queue.c|1"
         "helper|src/kvm/session/session.c|1" "helper|src/Lib/storage/medium.c|1"
-        "helper|src/x86-debug/product/debug.c|1" "helper|src/ibmpc-product/hotkey.c|1"
+        "helper|src/exe-nxvm/config.c|1" "helper|src/x86-debug/product/debug.c|1" "helper|src/ibmpc-product/hotkey.c|1"
         "helper|src/dll-softpc/../App-Utils/ini.c|1" "probe|test/lib/ini/ini.c|1"
         "helper|src/dll-softpc/../Lib/ini/ini.c|1" "probe|test/emulator/snapshot/snapshot.c|1"
         "helper|$<$<CONFIG:Release>:src/emulator/session/event_queue.c>|1"

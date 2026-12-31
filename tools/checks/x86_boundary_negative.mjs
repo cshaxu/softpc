@@ -101,10 +101,15 @@ const char *dll_softpc_machine_s = "\"/* // #include <compat/device.h>";
 #include /* device */ "compat/platform_interface.h"
 
 `);
-    reject('src/dll-softpc/machine/probe.c', '#include "nxvm_backend_interface.h"', /nxvm_backend_interface/);
+    write('src/dll-softpc/product/abi.c', '#include "exe-nxvm/nxvm_backend_interface.h"');
+    write('test/integration/exe-nxvm/backend.c', '#include "exe-nxvm/nxvm_storage_interface.h"');
+    reject('test/integration/exe-nxvm/probe.c', '#include "exe-nxvm/config_interface.h"', /config_interface/);
+    reject('src/dll-softpc/machine/probe.c', '#include "exe-nxvm/nxvm_backend_interface.h"', /nxvm_backend_interface/);
     reject('src/dll-softpc/product/probe.c', '#include "exe-nxvm/config_interface.h"', /config_interface/);
     reject('test/integration/dll-softpc/probe.c', '#include "exe-nxvm/product_interface.h"', /product_interface/);
     reject('src/exe-nxvm/probe.c', '#include "dll-softpc/machine/vm_interface.h"', /vm_interface/);
+    reject('test/exe-nxvm/probe.c', '#include "x86-debug/product/debug_interface.h"', /debug_interface/);
+    reject('test/exe-nxvm/probe.c', '#include "ibmpc-product/entry_interface.h"', /entry_interface/);
     write('src/lib/base/sync.h', 'void lib_base_signal(void);');
     reject('test/integration/dll-softpc/kvm_window_retirement_smoke.c',
         '#include "../../lib/window/desktop_interface.h"', /desktop_interface/);

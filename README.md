@@ -117,7 +117,7 @@ and binutils on PATH. Tests and delivery also need Node.js and Git.
 ```bat
 tools\build.cmd all --no-pause
 tools\test.cmd L0 --from emulator
-tools\test.cmd L1 L2
+tools\test.cmd L0-1 L1
 tools\test.cmd small
 tools\test.cmd
 tools\delivery.cmd small
@@ -130,8 +130,9 @@ To reuse unchanged inner layers, append `--from OWNER`, for example
 Use `tools\Build.cmd --from dll-softpc --no-pause` for the product alone.
 
 Tests reuse or refresh the local assets/test package and run in private
-build directories. They never install a product. L0 selects shared units,
-L1 application units and L2 application integrations. Checks always run. Selected L0 runs in the Ninja tree alongside checks and the subsequent App queue.
+build directories. They never install a product. L0 selects all units and gates.
+L0-0 runs public suites in the Ninja tree, L0-1 runs local units and
+repository gates, and L1 runs product integrations.
 Delivery offers small (小全套) and full (大全套, default).
 Only delivery updates both product destinations. Close both installed copies before
 delivery. See [qualification](docs/design/CODING.md#qualification) for

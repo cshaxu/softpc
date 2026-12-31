@@ -5,7 +5,7 @@ if(NOT DEFINED SOFTPC_SOURCE_DIR OR NOT DEFINED SELF_TEST_ROOT)
 endif()
 
 file(REMOVE_RECURSE "${SELF_TEST_ROOT}")
-foreach(component IN ITEMS lib kvm emulator x86-debug ibmpc-product dll-softpc)
+foreach(component IN ITEMS lib kvm emulator x86-debug ibmpc-product exe-nxvm dll-softpc)
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/src/${component}")
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/test/${component}")
 endforeach()
@@ -54,6 +54,12 @@ softpc_expect_outward_rejection(test/lib/ini/CMakeLists.txt
 softpc_expect_outward_rejection(src/dll-softpc/product/config.c
     "#include <app-utils/ini_interface.h>" dll-softpc app-utils)
 
+softpc_expect_outward_rejection(src/exe-nxvm/probe.c
+    "#include <ibmpc-product/entry_interface.h>" exe-nxvm ibmpc-product)
+softpc_expect_outward_rejection(test/exe-nxvm/CMakeLists.txt
+    "target_link_libraries(probe PRIVATE x86-debug-product)" exe-nxvm x86-debug)
+softpc_expect_outward_rejection(src/ibmpc-product/probe.c
+    "#include <exe-nxvm/config_interface.h>" ibmpc-product exe-nxvm)
 foreach(script IN ITEMS register test_boundaries_selftest names_selftest verify_names)
     softpc_expect_outward_rejection(test/lib/support/${script}.cmake
         "target_link_libraries(probe PRIVATE emulator-machine)" lib emulator)

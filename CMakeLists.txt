@@ -62,9 +62,6 @@ enable_testing()
 add_subdirectory(src/emulator)
 add_subdirectory(src/x86-debug)
 add_subdirectory(src/ibmpc-product)
-# The mandatory source boundary includes Lib layout and its DAG.
-# KVM naming also runs as a repository check in every selection.
-set_property(DIRECTORY PROPERTY SHARED_EMBEDDED_CHECKS lib.types-layout lib.component-dag kvm.naming)
 add_subdirectory(test/lib)
 add_subdirectory(test/kvm)
 add_subdirectory(test/emulator)
@@ -730,9 +727,6 @@ add_test(NAME "checks/lib_types_base_convergence"
 add_test(NAME "checks/lib_types_base_convergence_negative"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P
         "${CMAKE_SOURCE_DIR}/tools/checks/lib_types_base_convergence_negative.cmake")
-add_test(NAME "checks/kvm_naming"
-    COMMAND "${CMAKE_COMMAND}" "-DKVM_NAMING_ROOT=${CMAKE_SOURCE_DIR}" -P
-        "${CMAKE_SOURCE_DIR}/src/kvm/verify_kvm_naming.cmake")
 add_test(NAME "checks/documentation_governance"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P
         "${CMAKE_SOURCE_DIR}/tools/Verify-DocumentationGovernance.cmake")
@@ -1043,17 +1037,15 @@ set_tests_properties("integration/dll-softpc/package_smoke" PROPERTIES
 
 set(SOFTPC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
 include(tools/checks/build_ownership.cmake)
-add_custom_target(build-unit-tests)
 add_custom_target(build-integration-tests)
 set(REPOSITORY_TEST_WORK "${CMAKE_BINARY_DIR}/test-work")
 add_subdirectory(test/exe-nxvm)
+add_subdirectory(test/integration/exe-nxvm)
 add_custom_target(dll-softpc-tests DEPENDS exe-nxvm dll-softpc-product ${product_tests}
-    build-unit-tests build-integration-tests)
-foreach(image IN ITEMS exe-nxvm dll-softpc-product)
-    add_test(NAME "checks/services/${image}" COMMAND "${CMAKE_COMMAND}"
-        "-DIMAGE=$<TARGET_FILE:${image}>" "-DOBJDUMP=${CMAKE_OBJDUMP}" "-DWIDTH=${repository_width}"
-        -P "${CMAKE_SOURCE_DIR}/test/exe-nxvm/verify_services.cmake")
-endforeach()
+    build-integration-tests)
+add_test(NAME "checks/services/dll-softpc-product" COMMAND "${CMAKE_COMMAND}"
+    "-DIMAGE=$<TARGET_FILE:dll-softpc-product>" "-DOBJDUMP=${CMAKE_OBJDUMP}" "-DWIDTH=${repository_width}"
+    -P "${CMAKE_SOURCE_DIR}/test/exe-nxvm/verify_services.cmake")
 target_link_libraries(dll-softpc-product PRIVATE exe-nxvm-services)
 include(cmake/VmBackend.cmake)
 repository_bind_services("${CMAKE_SOURCE_DIR}")

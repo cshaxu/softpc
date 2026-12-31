@@ -172,3 +172,50 @@ Owner authorized test changes only on 3f09af86. Preserve functional coverage and
    with unchanged INIs. SHA-256 host
    43439778a9ef76b52e0025145e19beae37fbc964f3308f83f51a73cb864874b2
    and DLL dcef86070fabbf403eeba2df4c798dc3c7d9e85d25d2befae331e791d0dafdfe.
+
+## P24 host package and layer ownership
+
+Owner authorized a six-package corpus and layer correction. Reuse existing tests, guard, packaging and CTest entry points. Preserve production behavior.
+
+The old scope guard rejected host test edits even with the host selected
+and missed changes under cmake/. The revised selection checks both trees,
+includes cmake/ and distinguishes the two integration roots, a similarly
+named foreign folder, owner changes, stale providers and unrelated inputs.
+The host is Class A and independent of B. Select the global scope for mixed
+branch changes. The two ABI headers moved byte-for-byte under src/exe-nxvm.
+Importers should qualify both include paths with exe-nxvm/.
+
+### P24 verification and eight areas
+
+1. Runtime and memory. No change to product algorithms or state. Ninja
+   dependency inspection of separate binary directories using the original
+   source tree found exactly the four A owners and six A+B owners. On x86
+   MinGW the four-slot suites passed 122/122 in 8.88 s and 150/150 in
+   11.55 s. Test names matched the embedded inventory exactly by owner.
+2. Complexity. Production control flow and CC unchanged. The selector
+   expands L0 into L0-0 and L0-1 and rejects overlaps and retired levels.
+3. Files and boundaries. Host configuration, presentation, services and
+   both manifests travel with exe-nxvm. The loader belongs to product
+   integration. No ABI changes or mirror edits.
+4. Simplicity. No source staging. Lib probes use the real scanner in
+   memory and Linux test includes use hard links to the original headers.
+   C-VID checks real outputs and drives the original rule with synthetic
+   failure inputs. Loader aliases use hard links. Build and tests need
+   same-volume hard link support. Release installation remains transactional.
+5. Dependencies. Negative cases cover wrong-way imports, target and source
+   ownership, ABI scope and tier leakage. Only the Lib test entry, bindings,
+   negative probe and manifest changed in the original shared pairs.
+6. Correspondence. The old 259 registrations became 263. Three embedded
+   positives returned to L0-0, two host manifests were added, and duplicate
+   global KVM naming was removed. Services moved with the host. L0-1 passed
+   73 units and 20 gates in 13.14 s. A prior run detected input drift during
+   documentation edits and was discarded. L1 passed 20/20 in 17.53 s.
+7. Delivery. Full run-18316-2986 passed 263/263 in 31.441 s. Cached build
+   2.714 s after configure 3.353 s, publish 1.394 s, tests 20.806 s
+   including concurrent L0-0 9.746 s and local 20.752 s. Both destinations
+   matched, both INIs preserved. SHA-256 host
+   f3b62f965be3440e2475d50fe723b9f74f4fd75065f488a438c5232ea860e3b2
+   and backend 30669e971c0749b8f4bd3fefb69482c894cab7e1c0a64cdd515eae4e09354dbf.
+8. Symmetry. Both public classes have paired source/test roots. All six
+   register their units and gates in the same CTest tree. Product resource
+   locks, one-slot cases, desktop and native audio remain in L1.

@@ -1,6 +1,7 @@
-lib kvm emulator x86-debug ibmpc-product dll-softpc
-kvm emulator x86-debug ibmpc-product dll-softpc
-emulator x86-debug ibmpc-product dll-softpc
+lib kvm emulator x86-debug ibmpc-product exe-nxvm dll-softpc
+kvm emulator x86-debug ibmpc-product exe-nxvm dll-softpc
+emulator x86-debug ibmpc-product exe-nxvm dll-softpc
 x86-debug ibmpc-product dll-softpc
 ibmpc-product dll-softpc
+exe-nxvm dll-softpc
 dll-softpc

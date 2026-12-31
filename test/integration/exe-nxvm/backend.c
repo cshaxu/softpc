@@ -1,5 +1,5 @@
-#include "nxvm_backend_interface.h"
-#include "nxvm_storage_interface.h"
+#include "exe-nxvm/nxvm_backend_interface.h"
+#include "exe-nxvm/nxvm_storage_interface.h"
 #include "lib/storage/file_interface.h"
 #include "lib/types/text_interface.h"
 

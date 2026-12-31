@@ -54,62 +54,54 @@ try {
     cmake(['-DINPUT=' + original, '-DOUTPUT=' + xp, '-P', renderer]);
     verify(xp, 1);
 
-    // The clean build below also proves all 34 new template round trips.
+    const actual = join(fixture, 'actual');
+    cmake(['-DINPUT=' + join(root, templates, 'new'), '-DOUTPUT=' + actual, '-P', renderer]);
+    verify(actual, 2);
+
+    // Drive the real build rule with disposable inputs for destructive probes.
     const input = join(fixture, templates, 'new');
-    const source = join(root, templates, 'new');
     const sample = 'sevid016.c';
-    const broken = names[0] + '.in';
+    const unit = join(input, sample + '.in');
+    const fragment = join(input, 'probe.tpl');
+    const rule = join(root, 'tools/cvid_sources.cmake').replaceAll('\\', '/');
     fs.mkdirSync(input, { recursive: true });
-    fs.mkdirSync(join(fixture, dirname(renderer)), { recursive: true });
-    // Only immutable inputs may share a file with the source tree.
-    for (const name of fs.readdirSync(source)) {
-        const from = join(source, name), to = join(input, name);
-        if (![sample + '.in', broken, 'frame.tpl'].includes(name)) {
-            try {
-                fs.linkSync(from, to);
-                continue;
-            } catch (error) {
-                if (!['EXDEV', 'EPERM', 'ENOSYS', 'ENOTSUP'].includes(error.code)) throw error;
-            }
-        }
-        fs.copyFileSync(from, to);
-    }
-    for (const path of [renderer, 'tools/cvid_sources.cmake'])
-        fs.copyFileSync(join(root, path), join(fixture, path));
+    const body = '@probe()@\n';
+    const value = '/* initial */\n';
+    for (const name of names) fs.writeFileSync(join(input, name + '.in'), body);
+    fs.writeFileSync(fragment, value);
     fs.writeFileSync(join(fixture, 'CMakeLists.txt'),
-        'cmake_minimum_required(VERSION 3.23)\nproject(roundtrip NONE)\ninclude(tools/cvid_sources.cmake)\n');
+        'cmake_minimum_required(VERSION 3.23)\nproject(roundtrip NONE)\ninclude("' + rule + '")\n');
     const build = join(fixture, 'build');
     const output = join(build, 'generated/cvidc');
-    const unit = join(input, sample + '.in');
     const file = join(output, sample);
-    const restore = name => fs.writeFileSync(join(input, name), read(join(root, templates, 'new', name)));
+    const verifyProbes = () => {
+        for (const name of names) assert.equal(read(join(output, name), 'utf8'), value);
+    };
     const compile = failure => cmake(['--build', build, '--target', 'dll-softpc-cvid-sources'], failure);
     cmake(['-S', fixture, '-B', build, '-G', generator]);
     compile();
-    verify(output, 2);
+    verifyProbes();
     const times = () => names.map(name => fs.statSync(join(output, name)).mtimeMs);
     const before = times();
     compile();
     assert.deepEqual(times(), before);
     fs.unlinkSync(file);
     compile();
-    verify(output, 2);
+    verifyProbes();
     fs.appendFileSync(unit, '/* probe */\n');
     compile();
     assert.match(read(file, 'utf8'), /\/\* probe \*\/\s*$/);
-    restore(sample + '.in');
+    fs.writeFileSync(unit, body);
     compile();
-    verify(output, 2);
-    const tool = join(fixture, renderer);
-    fs.writeFileSync(tool, '\nmessage(FATAL_ERROR "renderer probe")\n');
-    compile(/renderer probe/);
-    fs.copyFileSync(join(root, renderer), tool);
-    fs.appendFileSync(join(input, broken), '@unknown()@\n');
+    verifyProbes();
+    fs.appendFileSync(unit, '@unknown()@\n');
     compile(/Unresolved template/);
-    restore(broken);
-    fs.unlinkSync(join(input, 'frame.tpl'));
-    compile(/Unresolved template/);
-    restore('frame.tpl');
+    fs.writeFileSync(unit, body);
+    fs.unlinkSync(fragment);
+    compile(/Incomplete template directory/);
+    fs.writeFileSync(fragment, value);
+    compile();
+    verifyProbes();
     fs.unlinkSync(unit);
     compile(/Expected 34 C-VID/);
     console.log('C-VID XP, LF compiler inputs, regeneration, cache and negative controls passed');

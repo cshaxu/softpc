@@ -15,11 +15,14 @@ endif()
 
 # Only the selected owners may differ. Root tools and unowned build inputs
 # require global qualification, even when all inner archives are current.
-set(paths CMakeLists.txt CMakePresets.json tools src test
-    ":(exclude)test/integration/dll-softpc")
+set(paths CMakeLists.txt CMakePresets.json tools cmake src test
+    ":(exclude)test/integration/dll-softpc" ":(exclude)test/integration/exe-nxvm")
 foreach(owner IN LISTS owners)
     if(owner IN_LIST selected)
         list(APPEND paths ":(exclude)src/${owner}" ":(exclude)test/${owner}")
+    elseif(owner STREQUAL "exe-nxvm")
+        # Both release images refresh their timestamps in every product build.
+        list(APPEND targets exe-nxvm-config exe-nxvm-product exe-nxvm-storage)
     else()
         list(APPEND targets "src/${owner}/all")
     endif()

@@ -363,18 +363,20 @@ export function checkBoundary({ root, key, files, commands }, release = true) {
                     fail('foreign implementation ' + target);
             }
             const host = /^(src|test)\/exe-nxvm\//.test(file);
-            if (/^src\/nxvm_(backend|storage)_interface\.h$/.test(target) &&
-                !host && owner(file) !== 'dll-softpc/product') fail(token);
-            if (!host && target.startsWith('src/exe-nxvm/') &&
-                !(file === 'test/integration/dll-softpc/presentation_shutdown_smoke.c' &&
-                  target === 'src/exe-nxvm/product_interface.h')) fail(token);
-            if (host && (target.startsWith(app) || /^src\/(ibmpc-product|x86-debug)\//.test(target))) fail(token);
+            if (!host && target.startsWith('src/exe-nxvm/')) {
+                const abi = /^src\/exe-nxvm\/nxvm_(backend|storage)_interface\.h$/.test(target);
+                const bridge = file === 'test/integration/dll-softpc/presentation_shutdown_smoke.c' &&
+                    target === 'src/exe-nxvm/product_interface.h';
+                if (!bridge && !(abi && ['dll-softpc/product', 'integration/exe-nxvm'].includes(owner(file)))) fail(token);
+                continue;
+            }
+            if (host && /^(src|test)\/(ibmpc-product|x86-debug|dll-softpc|integration)\//.test(target)) fail(token);
             if (peerTest && !appTest.test(target) && !adapter.test(target) && owner(target) !== 'app-utils') {
                 if (target.startsWith(app)) fail(token + ' -> ' + target);
                 if (owner(target) === owner(file)) inspect(target, search);
                 continue;
             }
-            if (!/^(src\/(dll-softpc|lib|kvm|emulator|x86-debug|ibmpc-product|app-utils|host)\/|test\/)/.test(target)) continue;
+            if (!/^(src\/(dll-softpc|lib|kvm|emulator|x86-debug|ibmpc-product|app-utils|exe-nxvm)\/|test\/)/.test(target)) continue;
             if (!allowed(file, token, target)) fail(token + ' -> ' + target);
             if (search.driver || adapter.test(target) || /^(src|test)\/dll-softpc\//.test(target)) inspect(target, search);
         }
@@ -383,7 +385,7 @@ export function checkBoundary({ root, key, files, commands }, release = true) {
     const contexts = new Map();
     for (const { file, directory, command, output } of commands) {
         const source = key(resolve(directory, file));
-        const shared = /^src\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.exec(source);
+        const shared = /^src\/(lib|kvm|emulator|x86-debug|ibmpc-product|exe-nxvm)\//.exec(source);
         if (shared || adapter.test(source)) {
             const object = relative(directory, resolve(directory, output)).replaceAll('\\', '/').toLowerCase();
             if (!object.startsWith((shared ? 'src/' : 'test/') + owner(source) + '/'))

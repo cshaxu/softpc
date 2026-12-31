@@ -7,15 +7,17 @@
 | [emulator](emulator/README.md) | Independently reusable neutral Emulator tests and fake machine. |
 | [x86-debug](x86-debug/) | Independent debugger and assembler tests. |
 | [ibmpc-product](ibmpc-product/) | Independent PC entry, command and keyboard tests. |
+| [exe-nxvm](exe-nxvm/) | L0-0 host units, manifests and service exports. |
+| [integration/exe-nxvm](integration/exe-nxvm/) | L1 backend loader scenarios. |
 | [dll-softpc](dll-softpc/) | SoftPC configuration and owner-local `machine`, `compat`, and preserved `softpc.new` unit tests. |
 | [integration/dll-softpc](integration/dll-softpc/) | Native MIDI, Console, Window and frontend checks plus SoftPC command, worker, frame, snapshot, shutdown and package flows. |
 | [../tools/checks](../tools/checks/) | Repository source, build, package and documentation boundary checks. |
 
 Root CMake registers every suite. Public CTest names begin with their actual
-owner path (`lib`, `kvm`, `emulator`, `x86-debug`, `ibmpc-product`,
+owner path (`lib`, `kvm`, `emulator`, `exe-nxvm`, `x86-debug`, `ibmpc-product`,
 `dll-softpc`, `integration`, or `checks`) and retain
-any nested test directory. The five shared test packages contain only
-units and non-interactive checks. KVM checks the frontend link independently.
+any nested test directory. The six shared test packages contain only
+units and non-interactive checks.
 For App tests `dll-softpc/` denotes unit ownership and `integration/dll-softpc/` denotes
 the integration execution class. Labels identify
 the test owner and execution class. Unit tests must not acquire host audio

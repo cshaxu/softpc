@@ -2,7 +2,7 @@
 #define DLL_SOFTPC_PRODUCT_CONFIG_INTERFACE_H
 
 #include "lib/storage/mode_interface.h"
-#include "nxvm_backend_interface.h"
+#include "exe-nxvm/nxvm_backend_interface.h"
 
 #define DLL_SOFTPC_PRODUCT_CONFIG_PATH_MAX 1024u
 

@@ -38,10 +38,10 @@ assert.deepEqual(select('unit'), small);
 assert.throws(() => select('medium', 'desktop'), /Invalid test plan/);
 assert.deepEqual(select('publish'), select('full'));
 assert.deepEqual(select('full'), [...small, 'desktop', 'native_audio']);
-assert.deepEqual(select('integration'), ['gate', 'desktop', 'native_audio']);
+assert.deepEqual(select('integration'), ['desktop', 'native_audio']);
 assert.throws(() => select('medium', 'gate'));
 assert.throws(() => plan(tests.slice(0, -1), 'full', []));
-assert.deepEqual(layers, ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'dll-softpc']);
+assert.deepEqual(layers, ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'exe-nxvm', 'dll-softpc']);
 assert.throws(() => selection(['--from', 'app-utils']));
 const units = layers.map(owner => ({ ...tests[0], name: owner,
     properties: [{ name: 'LABELS', value: ['unit', owner] }] }));
@@ -49,10 +49,14 @@ const inner = { ...units[0], name: 'inner', properties: [{ name: 'LABELS', value
 for (const [index, owner] of layers.entries()) {
     const { owners } = selection(['--from', owner]);
     const groups = plan([...tests, ...units], 'full', [], owners);
-    assert.deepEqual(groups.unit, [...small.slice(1), ...layers.slice(index)]);
+    assert.deepEqual(groups.unit, [...small.slice(1), ...layers.slice(index).filter(k => k !== 'exe-nxvm' || !['x86-debug', 'ibmpc-product'].includes(owner))]);
     assert.deepEqual(groups.checks, ['gate']);
     assert.deepEqual(groups.integration, ['desktop', 'native_audio']);
 }
+const loader = { ...inner, name: 'integration/exe-nxvm/loader',
+    properties: [{ name: 'LABELS', value: ['exe-nxvm', 'integration'] }] };
+assert(plan([...tests, loader], 'full', [], ['dll-softpc']).integration.includes(loader.name));
+assert.throws(() => plan([...tests, { ...loader, name: 'exe-nxvm.config' }], 'full', []), /Shared integration/);
 assert.throws(() => selection(['--from', 'unknown']));
 assert.throws(() => plan([...tests, inner], 'full', [], ['dll-softpc']), /Shared integration/);
 for (const label of ['desktop', 'native_audio']) {
@@ -71,18 +75,20 @@ const levelPlan = (...args) => {
     const { scope, names } = request('test', args[0], args.slice(1));
     return plan([...tests, ...units], scope, names);
 };
-assert.throws(() => plan(tests, 'levels', ['L0']), /Missing L0/);
+assert.throws(() => plan(tests, 'levels', ['L0-0']), /Missing L0/);
 assert.throws(() => levelPlan('L0', 'l0'));
-assert.throws(() => levelPlan('L2', 'L3'));
-assert.deepEqual(levelPlan('L0').unit, layers.slice(0, -1));
-assert.deepEqual(levelPlan('L1').unit, [...small.slice(1), 'dll-softpc']);
-assert.deepEqual(levelPlan('L2').unit, []);
-assert.deepEqual(levelPlan('L2', 'L1').integration, ['desktop', 'native_audio']);
-assert.deepEqual(levelPlan('L0', 'L1', 'L2'), plan([...tests, ...units], 'full', []));
+assert.throws(() => levelPlan('L2'));
+assert.throws(() => levelPlan('L0', 'L0-1'));
+assert.deepEqual(plan(units.slice(0, -1), 'levels', ['L0-0']), levelPlan('L0-0'));
+assert.deepEqual(levelPlan('L0-0'), { checks: [], unit: layers.slice(0, -1), integration: [] });
+assert.deepEqual(levelPlan('L0-1'), { checks: ['gate'], unit: [...small.slice(1), 'dll-softpc'], integration: [] });
+assert.deepEqual(levelPlan('L0'), plan([...tests, ...units], 'small', []));
+assert.deepEqual(levelPlan('L1'), { checks: [], unit: [], integration: ['desktop', 'native_audio'] });
+assert.deepEqual(levelPlan('L1', 'L0'), plan([...tests, ...units], 'full', []));
 const appTests = tests.filter(t => t.name !== 'gate');
 const jobs = queue([...appTests].reverse(), plan(tests, 'full', []));
-assert.deepEqual(jobs.map(j => j.level), ['L1', 'L1', 'L2', 'L2']);
-assert.throws(() => queue(units, levelPlan('L0')), /lib/);
+assert.deepEqual(jobs.map(j => j.level), ['L0-1', 'L0-1', 'L1', 'L1']);
+assert.throws(() => queue(units, levelPlan('L0-0')), /lib/);
 const starts = jobs.map((j, i) => ' Start ' + (i + 1) + ': ' + j.name);
 const local = [...jobs, { name: 'gate' }];
 starts.splice(2, 0, ' Start 5: gate');
@@ -165,7 +171,7 @@ try {
     const guard = fileURLToPath(new URL('layers.cmake', import.meta.url));
     const reuse = (first = 'dll-softpc') => execFileSync(cmake, ['-DROOT=' + repo, '-DNINJA=ninja', '-P', guard],
         { env: { ...process.env, RUN_DIR: repo, SOFTPC_FROM: first }, stdio: 'pipe' });
-    const graph = layers.slice(0, -1).map(owner => 'build src/' + owner + '/all: phony').join('\n');
+    const graph = ['exe-nxvm-config', 'exe-nxvm-storage', 'exe-nxvm-product'].map(t => 'build ' + t + ': phony').concat(layers.slice(0, -1).map(owner => 'build src/' + owner + '/all: phony')).join('\n');
     writeFileSync('build.ninja', graph + '\n');
     const paths = layers.map(owner => 'src/' + owner + '/local.c');
     // One interior boundary exercises both the allowed suffix and rejected prefix.
@@ -181,6 +187,22 @@ try {
         return true;
     });
     for (const path of paths.slice(0, -1)) unlinkSync(path);
+    for (const dir of ['test/exe-nxvm', 'test/integration/exe-nxvm', 'test/integration/dll-softpc',
+        'test/exe-nxvm-extra', 'cmake']) {
+        mkdirSync(dir, { recursive: true });
+        const path = dir + '/probe.cmake';
+        writeFileSync(path, '');
+        if (dir.startsWith('test/integration/')) reuse();
+        else {
+            assert.throws(reuse, /Changes outside selected layers/);
+            if (dir === 'test/exe-nxvm') {
+                reuse('exe-nxvm');
+                assert.throws(() => reuse('x86-debug'), /Changes outside selected layers/);
+            }
+            else assert.throws(() => reuse('exe-nxvm'), /Changes outside selected layers/);
+        }
+        unlinkSync(path);
+    }
     writeFileSync('CMakeLists.txt', '');
     assert.throws(reuse, /Changes outside selected layers/);
     unlinkSync('CMakeLists.txt');

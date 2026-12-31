@@ -46,11 +46,11 @@ the other image's private implementations. Publish and recover the pair together
 
 ## Shared packages
 
-All five source/test pairs use the owner path as the C identifier prefix.
+All six source/test pairs use the owner path as the C identifier prefix.
 Replace separators with underscores. Test-owned names append test before
 the role. Macros and enumerators use uppercase. Local native helpers include
 the platform, while implementations and test doubles of an existing binding
-keep its declared name. Preserve main and required system names. Only
+keep its declared name. Preserve main, required system names and the published nxvm backend ABI. Only
 production C and header symbols under src/lib/types/ and src/x86-debug/
 retain historical spelling. Neither exception applies to tests or builds.
 
@@ -64,8 +64,11 @@ original relative path and underscores, minus the smoke suffix. Script checks
 use package.check. Require the final configured graph and negative probes
 to agree with these names.
 
-Five source and test pairs form ten portable directories. Class A contains
-Lib, KVM and Emulator. Class B contains x86-debug and IBMPC Product.
+Six public packages form twelve directories under src and test.
+Class A comprises lib, kvm, emulator and exe-nxvm. Class B comprises
+x86-debug and ibmpc-product. The Windows host owns the launch ABI and
+native loader. Keep native host concerns out of the portable packages.
+Class A must build and test independently of B and of product backends.
 Mirror the following permissions
 in production, tests, build targets, support fixtures and verification.
 These are upper bounds. Each direct edge still requires specific authorization.
@@ -75,9 +78,10 @@ These are upper bounds. Each direct edge still requires specific authorization.
 | Lib | None |
 | KVM | Lib |
 | Emulator | Lib, KVM |
+| exe-nxvm | Lib, KVM, Emulator |
 | x86-debug | Lib, KVM, Emulator |
 | IBMPC Product | Lib, KVM, Emulator, x86-debug |
-| SoftPC application | Explicitly selected public contracts from the five packages |
+| SoftPC application | Explicitly selected public contracts from the six packages |
 
 Lib INI depends only on Types and parses caller-owned text. Lib Storage
 owns medium mode conversion. Emulator Snapshot connects Machine state
@@ -95,7 +99,7 @@ Console, Storage and Audio are independent services. Console Broker may use
 Console. KVM Types depends only on Lib Types. KVM Base uses the contracts,
 Window and Console are independent leaves, and KVM Session composes them.
 Emulator Machine may use only Types within KVM. Separate the product session
-policy from KVM lifecycle. Verify standalone import at each package boundary.
+policy from KVM lifecycle. Verify independence against the actual build graph.
 
 ## Construction contracts
 
@@ -145,12 +149,19 @@ fixtures, build inputs and assertion placement.
 
 ### Layered regression responsibility
 
-L0 is the shared core. Subdivide it by the actual inward dependency graph,
-including subcomponents and platform providers. Apply the same ownership
-rule recursively within each package. L1 through L5 denote progressively
-outer responsibilities where defined. Keep the [execution scopes](../design/CODING.md#qualification)
-separate from this principle. A layer number alone neither registers a
-suite nor requires a test at every level.
+All tests and gates across the repository must verify code in place.
+Never copy production or test sources, headers, scripts, build definitions
+or templates to qualify them. Use original paths and separate build outputs.
+For destructive probes use synthetic inputs or in-memory cases. Do not
+modify the originals. Keep runtime data and release artifacts separate
+from source inputs.
+
+L0 includes all unit tests and gates. L0-0 packages the shared suites and
+their gates with their owners. Keep this core independently importable.
+Subdivide it by inward dependencies down to each platform provider.
+L0-1 owns repository checks and nonshared unit tests. L1 owns all product
+integration scenarios, including the host with a loaded backend.
+See [execution scopes](../design/CODING.md#qualification).
 
 - The innermost owner of a contract must directly test its normal behavior,
   boundaries, failures and state transitions. Test a coordination rule at

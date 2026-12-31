@@ -9,7 +9,7 @@ and Class A services. The backend softpc32.dll exports nxvm_backend_query,
 borrows one synchronous launch request and links Class B and the XP machine.
 Firmware resources 101 through 103 are read from the backend image.
 The pinned host, ABI headers, service binding and host tests are synchronized
-as a unit outside the ten shared directories. No peer checkout is required.
+inside the public exe-nxvm pair. No peer checkout is required.
 The host remains loaded for the lifetime of the process. It owns the
 common display settings, presentation, startup prompt and Product run.
 The backend supplies the machine and synchronous policy callbacks.
@@ -367,13 +367,17 @@ native API/types or OS-selected implementation branches. It owns its queues
 and state machines through public Lib Base mutex/event/task/wait contracts and
 Types atomics. Its complete manifest and source/build dependency gate travel
 with the corpus and run independently of the importing x86.
-Five source/test pairs form ten portable directories. Import Lib, KVM and
-Emulator first, then x86-debug and ibmpc-product. Each package owns its build and
+Six source/test pairs form twelve shared directories. Class A includes lib, kvm, emulator
+and exe-nxvm. Class B adds x86-debug and ibmpc-product. Each package owns its build and
 manifest. Each suite owns its tests and fixtures. A shared fixture exposes
 only its test interface to authorized outer consumers. KVM uses Lib lifetime
 fault injection and the Broker display fixture. The registration and
-verification tools in `test/lib/support` assemble all five suites without
-application sources, firmware or media.
+verification tools in `test/lib/support` assemble L0-0 without the backend,
+firmware or media. On Windows with the MinGW toolchain, configure with
+`cmake -S test/lib/support -B build/shared -G Ninja`, build with
+`cmake --build build/shared` and run `ctest --test-dir build/shared -j4`.
+Pass `-DSHARED_CLASS_B=OFF` for A alone. Use the original source tree
+with separate binary directories and inspect the actual build dependencies.
 
 SoftPC's checked-in `lib/` corpus is the shared-library source of truth. NXVM
 adopts it exactly; no runtime or build dependency crosses repositories.

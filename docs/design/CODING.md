@@ -42,7 +42,7 @@ Its independent source verification lives with the Emulator corpus; unit tests
 live in test/emulator, never src/emulator/test. Lib tests and their fixtures live
 in test/lib. KVM, x86-debug and ibmpc-product have matching src/test
 directories, an independent CMake entry, boundary checks and manifest.
-The ten portable source/test directories use C11 with extensions disabled in
+The ten portable source/test directories outside the Windows host pair use C11 with extensions disabled in
 both standalone and embedded builds. GNU/Clang shared builds use
 -Wall -Wextra -Wpedantic -Werror. This owner-approved shared-corpus baseline
 supersedes the general standalone C17 rule only for these ten directories.
@@ -117,7 +117,7 @@ and test/ibmpc-product packages exclude App-owned fixtures.
 
 All unit directories mirror their source subcomponent owners; App has no extra
 unit/ layer. Mirror tests retain their base/ and host/ owner paths. App-wide
-fixtures remain at test/dll-softpc scope. The five shared suites register units only.
+fixtures remain at test/dll-softpc scope. The six shared suites register units only.
 `test/integration/dll-softpc/` owns both the native desktop and audio
 drivers and the composed application workflows.
 Apply [unit test correspondence](../rules/CODING.md#unit-test-correspondence)
@@ -181,22 +181,23 @@ for tool versions, build logs, exit status and applicable test plans and results
 | `build.cmd --no-pause` | Publish the product to assets/binary only. |
 | `build.cmd test --no-pause` | Build the candidate and publish local test executables to assets/test. |
 | `build.cmd all --no-pause` | Both local packages, no test execution. |
-| `test.cmd L0 L1 L2` | Any nonempty subset of shared units, application units and application integration, plus checks. |
+| `test.cmd L0` | All units and gates. Select `L0-0` for shared packages or `L0-1` for local units and repository gates. |
+| `test.cmd L1` | Product integrations only. Combine distinct levels, e.g. `L0-1 L1`. |
 | `test.cmd small` or `test.cmd unit` | Reuse or refresh tests and candidate, run unit and checks. |
-| `test.cmd integration` | Same build, integration and checks. |
+| `test.cmd integration` | Same selection as L1. |
 | `test.cmd` or `test.cmd full` | Same build, entire inventory without product installation. |
-| `delivery.cmd small` | 小全套 · Two cached builds, two releases, unit and checks. |
-| `delivery.cmd` or `delivery.cmd full` | 大全套 · Two cached builds, two releases and entire inventory. |
+| `delivery.cmd small` | 小全套 · One cached build, two releases, unit and checks. |
+| `delivery.cmd` or `delivery.cmd full` | 大全套 · One cached build, two releases and entire inventory. |
 
 The generated assets/test package is local to the checkout and Ninja tree.
 It is excluded from Git. Publish one copy per target, including helpers,
 then replace the manifest. Validate inputs, coverage, commands and executable
 digests on reuse. A partial refresh cannot claim a larger scope.
 Only application programs are published. After the build and any required publication,
-selected L0 runs with four slots in the original CTest tree in parallel with
+selected L0-0 runs with four slots in the original CTest tree in parallel with
 a single eight-slot queue for repository checks and App tests. All checks
 are mandatory before handoff. Both trees must finish successfully.
-Local cases have private run directories. CTest admits L1 before L2 without a
+Local cases have private run directories. CTest admits L0-1 application units before L1 without a
 completion barrier. Each test uses one slot. Preserve resource locks and
 timeouts. Verify application starts and exact JUnit membership per phase.
 
@@ -205,7 +206,8 @@ changed owner in [build order](../../tools/layers.txt). Use, for example,
 `Build.cmd --from dll-softpc --no-pause`, `test.cmd small --from emulator`
 or `delivery.cmd full --from ibmpc-product`. This selects the changed owner
 and its consumers within the requested tier. Use `--from lib` for INI
-and `--from emulator` for Snapshot. Checks remain global. Excluded
+and `--from emulator` for Snapshot. Select `--from exe-nxvm` for host
+changes. Class B changes skip the host suite. Repository checks belong to L0-1. Excluded
 tests do not count as passes. A changed inner tree or pending provider
 build stops the command. Prepare missing providers explicitly before retry.
 Global qualification still applies to changes to the qualification system

@@ -55,7 +55,6 @@ endforeach()
 # component's selected win32/linux source, never by a hidden types target.
 set(LIBRARY_ROOT "${SOFTPC_SOURCE_DIR}/src/lib")
 include("${LIBRARY_ROOT}/verify_fixed_scalars.cmake")
-include("${LIBRARY_ROOT}/verify_types_layout.cmake")
 file(GLOB_RECURSE types_implementation_sources
     "${SOFTPC_SOURCE_DIR}/src/lib/types/*.c")
 if(types_implementation_sources)
@@ -474,7 +473,7 @@ foreach(broker_file IN ITEMS console_interface.h console.c)
     endif()
 endforeach()
 
-# The library's verify_types_layout above owns the complete source/build DAG.
+# L0-0 lib.types-layout owns the complete source/build DAG.
 # Do not keep a second hardcoded subset here.
 
 include("${SOFTPC_SOURCE_DIR}/tools/ccpu_sources.cmake")

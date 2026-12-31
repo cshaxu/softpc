@@ -89,16 +89,17 @@ async function checkInner() {
     await stage('reuse', () => cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'dll-softpc-check-inner'));
 }
 
-async function build() {
+async function build(sharedOnly = false) {
     await stage('configure', () => cmake('configure', '--preset', preset,
         '-DSOFTPC_NODE_EXECUTABLE:FILEPATH=' + process.execPath));
     if (owners.length !== layers.length) await checkInner();
-    const targets = ['dll-softpc-tests', ...owners.slice(0, -1).flatMap(k => ['src/' + k + '/all', 'test/' + k + '/all'])];
+    const targets = owners.slice(0, -1).flatMap(k => ['src/' + k + '/all', 'test/' + k + '/all']);
+    if (!sharedOnly) targets.push('dll-softpc-tests');
     report.timestamps = {};
     return stage('build', async () => {
         const start = Date.now();
         await cmake('build', '--build', '--preset', buildPreset.name, '--target', ...targets);
-        return product(report.timestamps, start);
+        if (!sharedOnly) return product(report.timestamps, start);
     });
 }
 
@@ -144,7 +145,7 @@ async function suite(name, directory, selected, slots = buildPreset.jobs) {
     const args = ['--test-dir', directory, '--tests-from-file', path('.txt'),
         '-j', String(slots), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
     const options = { windowsHide: true, maxBuffer: 32 << 20 };
-    options.env = { ...process.env, LIB_TEST_CONFIGURED_ROOT: name === 'L0' && report.baseOwner === 'configure'
+    options.env = { ...process.env, LIB_TEST_CONFIGURED_ROOT: name === 'L0-0' && report.baseOwner === 'configure'
         ? resolve('src/lib').replaceAll('\\', '/') : '' };
     const { stdout: output } = await execute('ctest.exe', args, options).catch(error => {
         writeFileSync(path('.log'), error.stdout || error.message);
@@ -167,7 +168,7 @@ async function tests(groups, published, raw) {
         name: t.name, command: [...t.command], props: Object.fromEntries(t.properties.map(p => [p.name, p.value]))
     }));
     report.baseOwner = baseOwner('configure' in report.seconds, shared);
-    if (report.baseOwner !== 'checks/standalone_source_boundary') {
+    if (checks.length && report.baseOwner !== 'checks/standalone_source_boundary') {
         const boundary = checks.find(t => t.name === 'checks/standalone_source_boundary');
         boundary.command.splice(1, 0, '-DLIB_BASE_COVERED=ON');
     }
@@ -175,8 +176,9 @@ async function tests(groups, published, raw) {
     write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
     const local = [...jobs, ...checks];
     await runSuites(
-        async () => shared.length && stage('L0', () => suite('L0', tree, shared, 4)),
+        async () => shared.length && stage('L0-0', () => suite('L0-0', tree, shared, 4)),
         async () => {
+            if (!local.length) return;
             await stage('prepare', () => prepare(local, run, report.product));
             const output = await stage('local', () => suite('local', run, [...groups.checks, ...app]));
             verifyStarts(local, output);
@@ -255,6 +257,13 @@ async function main() {
     report.git = command('git', ['rev-parse', 'HEAD']).trim();
     if (previous) resume(previous, operation === 'test' ? 'publish' : 'build');
     if (scope === 'publish') return stage('publish', publish);
+    if (scope === 'levels' && names.length === 1 && names[0] === 'L0-0') {
+        assert(owners.length > 1, 'No public packages selected');
+        await build(true);
+        const raw = await stage('inventory', inventory);
+        await stage('tests', () => tests(plan(raw.tests, scope, names, owners), [], raw.tests));
+        return assert.equal(await stage('recheck', inputs), report.inputs, 'Build inputs changed');
+    }
     const { raw, published: reused } = await prepareTests(previous);
     if (reused && !previous && owners.length !== layers.length) await checkInner();
     const buildOnly = scope === 'build' || entry === 'package';

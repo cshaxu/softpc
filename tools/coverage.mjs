@@ -31,10 +31,11 @@ export function request(entry, operation, args) {
         assert(['test', 'all'].includes(scope) && !names.length);
         return { scope, names, previous };
     }
-    if (!delivery && /^L[012]$/i.test(scope)) {
-        const levels = [scope, ...names].map(level => level.toUpperCase());
-        assert(levels.every(level => /^L[012]$/.test(level)) && new Set(levels).size === levels.length,
-            'Specify distinct levels L0, L1, L2');
+    if (!delivery && /^L/i.test(scope)) {
+        const levels = [scope, ...names].flatMap(arg =>
+            arg.toUpperCase() === 'L0' ? ['L0-0', 'L0-1'] : [arg.toUpperCase()]);
+        assert(levels.every(level => ['L0-0', 'L0-1', 'L1'].includes(level)) &&
+            new Set(levels).size === levels.length, 'Specify nonoverlapping levels L0, L0-0, L0-1, L1');
         return { scope: 'levels', names: levels, previous };
     }
     const phases = delivery && ['build', 'publish'].includes(operation);
@@ -44,31 +45,37 @@ export function request(entry, operation, args) {
     return { scope, names, previous };
 }
 
-// The imported host and its selected backend qualify together at the product layer.
-export const productTest = labels => labels.includes('dll-softpc') || labels.includes('host');
+// Only product tests are relocated out of the shared build tree.
+export const productTest = labels => labels.includes('dll-softpc') || labels.includes('integration');
 
-function classify(tests, owners) {
+function classify(tests, owners, sharedOnly) {
     const groups = { checks: [], unit: [], integration: [] };
     const labels = new Set();
     for (const { name, properties, command } of tests) {
         const { LABELS, DISABLED, PROCESSORS = 1 } = Object.fromEntries(properties.map(p => [p.name, p.value]));
+        if (sharedOnly && (LABELS.includes('checks') || productTest(LABELS))) continue;
         assert.equal(PROCESSORS, 1, 'Expected one slot: ' + name);
         const kinds = Object.keys(groups).filter(k => LABELS.includes(k));
         assert.equal(kinds.length, 1, 'Invalid registration: ' + name);
         if (LABELS.includes('desktop') || LABELS.includes('native_audio'))
             assert.equal(kinds[0], 'integration', 'Native resource outside integration: ' + name);
         if (kinds[0] !== 'checks') {
-            const matches = layers.filter(k => k === 'dll-softpc' ? productTest(LABELS) : LABELS.includes(k));
+            const matches = layers.filter(k => LABELS.includes(k));
             assert.equal(matches.length, 1, 'Invalid owner: ' + name);
             if (kinds[0] === 'integration')
-                assert.equal(matches[0], 'dll-softpc', 'Shared integration: ' + name);
-            if (!owners.includes(matches[0])) continue;
+                assert(matches[0] === 'dll-softpc' ||
+                    (matches[0] === 'exe-nxvm' && name.startsWith('integration/exe-nxvm/')), 'Shared integration: ' + name);
+            else if (!owners.includes(matches[0])) continue;
         }
         assert(command?.length && !DISABLED, 'Unavailable test: ' + name);
         groups[kinds[0]].push(name);
         if (kinds[0] === 'integration') LABELS.forEach(label => labels.add(label));
     }
     assert.equal(new Set(tests.map(t => t.name)).size, tests.length);
+    if (sharedOnly) {
+        assert(groups.unit.length, 'Missing L0-0');
+        return groups;
+    }
     for (const group of Object.values(groups)) assert(group.length, 'Missing execution class');
     for (const label of ['desktop', 'native_audio']) assert(labels.has(label), 'Missing ' + label);
     for (const cpu of ['spc386', 'spc486'])
@@ -78,19 +85,21 @@ function classify(tests, owners) {
 
 export function plan(tests, scope, names, owners = layers) {
     assert([...testScopes, 'levels', 'publish'].includes(scope), 'Invalid test plan');
-    const groups = classify(tests, owners);
+    if (scope === 'levels' && names.length === 1 && names[0] === 'L0-0')
+        return classify(tests, owners, true);
+    const groups = classify(tests, owners, false);
     if (scope === 'levels') {
-        assert(!names.includes('L0') || owners.some(owner => owner !== 'dll-softpc'), 'No L0 in selected scope');
         const app = new Set(tests.filter(t => t.properties.some(p =>
             p.name === 'LABELS' && productTest(p.value))).map(t => t.name));
-        const level = name => app.has(name) ? 'L1' : 'L0';
+        const level = name => app.has(name) ? 'L0-1' : 'L0-0';
         for (const tier of names)
-            if (tier !== 'L2') assert(groups.unit.some(name => level(name) === tier), 'Missing ' + tier);
+            if (tier !== 'L1') assert(groups.unit.some(name => level(name) === tier), 'Missing ' + tier);
         groups.unit = groups.unit.filter(name => names.includes(level(name)));
-        if (!names.includes('L2')) groups.integration = [];
+        if (!names.includes('L0-1')) groups.checks = [];
+        if (!names.includes('L1')) groups.integration = [];
     }
     if (scope === 'small' || scope === 'unit') groups.integration = [];
-    if (scope === 'integration') groups.unit = [];
+    if (scope === 'integration') return { ...groups, checks: [], unit: [] };
     return groups;
 }
 
