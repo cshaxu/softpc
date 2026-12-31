@@ -2,16 +2,16 @@
 
 ## Current Work
 
-Owner closed [S39 through S45](../history/M9-T107-S45-host-migration.md) at 67da0f8a. T107 open. S46 P1 verified. S46 open, time target outstanding.
+Owner closed [S39 through S45](../history/M9-T107-S45-host-migration.md) at 67da0f8a. T107 open. S46 P1 delivered at 603721c4. P2 delivered, shared fixtures frozen again. S46 pending owner acceptance.
 
 ## M9 T107 S46 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S45 and admitted S46. |
+| Admission And Approval | Owner accepted S45 and admitted S46. P2 approval limited to Lib and KVM retirement fixtures and manifests. |
 | Objective | Global full technical verification below 30 seconds without redundant I/O or computation. |
-| Non-goals | No production, shared Corpus, mirror, configuration or guest changes. Remove redundant probes and repeated stress iterations, retain distinct scenarios. |
+| Non-goals | No production, other shared Corpus, mirror, configuration or guest changes. Remove redundant probes and repeated stress iterations, retain distinct scenarios. |
 | Reference Baseline | 67da0f8a, 53.682 seconds before Git. |
 | Candidate Proposal | [Qualification time](../proposals/qualification-time.md) |
 | Files And ABI Surface | Repository delivery and test orchestration, product tests and documents. No ABI changes. |
@@ -22,7 +22,7 @@ Owner closed [S39 through S45](../history/M9-T107-S45-host-migration.md) at 67da
 | Reporting Requirements | Timings, work counts, eight checks and residual cost. |
 | Stop Conditions | Stop on configuration or media drift, lost coverage or unsafe overlap. |
 | Exit Criteria | Report measured full wall time and blocking constraints if above target. Review and verify remote. |
-| Original Owner Request | 好，验收通过，收口S45，保持T107开放。准入S46，挑战:技术验证耗时压缩到30s以内，不得增加重复IO、重复计算。第一性原理找出所有没有真正必要性的测试予以删除。该合并的合并 该精简的精简 覆盖真实有意义的测试场景。 |
+| Original Owner Request | 好，验收通过，收口S45，保持T107开放。准入S46，挑战:技术验证耗时压缩到30s以内，不得增加重复IO、重复计算。第一性原理找出所有没有真正必要性的测试予以删除。该合并的合并 该精简的精简 覆盖真实有意义的测试场景。批准，仅解冻相关测试与清单。 |
 | Similar-Issue Sweep | Inspect configuration, build, publication, checks, shared and product tests and handoff boundaries. |
 
 Owner accepted and closed [S38](../history/M9-T107-S38-host-probe.md) at 28711cc9.
@@ -57,7 +57,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-M9 T107 S46 P1 [Full delivery](../proposals/qualification-time.md) 259/259 in 33.087 s before Git. Use nxvm32.exe, softpc32.dll and nxvm.ini together.
+M9 T107 S46 P2 [Full delivery](../proposals/qualification-time.md) 259/259 in 32.043 s before Git. Use nxvm32.exe, softpc32.dll and nxvm.ini together.
 
 M9 T107 S37 P12 [Two suites](../history/M9-T107-S37-test-tiers.md#p12-two-suites-and-early-l0-trial) small 233/233 and full 254/254. Keep P11 scheduling after the isolated comparison.
 
