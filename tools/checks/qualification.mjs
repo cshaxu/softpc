@@ -11,7 +11,7 @@ import { mediaInputs } from '../handoff.mjs';
 import { baseOwner, plan, reconcile, request, selection, selectChecks, layers } from '../coverage.mjs';
 
 const gates = ['checks/xp_mirror', 'checks/xp_mirror/selftest', 'checks/qualification'];
-assert.deepEqual(selectChecks(gates, ['src/dll-softpc/machine/debug.c']), gates.slice(0, 1));
+assert.deepEqual(selectChecks(gates, ['src/app-softpc/machine/debug.c']), gates.slice(0, 1));
 assert.deepEqual(selectChecks(gates, ['tools/checks/xp_mirror.cmake']), gates.slice(0, 2));
 assert.deepEqual(selectChecks(gates, ['tools/Publish.cmake']), [gates[0], gates[2]]);
 assert.deepEqual(selectChecks(gates, ['CMakeLists.txt']), gates);
@@ -31,7 +31,7 @@ const scoped = [...docs, ...templates];
 assert.deepEqual(selectChecks(scoped, []), []);
 assert.deepEqual(selectChecks(scoped, ['test/README.MD']), docs);
 assert.deepEqual(selectChecks(scoped, [], true), templates);
-assert.deepEqual(selectChecks(scoped, ['src/dll-softpc/cvidc/new/a.tpl']), templates);
+assert.deepEqual(selectChecks(scoped, ['src/app-softpc/cvidc/new/a.tpl']), templates);
 assert.deepEqual(selectChecks(scoped, ['docs/etc/evidence/softpc/m9-t101-s15-units.tsv']), templates);
 assert.deepEqual(selectChecks(scoped, ['README.md', 'CMakeLists.txt']), scoped);
 
@@ -54,7 +54,7 @@ assert.throws(() => request('delivery', 'publish', []));
 const tests = ['unit', 'unit', 'checks', 'integration', 'integration'].map((kind, i) => ({
     name: ['a_spc386', 'a_spc486', 'gate', 'desktop', 'native_audio'][i],
     command: ['test'],
-    properties: [{ name: 'LABELS', value: [kind, 'dll-softpc', i === 3 ? 'desktop' : i === 4 ? 'native_audio' : 'x86'] }]
+    properties: [{ name: 'LABELS', value: [kind, 'app-softpc', i === 3 ? 'desktop' : i === 4 ? 'native_audio' : 'x86'] }]
 }));
 const select = (scope, ...names) => Object.values(plan(tests, scope, names)).flat();
 const small = ['gate', 'a_spc386', 'a_spc486'];
@@ -66,7 +66,7 @@ assert.deepEqual(select('full'), [...small, 'desktop', 'native_audio']);
 assert.deepEqual(select('integration'), ['desktop', 'native_audio']);
 assert.throws(() => select('medium', 'gate'));
 assert.throws(() => plan(tests.slice(0, -1), 'full', []));
-assert.deepEqual(layers, ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'exe-nxvm', 'dll-softpc']);
+assert.deepEqual(layers, ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'exe-nxvm', 'app-softpc']);
 assert.throws(() => selection(['--from', 'app-utils']));
 const units = layers.map(owner => ({ ...tests[0], name: owner,
     properties: [{ name: 'LABELS', value: ['unit', owner] }] }));
@@ -80,12 +80,12 @@ for (const [index, owner] of layers.entries()) {
 }
 const loader = { ...inner, name: 'integration/exe-nxvm/loader',
     properties: [{ name: 'LABELS', value: ['exe-nxvm', 'integration'] }] };
-assert(plan([...tests, loader], 'full', [], ['dll-softpc']).integration.includes(loader.name));
+assert(plan([...tests, loader], 'full', [], ['app-softpc']).integration.includes(loader.name));
 assert.throws(() => plan([...tests, { ...loader, name: 'exe-nxvm.config' }], 'full', []), /Shared integration/);
 assert.throws(() => selection(['--from', 'unknown']));
-assert.throws(() => plan([...tests, inner], 'full', [], ['dll-softpc']), /Shared integration/);
+assert.throws(() => plan([...tests, inner], 'full', [], ['app-softpc']), /Shared integration/);
 for (const label of ['desktop', 'native_audio']) {
-    const native = { ...tests[0], name: 'misplaced', properties: [{ name: 'LABELS', value: ['unit', 'dll-softpc', label] }] };
+    const native = { ...tests[0], name: 'misplaced', properties: [{ name: 'LABELS', value: ['unit', 'app-softpc', label] }] };
     assert.throws(() => plan([...tests, native], 'small', []), /Native resource outside integration/);
 }
 assert.throws(() => plan([...tests, { name: 'unknown', properties: [{ name: 'LABELS', value: ['unit'] }] }], 'full', []));
@@ -106,7 +106,7 @@ assert.throws(() => levelPlan('L3'));
 for (const retired of ['L0-0', 'L0-1']) assert.throws(() => levelPlan(retired));
 assert.deepEqual(plan(units.slice(0, -1), 'levels', ['L0']), levelPlan('L0'));
 assert.deepEqual(levelPlan('L0'), { checks: [], unit: layers.slice(0, -1), integration: [] });
-assert.deepEqual(levelPlan('L1'), { checks: ['gate'], unit: [...small.slice(1), 'dll-softpc'], integration: [] });
+assert.deepEqual(levelPlan('L1'), { checks: ['gate'], unit: [...small.slice(1), 'app-softpc'], integration: [] });
 assert.deepEqual(levelPlan('L0', 'L1'), plan([...tests, ...units], 'small', []));
 assert.deepEqual(levelPlan('L2'), { checks: [], unit: [], integration: ['desktop', 'native_audio'] });
 assert.deepEqual(levelPlan('L2', 'L1', 'L0'), plan([...tests, ...units], 'full', []));
@@ -151,7 +151,7 @@ try {
     assert.equal(installed.tests.length, 2);
     assert.deepEqual(load(), installed);
     assert.equal(installed.tests[1].command[1], '-DPROGRAM=' + installed.tests[0].command[0]);
-    assert.match(installed.tests[0].command[0], /assets\/test\/dll-softpc\/test\.exe$/);
+    assert.match(installed.tests[0].command[0], /assets\/test\/app-softpc\/test\.exe$/);
     publish();
     const { count, copied } = JSON.parse(readFileSync('test-package.json'));
     assert.equal(count, 1);
@@ -169,9 +169,9 @@ try {
 }
 const media = ['assets/media/win31_en_installed.img'];
 for (const name of ['runtime_restart_boot_smoke', 'package_smoke'])
-    assert.deepEqual(mediaInputs(['integration/dll-softpc/' + name]), media);
+    assert.deepEqual(mediaInputs(['integration/app-softpc/' + name]), media);
 assert.deepEqual(mediaInputs([]), []);
-assert.deepEqual(mediaInputs(['integration/dll-softpc/package_smoke_other']), []);
+assert.deepEqual(mediaInputs(['integration/app-softpc/package_smoke_other']), []);
 
 const publish = fileURLToPath(new URL('../Publish.cmake', import.meta.url));
 const dest = resolve('fixture');

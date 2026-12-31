@@ -1,6 +1,6 @@
 # C-VID templates
 
-Edit only src/dll-softpc/cvidc/new. Both trees use the same renderer.
+Edit only src/app-softpc/cvidc/new. Both trees use the same renderer.
 A frame argument counts IUH slots and an enter argument counts bytes.
 DWORD reads initialize the full accumulator on the first partial load.
 Only normal entries bind storage. Continuations stay in the rule body.
@@ -37,7 +37,7 @@ U3 is supplementary. Count generated C zero times. Retain physical counts
 as historical evidence. For the entire mirror, add the template totals to
 the enabled non-template totals from the reviewed directory ledger.
 
-    git diff --no-index --no-renames -U0 src/dll-softpc/cvidc/old src/dll-softpc/cvidc/new
+    git diff --no-index --no-renames -U0 src/app-softpc/cvidc/old src/app-softpc/cvidc/new
 
 A diff exit of 1 means differences. Keep all adaptations in new. The
 renderer must remain project-independent.

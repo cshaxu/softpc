@@ -17,7 +17,7 @@ export function selection(args) {
 // The repository gates inspect the candidate. These probes inspect the
 // tools themselves, so an ordinary product edit need not exercise them.
 const toolTests = new Map([
-    ['checks/cvid_templates', /^(?:src\/dll-softpc\/cvidc\/|tools\/(?:cvid_sources\.cmake|mvdm-templates\/|checks\/cvid_)|docs\/etc\/evidence\/softpc\/m9-t101-s15-units\.tsv$)/],
+    ['checks/cvid_templates', /^(?:src\/app-softpc\/cvidc\/|tools\/(?:cvid_sources\.cmake|mvdm-templates\/|checks\/cvid_)|docs\/etc\/evidence\/softpc\/m9-t101-s15-units\.tsv$)/],
     ['checks/qualification', /^(?:CMakePresets\.json$|tools\/(?:(?:coverage|qualify|handoff|test_package|test_queue)\.mjs|[^/]+\.cmd|Publish\.cmake|layers\.txt|checks\/(?:qualification|build_timestamp)\.))/],
     ['checks/build_cleanup/selftest', /^tools\/(?:Clean-Build|checks\/build_cleanup_selftest)\./],
     ['checks/documentation_governance/selftest', /^tools\/Verify-DocumentationGovernance\./],
@@ -67,7 +67,7 @@ export function request(entry, operation, args) {
 }
 
 // Only product tests are relocated out of the shared build tree.
-export const productTest = labels => labels.includes('dll-softpc') || labels.includes('integration');
+export const productTest = labels => labels.includes('app-softpc') || labels.includes('integration');
 
 function classify(tests, owners, sharedOnly) {
     const groups = { checks: [], unit: [], integration: [] };
@@ -84,7 +84,7 @@ function classify(tests, owners, sharedOnly) {
             const matches = layers.filter(k => LABELS.includes(k));
             assert.equal(matches.length, 1, 'Invalid owner: ' + name);
             if (kinds[0] === 'integration')
-                assert(matches[0] === 'dll-softpc' ||
+                assert(matches[0] === 'app-softpc' ||
                     (matches[0] === 'exe-nxvm' && name.startsWith('integration/exe-nxvm/')), 'Shared integration: ' + name);
             else if (!owners.includes(matches[0])) continue;
         }

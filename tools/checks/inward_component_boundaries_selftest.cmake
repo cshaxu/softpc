@@ -5,7 +5,7 @@ if(NOT DEFINED SOFTPC_SOURCE_DIR OR NOT DEFINED SELF_TEST_ROOT)
 endif()
 
 file(REMOVE_RECURSE "${SELF_TEST_ROOT}")
-foreach(component IN ITEMS lib kvm emulator x86-debug ibmpc-product exe-nxvm dll-softpc)
+foreach(component IN ITEMS lib kvm emulator x86-debug ibmpc-product exe-nxvm app-softpc)
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/src/${component}")
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/test/${component}")
 endforeach()
@@ -21,7 +21,7 @@ softpc_expect_outward_rejection(test/lib/support/CMakeLists.txt
     "target_link_libraries(probe PRIVATE x86-debug-product)" lib x86-debug)
 
 file(WRITE "${SELF_TEST_ROOT}/src/emulator/legal.h" "#include <lib/storage/file_interface.h>")
-file(WRITE "${SELF_TEST_ROOT}/src/dll-softpc/CMakeLists.txt" "target_link_libraries(probe PRIVATE lib-ini emulator-snapshot)")
+file(WRITE "${SELF_TEST_ROOT}/src/app-softpc/CMakeLists.txt" "target_link_libraries(probe PRIVATE lib-ini emulator-snapshot)")
 softpc_check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" pass)
 foreach(tree IN ITEMS src test)
     file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/${tree}/app-utils")
@@ -46,7 +46,7 @@ softpc_expect_outward_rejection(src/lib/probe.h
 softpc_expect_outward_rejection(test/emulator/README.md
     "See src/x86-debug for details." emulator x86-debug)
 softpc_expect_outward_rejection(src/x86-debug/CMakeLists.txt
-    "target_link_libraries(x86-debug-probe PRIVATE dll-softpc-machine)" x86-debug dll-softpc)
+    "target_link_libraries(x86-debug-probe PRIVATE app-softpc-machine)" x86-debug app-softpc)
 
 softpc_expect_outward_rejection(src/lib/probe.h
     "#include \"kvm/types/event_interface.h\"" lib kvm)
@@ -54,8 +54,8 @@ softpc_expect_outward_rejection(test/kvm/CMakeLists.txt
     "target_link_libraries(probe PRIVATE emulator-session)" kvm emulator)
 softpc_expect_outward_rejection(test/lib/ini/CMakeLists.txt
     "target_link_libraries(probe PRIVATE emulator-snapshot)" lib emulator)
-softpc_expect_outward_rejection(src/dll-softpc/product/config.c
-    "#include <app-utils/ini_interface.h>" dll-softpc app-utils)
+softpc_expect_outward_rejection(src/app-softpc/product/config.c
+    "#include <app-utils/ini_interface.h>" app-softpc app-utils)
 
 softpc_expect_outward_rejection(src/exe-nxvm/probe.c
     "#include <ibmpc-product/entry_interface.h>" exe-nxvm ibmpc-product)

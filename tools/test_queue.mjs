@@ -41,7 +41,7 @@ export function prepare(jobs, run, product) {
         props.WORKING_DIRECTORY = work;
         if (name === 'checks/test_registration')
             command.splice(2, 2, '--inventory', join(run, 'inventory.json'));
-        if (name === 'integration/dll-softpc/package_smoke') {
+        if (name === 'integration/app-softpc/package_smoke') {
             linkSync(product.exe, join(work, 'nxvm32.exe'));
             linkSync(product.dll, join(work, 'softpc32.dll'));
             copyFileSync(join(dirname(product.exe), 'nxvm.ini'), join(work, 'nxvm.ini'));

@@ -2,22 +2,22 @@
 
 ## Current Work
 
-Owner accepted and closed [S48](../history/M9-T107-S48-half-cold-links.md) at 843db9e5. T107 remains open. S49 P1 through P8 delivered for owner review. Production and public components remain frozen.
+Owner accepted and closed [S48](../history/M9-T107-S48-half-cold-links.md) at 843db9e5. T107 remains open. S49 P1 through P12 delivered for owner review. Public packages frozen again.
 
 ## M9 T107 S49 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved S48 closure and S49 investigation and P2 through P8 implementation after isolated measurements. |
-| Objective | Attribute and reduce foundation cost without weakening checks. |
-| Non-goals | No product, ABI or coverage changes. |
+| Admission And Approval | Owner approved S48 closure and S49 investigation and P2 through P8 implementation after isolated measurements. Owner added P9 through P12 in this S including path references in coding rules. |
+| Objective | Attribute and reduce foundation cost without weakening checks. Align app-softpc ownership and sync all six public packages. |
+| Non-goals | Keep Windows package names, guest behavior, ABI layout, INIs and mirror contents. |
 | Reference Baseline | 843db9e5, S48 full 263/263. Foundation 17.523 slot seconds and 5.366 wall seconds. |
 | Candidate Proposal | [Foundation costs](../proposals/foundation-costs.md) |
-| Files And ABI Surface | Repository gate scripts, selection checks and task records. |
+| Files And ABI Surface | App paths, targets, symbols, validation, documentation and upstream Lib and exe-nxvm packages. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
 | Verification | Compare full and ordinary selection at four jobs. Validate JUnit identities. Full delivery on the isolated desktop. |
-| Expected Markers | 263/263 passed in 47.012 s. Foundation 16.125 slot s and 5.255 wall s. |
+| Expected Markers | P12 passed 263/263 in 43.694 s. All 450 public files match NXVM fa8914c034. |
 | Asset Needs | Reuse build tree and disposable build/s49. Preserve both INIs and guest media. |
 | Reporting Requirements | Explain costs, overlap, triggers and opportunities. |
 | Stop Conditions | Unexpected changes, test failure or invalid timing. |

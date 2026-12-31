@@ -24,9 +24,9 @@ Machine streams to Storage files. Applications choose these targets
 independently. SoftPC owns its schema, snapshot format and command policy.
 
 ```text
-dll-softpc/product/main             entry/config validation -> ibmpc-product
-dll-softpc/product/composed_machine private machine/driver composition
-dll-softpc/product/config, extensions  schema and chosen extensions
+app-softpc/product/main             entry/config validation -> ibmpc-product
+app-softpc/product/composed_machine private machine/driver composition
+app-softpc/product/config, extensions  schema and chosen extensions
 ibmpc-product                        debugger and X86 CLI/hotkey policy
 emulator/product                   neutral monitor, assembly and session lifetime
 
@@ -37,17 +37,17 @@ x86-debug/product + x86-debug/xasm32      shared debugger/assembly contracts
                          |
                  injected existing driver callbacks
                          v
-src/dll-softpc/machine               SoftPC input/frame/debug/backend adaptation
+src/app-softpc/machine               SoftPC input/frame/debug/backend adaptation
                          |
-src/dll-softpc/compat                original host callbacks and ABI support
+src/app-softpc/compat                original host callbacks and ABI support
                          |
-src/dll-softpc/softpc.new            original CPU, controllers, renderer and firmware
+src/app-softpc/softpc.new            original CPU, controllers, renderer and firmware
 
 Lib supplies shared platform mechanics to the owning consumers.
 Target dependencies: only composition -> VM, no App -> Compat or mirror, no reverse edge.
 ```
 
-`dll-softpc/softpc.new` is the repository-owned selected recovered-machine layout.
+`app-softpc/softpc.new` is the repository-owned selected recovered-machine layout.
 The [C-VID template layout](CODING.md) represents 34 rule units of that
 same core. All remaining bodies retain original relative paths and names. T92 upgrades the routine baseline
 to the necessary subset of XP SP1 revision
@@ -59,7 +59,7 @@ remain visible patches. No external checkout is a build or test dependency.
 Narrow compiler, declaration, calling-ABI
 and pointer-representation corrections may be direct, source-visible diffs at
 the affected point when they remain mechanical and introduce no machine policy.
-`dll-softpc/compat/` owns original host callbacks, host resources and port ABI adaptations,
+`app-softpc/compat/` owns original host callbacks, host resources and port ABI adaptations,
 but no x86 machine lifecycle/configuration or guest-visible device state.
 `emulator/session` is the sole owner of the product-neutral control queue,
 completion tracking, prompt scheduling and dispatch order. It receives
@@ -68,7 +68,7 @@ configuration or interpret machine internals. Session coordinates the sole
 Broker and chooses the active logical Console. `emulator/control` owns the
 cooked Monitor. `kvm/session` selects surfaces, orders transitions and owns both leaves.
 Both deliver through one caller-supplied sink pair with explicit source metadata.
-`dll-softpc/product/` owns SoftPC configuration parsing, private machine
+`app-softpc/product/` owns SoftPC configuration parsing, private machine
 composition, resources, snapshot policy and floppy registration. Shared
 The [PC product](../../src/ibmpc-product/README.md) assembles independent
 Command and Hotkey targets in Entry. Only Command needs the debugger.
@@ -91,8 +91,8 @@ Machine shutdown and destroy share one stop/join path; shutdown retains storage
 so referenced objects can be released safely before the machine itself.
 Presentation teardown stops the Broker and unbinds output before joining KVM
 producers. Cleanup errors are reported after callbacks have quiesced.
-Only dll-softpc/product/composed_machine.c consumes machine/vm_interface.h; no shared X86 source consumes Compat or
-the original mirror. `dll-softpc/machine/` owns the concrete machine backend, initialization/reset/teardown
+Only app-softpc/product/composed_machine.c consumes machine/vm_interface.h; no shared X86 source consumes Compat or
+the original mirror. `app-softpc/machine/` owns the concrete machine backend, initialization/reset/teardown
 sequence, driver, frame/input conversion and debugger request preflight.
 Its implementation calls Compat and the original machine while its
 public interface exposes only copied options and Emulator/Lib contracts.
@@ -155,17 +155,17 @@ drivers use test-only contracts to observe the corresponding behavior.
 Core is only a source grouping of Machine, Compat and softpc.new, not a new
 runtime layer. The relocation preserves the original mirror byte-for-byte.
 Product and Compat share only the resource values in
-`dll-softpc/sb_config_interface.h` for Sound Blaster configuration. Machine selects
+`app-softpc/sb_config_interface.h` for Sound Blaster configuration. Machine selects
 the startup or saved byte and calls the private Compat operation.
 Compat owns native keyboard records, XP key lookup and DIB interpretation.
 Machine consumes key numbers and indexed pixels without native headers.
 Only the composition object imports the private VM creation contract.
 Extensions consume the optional floppy and snapshot services independently.
 The launcher and Product unit tests use the `src` include root. Machine
-and VM keep `src/dll-softpc` private. The x86 check also resolves short
+and VM keep `src/app-softpc` private. The x86 check also resolves short
 includes used by device fixtures and checks Product tests and root headers.
 The preserved-corpus spelling in Coding Rules and historical evidence refers
-to this same corpus at its current dll-softpc/softpc.new location.
+to this same corpus at its current app-softpc/softpc.new location.
 
 These are ownership boundaries, not six mandatory forwarding layers. Device
 I/O follows original MVDM host callbacks into Compat and then Lib storage;
@@ -180,9 +180,9 @@ field fits. AH=08h, AH=15h and transfers share this geometry. The controller
 keeps physical CHS. Both access the same linear medium. The ROM files,
 partition metadata and the signed host offset limit are unchanged.
 
-All VM C sources belong to one `dll-softpc-machine` OBJECT target. App and x86
+All VM C sources belong to one `app-softpc-machine` OBJECT target. App and x86
 integration tests link it; the exe's own sources are App and resources only.
-The recovered `dll-softpc-runtime` archive retains its CCPU/device/Compat OBJECT
+The recovered `app-softpc-runtime` archive retains its CCPU/device/Compat OBJECT
 composition. VM objects are explicit because the original CPU calls debug
 observers; no pair of mutually extracting static archives is introduced.
 
@@ -195,7 +195,7 @@ and their includes. Only profile-dependent sources compile twice. Both profiles 
 in x86 builds. Integration tests and the published DLL use SPC486 only.
 There is no runtime CPU-profile selector or second implementation.
 
-`dll_softpc_machine_vm_create` owns the process-single-machine resource admission, before machine
+`app_softpc_machine_vm_create` owns the process-single-machine resource admission, before machine
 or audio acquisition. A second live/concurrent creation fails without touching
 the first; failure releases admission and destruction releases it after cleanup.
 This restriction reflects original global CPU/device state, not a new machine

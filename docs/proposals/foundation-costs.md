@@ -160,3 +160,47 @@ isolated desktop, 263/263, no retry. Times follow S48 conventions.
    at 18.136 s. No attribution of unrelated variance to script gains.
 8. Kept the same naming, one selector and matching positive/negative
    paths. No separate fast suite. Public packages remain frozen.
+
+## P9 through P12 follow-up
+
+Owner requested direct app-softpc alignment and public import after
+c3a02aa2. P9 moved the App, P10 aligned tests, targets, bindings, checks
+and current references, P11 imported NXVM fa8914c034 and P12 verified
+the composed Windows release. Historical test names above refer to P1.
+
+- Ownership and simplicity. All 690 moved files matched the old Git blobs
+  after substituting the App path and identifier spellings. No forwarding
+  aliases or App decisions added. The 442-file mirror tree remains
+  7be1817ef2862ccaf43350bdc15193f419fb98df. C-VID inputs remain
+  76ae5437ddb2ce2ca1e28874719c967c37489099.
+- Dependency and symmetry. The twelve src/test trees and 450 checkout
+  files matched upstream. Only Lib and exe-nxvm changed (25 files,
+  src +308/-75 and test +65/-34 including manifests). Platform module
+  loading belongs to Lib Base. The host owns module naming and export
+  format. Existing Windows service definitions and ABI layout stay intact.
+  The upstream host link exclusion now matches the local app-* tree.
+- Complexity and correspondence. The App control flow is unchanged.
+  Keep the imported platform implementations verbatim. The local scanner
+  recognizes Linux's GNU feature macro alongside POSIX and allows host
+  suffix/export preprocessor directives only at their two owners.
+  Negative tests still reject native calls, foreign owners and suffixes.
+  Run 11973-12819 stopped on the host suffix directive. A focused rerun
+  also identified the GNU macro. Run 12567-2949 rejected the new loader
+  diagnostic. Updated the external test wording while retaining exit
+  status, error 2 and 193, mismatch message and ABI rejection.
+- Performance and execution. Initial migration build took 58.989 s.
+  Final cached run 12858-9285 took 43.694 s with four jobs and isolated
+  desktop. Both publication pairs matched, stamped Dec 31 2026 13:43:25.
+  Both INIs and media stayed unchanged. The host links imm32. Real
+  frontend tests cover CAI, CAF, freeze and destruction. No specific
+  Chinese IME composition, Linux execution or guest speed claim.
+
+| Stage | Count | Slot s | Wall s |
+| --- | ---: | ---: | ---: |
+| Configure and build | 8 Ninja commands | 6.288 | 4.718 |
+| Inventory, setup and checks | 20 | 20.377 | 6.569 |
+| L0 | 150 | 26.047 | 6.925 |
+| L1 | 73 | 29.670 | 10.703 |
+| L2 | 20 | 38.995 | 17.239 |
+
+L1 and L2 overlap. All 263 passed on the final candidate.

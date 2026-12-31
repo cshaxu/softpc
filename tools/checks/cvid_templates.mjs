@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const [built] = process.argv.slice(2);
-const templates = 'src/dll-softpc/cvidc';
+const templates = 'src/app-softpc/cvidc';
 const renderer = 'tools/mvdm-templates/render.cmake';
 const read = fs.readFileSync;
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');

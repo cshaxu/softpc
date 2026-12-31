@@ -9,16 +9,16 @@
 | [ibmpc-product](ibmpc-product/) | Independent PC entry, command and keyboard tests. |
 | [exe-nxvm](exe-nxvm/) | L0 host units, manifests and service exports. |
 | [integration/exe-nxvm](integration/exe-nxvm/) | L2 backend loader scenarios. |
-| [dll-softpc](dll-softpc/) | SoftPC configuration and owner-local `machine`, `compat`, and preserved `softpc.new` unit tests. |
-| [integration/dll-softpc](integration/dll-softpc/) | Native MIDI, Console, Window and frontend checks plus SoftPC command, worker, frame, snapshot, shutdown and package flows. |
+| [app-softpc](app-softpc/) | SoftPC configuration and owner-local `machine`, `compat`, and preserved `softpc.new` unit tests. |
+| [integration/app-softpc](integration/app-softpc/) | Native MIDI, Console, Window and frontend checks plus SoftPC command, worker, frame, snapshot, shutdown and package flows. |
 | [../tools/checks](../tools/checks/) | Repository source, build, package and documentation boundary checks. |
 
 Root CMake registers every suite. Public CTest names begin with their actual
 owner path (`lib`, `kvm`, `emulator`, `exe-nxvm`, `x86-debug`, `ibmpc-product`,
-`dll-softpc`, `integration`, or `checks`) and retain
+`app-softpc`, `integration`, or `checks`) and retain
 any nested test directory. The six shared test packages contain only
 units and non-interactive checks.
-For App tests `dll-softpc/` denotes unit ownership and `integration/dll-softpc/` denotes
+For App tests `app-softpc/` denotes unit ownership and `integration/app-softpc/` denotes
 the integration execution class. Labels identify
 the test owner and execution class. Unit tests must not acquire host audio
 devices or depend on an interactive desktop/session. Real-host checks belong
@@ -42,11 +42,11 @@ through Machine and delegates PIC and keyboard stimuli to the device fixtures.
 The profile fixture executes actual instruction dispatch, checks CR0.WP/TLB
 transitions and observes accepted/rejected NPX interrupt acknowledgements.
 
-`integration/dll-softpc/machine_fixture.c/h` assembles one SoftPC driver and Emulator machine
+`integration/app-softpc/machine_fixture.c/h` assembles one SoftPC driver and Emulator machine
 for four worker, boot and snapshot tests. It owns only these two test objects; callers own
 the original machine. Tests call Emulator directly after assembly. It is not the
 neutral fake machine from test/emulator and is not part of any reusable corpus.
-`integration/dll-softpc/snapshot_cross_process.cmake` orchestrates disposable save/load
+`integration/app-softpc/snapshot_cross_process.cmake` orchestrates disposable save/load
 processes using the existing snapshot transaction test.
 
 Use the [qualification recipe](../docs/design/CODING.md#qualification)

@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { selectedBodies } from './mirror_projection.mjs';
 
-const prefix = 'src/dll-softpc/softpc.new/';
+const prefix = 'src/app-softpc/softpc.new/';
 
 function git(args, { allowDifference, ...options } = {}) {
     const result = spawnSync('git', args, { encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, ...options });
@@ -66,7 +66,7 @@ function templatePaths(left, right) {
 }
 
 function templateAudit(repo, peer) {
-    const base = 'src/dll-softpc/cvidc';
+    const base = 'src/app-softpc/cvidc';
     const files = root => [...originalFiles(root)].sort();
     const original = join(repo, base, 'old');
     const current = join(repo, base, 'new');
@@ -200,7 +200,7 @@ function selectedAudit(repo, originalRepo, work) {
         compare(path.slice(prefix.length), original, current,
             selectedBodies(original.toString('latin1'), current.toString('latin1')), header[0]);
     }
-    const base = join(repo, 'src/dll-softpc/cvidc');
+    const base = join(repo, 'src/app-softpc/cvidc');
     const units = templatePaths(join(base, 'old'), join(base, 'new'));
     for (const path of units) compare('templates/cvidc/' + path,
         readPeer(join(base, 'old', path)) ?? Buffer.alloc(0), readPeer(join(base, 'new', path)) ?? Buffer.alloc(0));

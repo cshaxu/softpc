@@ -1,6 +1,0 @@
-#ifndef DLL_SOFTPC_COMPAT_TEST_TEXT_CONSOLE_PROBE_INTERFACE_H
-#define DLL_SOFTPC_COMPAT_TEST_TEXT_CONSOLE_PROBE_INTERFACE_H
-
-void dll_softpc_compat_test_probe_text_console(void);
-
-#endif

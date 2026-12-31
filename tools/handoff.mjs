@@ -12,7 +12,7 @@ export const inputRoots = ['src', 'test', 'tools', 'cmake', 'CMakeLists.txt', 'C
 // Both restart and package variants use the fixed image from the App test build.
 export function mediaInputs(integration) {
     return integration.some(name =>
-        /^integration\/dll-softpc\/(runtime_restart_boot_smoke|package_smoke)$/.test(name))
+        /^integration\/app-softpc\/(runtime_restart_boot_smoke|package_smoke)$/.test(name))
         ? ['assets/media/win31_en_installed.img'] : [];
 }
 

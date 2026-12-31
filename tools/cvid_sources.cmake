@@ -4,7 +4,7 @@ cmake_path(IS_PREFIX cvid_build_root "${cvid_binary}" NORMALIZE in_build)
 if(NOT in_build)
     message(FATAL_ERROR "C-VID build outputs must stay under build/")
 endif()
-set(cvid_input "${CMAKE_CURRENT_SOURCE_DIR}/src/dll-softpc/cvidc/new")
+set(cvid_input "${CMAKE_CURRENT_SOURCE_DIR}/src/app-softpc/cvidc/new")
 set(cvid_output "${CMAKE_CURRENT_BINARY_DIR}/generated/cvidc")
 if(CMAKE_CONFIGURATION_TYPES)
     set(cvid_output "${CMAKE_CURRENT_BINARY_DIR}/$<CONFIG>/generated/cvidc")
@@ -31,4 +31,4 @@ add_custom_command(OUTPUT ${SOFTPC_CVIDC_RULE_SOURCES}
     DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/cvid-inputs.txt" ${cvid_inputs}
         "${CMAKE_CURRENT_LIST_DIR}/mvdm-templates/render.cmake"
     COMMENT "Rendering C-VID rules" VERBATIM)
-add_custom_target(dll-softpc-cvid-sources DEPENDS ${SOFTPC_CVIDC_RULE_SOURCES})
+add_custom_target(app-softpc-cvid-sources DEPENDS ${SOFTPC_CVIDC_RULE_SOURCES})

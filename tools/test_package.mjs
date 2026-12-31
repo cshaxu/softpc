@@ -32,7 +32,7 @@ function relocate(tree, tests) {
             if (!source.startsWith(prefix) || !/\.(exe|dll)$/i.test(source) || define === '-DHOST=') return arg;
             const path = source.slice(prefix.length);
             const name = labels.includes('exe-nxvm') ? path.replace(/^test\/integration\/exe-nxvm\//, 'exe-nxvm/') :
-                (path.startsWith('integration-') ? 'integration/' : 'dll-softpc/') + path;
+                (path.startsWith('integration-') ? 'integration/' : 'app-softpc/') + path;
             assert(/^[\w-]+\/[\w.-]+\.(exe|dll)$/i.test(name), 'Invalid test path: ' + path);
             assert(!sources.has(name) || sources.get(name) === source, 'Duplicate test output: ' + name);
             sources.set(name, source);

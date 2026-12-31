@@ -125,9 +125,9 @@ tools\delivery.cmd
 ```
 
 To reuse unchanged inner layers, append `--from OWNER`, for example
-`tools\test.cmd small --from dll-softpc`. Select the innermost changed
+`tools\test.cmd small --from app-softpc`. Select the innermost changed
 [owner](tools/layers.txt). Its consumers and repository checks stay included.
-Use `tools\Build.cmd --from dll-softpc --no-pause` for the product alone.
+Use `tools\Build.cmd --from app-softpc --no-pause` for the product alone.
 
 Tests reuse or refresh the local assets/test package and run in private
 build directories. They never install a product. Test setup prepares only required local fixtures.
@@ -156,10 +156,10 @@ audio and MIDI devices.
 
 | Directory | Responsibility |
 | --- | --- |
-| `src/dll-softpc/softpc.new/` | Preserved XP SP1 source subset and embedded firmware, with reviewed local differences. |
-| `src/dll-softpc/compat/` | Host callbacks, media/audio/video adaptation and original ABI support. |
-| `src/dll-softpc/machine/` | SoftPC driver, frame/input conversion, debugger and snapshot integration. |
-| `src/dll-softpc/product/` | Configuration, composition and product commands. |
+| `src/app-softpc/softpc.new/` | Preserved XP SP1 source subset and embedded firmware, with reviewed local differences. |
+| `src/app-softpc/compat/` | Host callbacks, media/audio/video adaptation and original ABI support. |
+| `src/app-softpc/machine/` | SoftPC driver, frame/input conversion, debugger and snapshot integration. |
+| `src/app-softpc/product/` | Configuration, composition and product commands. |
 | `src/lib/` | Platform services, neutral input values, logical Console, Broker, INI records, storage and audio. |
 | `src/kvm/` | Reusable display, input and frontend session. |
 | `src/emulator/` | Shared executor, optional snapshot files, session and product/UI composition. |

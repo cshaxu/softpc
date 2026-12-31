@@ -2,7 +2,7 @@
 # repository spelling: LF.  This keeps source, tests, build rules and
 # documentation portable and makes formatting-only diffs visible.
 * text=auto eol=lf
-src/dll-softpc/cvidc/** -text
+src/app-softpc/cvidc/** -text
 tools/mvdm-templates/render.cmake -text
 
 # The package INI is user-owned configuration.  Its existing Windows spelling
@@ -12,11 +12,11 @@ assets/binary/nxvm.ini text eol=crlf
 # The selected SoftPC mirror is a byte-level comparison corpus.  Its original
 # line endings are evidence rather than project formatting and are restored as
 # CRLF on every checkout.
-src/dll-softpc/softpc.new/** text eol=crlf
+src/app-softpc/softpc.new/** text eol=crlf
 
 # Firmware is compared and embedded byte-for-byte.  It must never receive the
 # mirror corpus's text checkout conversion.
-src/dll-softpc/softpc.new/roms/*.rom -text
+src/app-softpc/softpc.new/roms/*.rom -text
 
 # The shared corpus manifest hashes its exact source bytes and requires LF.
 src/lib/** text eol=lf

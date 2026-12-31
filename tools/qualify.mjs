@@ -86,7 +86,7 @@ function product(proof, start) {
 
 async function checkInner() {
     process.env.SOFTPC_FROM = owners[0];
-    await stage('reuse', () => cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'dll-softpc-check-inner'));
+    await stage('reuse', () => cmake('reuse', '--build', '--preset', buildPreset.name, '--target', 'app-softpc-check-inner'));
 }
 
 async function build(sharedOnly = false) {
@@ -94,7 +94,7 @@ async function build(sharedOnly = false) {
         '-DSOFTPC_NODE_EXECUTABLE:FILEPATH=' + process.execPath));
     if (owners.length !== layers.length) await checkInner();
     const targets = owners.slice(0, -1).flatMap(k => ['src/' + k + '/all', 'test/' + k + '/all']);
-    if (!sharedOnly) targets.push('dll-softpc-tests');
+    if (!sharedOnly) targets.push('app-softpc-tests');
     report.timestamps = {};
     return stage('build', async () => {
         const start = Date.now();
