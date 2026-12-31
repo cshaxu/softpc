@@ -19,12 +19,6 @@ file(GLOB_RECURSE owned_file_sources
     "${SOFTPC_SOURCE_DIR}/src/dll-softpc/product/*.[ch]"
     "${SOFTPC_SOURCE_DIR}/src/dll-softpc/machine/*.[ch]"
     "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/*.[ch]")
-foreach(source IN LISTS owned_file_sources)
-    file(READ "${source}" body)
-    if(body MATCHES "(^|[^A-Za-z0-9_])(fopen|freopen|_wfopen|CreateFileA|CreateFileW|lib_c_fopen|lib_win32_wfopen|lib_win32_create_file_[aw])[ \t\r\n]*\\(")
-        message(FATAL_ERROR "Owned file entry bypasses Storage UTF-8 contract: ${source}")
-    endif()
-endforeach()
 
 # New host code has one concrete ownership taxonomy.  No compatibility or
 # convenience aggregate may appear beside these seven owners.
@@ -187,8 +181,12 @@ set(allowed_emulator_product_contracts
     "emulator/product/machine_interface.h"
     "x86-debug/xasm32/xasm32_interface.h")
 foreach(source IN LISTS owned_file_sources)
-    file(STRINGS "${source}" emulator_include_lines REGEX
-        "#[ \t]*include[ \t]+[<\"](emulator|x86-debug|ibmpc-product|lib/ini)/[^>\"]+[>\"]")
+    file(READ "${source}" body)
+    if(body MATCHES "(^|[^A-Za-z0-9_])(fopen|freopen|_wfopen|CreateFileA|CreateFileW|lib_c_fopen|lib_win32_wfopen|lib_win32_create_file_[aw])[ \t\r\n]*\\(")
+        message(FATAL_ERROR "Owned file entry bypasses Storage UTF-8 contract: ${source}")
+    endif()
+    string(REGEX MATCHALL
+        "#[ \t]*include[ \t]+[<\"](emulator|x86-debug|ibmpc-product|lib/ini)/[^>\"\n]+[>\"]" emulator_include_lines "${body}")
     foreach(include_line IN LISTS emulator_include_lines)
         string(REGEX REPLACE
             ".*[<\"]((emulator|x86-debug|ibmpc-product|lib/ini)/[^>\"]+)[>\"].*" "\\1" emulator_contract
@@ -200,10 +198,25 @@ foreach(source IN LISTS owned_file_sources)
                 "App reaches a non-public Emulator Product boundary: ${source}: ${include_line}")
         endif()
     endforeach()
-    file(READ "${source}" emulator_product_source)
-    if(emulator_product_source MATCHES "(emulator|x86-debug|ibmpc-product|lib/ini)/[A-Za-z0-9_/-]+\\.c")
+    if(body MATCHES "(emulator|x86-debug|ibmpc-product|lib/ini)/[A-Za-z0-9_/-]+\\.c")
         message(FATAL_ERROR "App includes an Emulator Product implementation: ${source}")
     endif()
+    if(source MATCHES "/dll-softpc/machine/")
+        continue()
+    endif()
+    # Product and Compat may consume public Lib and KVM contracts only.
+    string(REGEX MATCHALL "#[ \t]*include[ \t]+\"(lib|kvm)/[^\"\n]+[.]h\"" include_lines "${body}")
+    foreach(include_line IN LISTS include_lines)
+        string(FIND "${include_line}" "_interface.h\"" interface_suffix)
+        if(interface_suffix EQUAL -1)
+            message(FATAL_ERROR "Non-interface library header crosses a public boundary: ${source}")
+        endif()
+        if(include_line MATCHES "kvm/base/(worker|mailbox|mailbox_wake|input|actions)_interface[.]h\"" OR
+           include_line MATCHES "(lib|kvm)/[^/]+/(win32|linux)/" OR
+           include_line MATCHES "lib/console/binding_interface[.]h\"")
+            message(FATAL_ERROR "Leaf-support contract crosses an application boundary: ${source}")
+        endif()
+    endforeach()
 endforeach()
 
 include("${SOFTPC_SOURCE_DIR}/tools/checks/x86_boundary.cmake")
@@ -261,30 +274,6 @@ foreach(source IN LISTS shared_neutral_corpus)
         message(FATAL_ERROR
             "Shared library leaks product execution terminology: ${source}")
     endif()
-endforeach()
-
-# A shared public contract is visibly named. Product code must not reach a
-# component implementation header. Shared contracts may include a private
-# same-component inline helper where the canonical corpus needs its declarations
-# to compile; that transitive implementation detail is not a x86 include.
-file(GLOB_RECURSE product_lib_consumers
-    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/sb_config_interface.h"
-    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/product/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/dll-softpc/compat/*.[ch]")
-foreach(source IN LISTS product_lib_consumers)
-    file(STRINGS "${source}" include_lines REGEX
-        "#[ \t]*include[ \t]+\"(lib|kvm)/[^\"]+\.h\"")
-    foreach(include_line IN LISTS include_lines)
-        string(FIND "${include_line}" "_interface.h\"" interface_suffix)
-        if(interface_suffix EQUAL -1)
-            message(FATAL_ERROR "Non-interface library header crosses a public boundary: ${source}")
-        endif()
-        if(include_line MATCHES "kvm/base/(worker|mailbox|mailbox_wake|input|actions)_interface[.]h\"" OR
-           include_line MATCHES "(lib|kvm)/[^/]+/(win32|linux)/" OR
-           include_line MATCHES "lib/console/binding_interface[.]h\"")
-            message(FATAL_ERROR "Leaf-support contract crosses an application boundary: ${source}")
-        endif()
-    endforeach()
 endforeach()
 
 # kvm-window owns no product default.  The application supplies one creation

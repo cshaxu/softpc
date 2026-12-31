@@ -18,11 +18,11 @@ export function selection(args) {
 // tools themselves, so an ordinary product edit need not exercise them.
 const toolTests = new Map([
     ['checks/cvid_templates', /^(?:src\/dll-softpc\/cvidc\/|tools\/(?:cvid_sources\.cmake|mvdm-templates\/|checks\/cvid_)|docs\/etc\/evidence\/softpc\/m9-t101-s15-units\.tsv$)/],
-    ['checks/qualification', /^tools\/(?:(?:handoff|test_package|test_queue)\.mjs|[^/]+\.cmd|Publish\.cmake|layers\.txt|checks\/(?:qualification|build_timestamp)\.)/],
+    ['checks/qualification', /^(?:CMakePresets\.json$|tools\/(?:(?:coverage|qualify|handoff|test_package|test_queue)\.mjs|[^/]+\.cmd|Publish\.cmake|layers\.txt|checks\/(?:qualification|build_timestamp)\.))/],
     ['checks/build_cleanup/selftest', /^tools\/(?:Clean-Build|checks\/build_cleanup_selftest)\./],
     ['checks/documentation_governance/selftest', /^tools\/Verify-DocumentationGovernance\./],
     ['checks/build_ownership_negative', /^(?:tools\/layers\.txt|(?:tools|test\/integration)\/.*\.cmake|src\/lib\/verify_system_links\.)/],
-    ['checks/x86_boundary_negative', /^tools\/checks\/x86_boundary[_.]/],
+    ['checks/x86_boundary_negative', /^tools\/checks\/(?:x86_boundary[_.]|app_bindings\.txt$)/],
     ['checks/inward_component_boundaries/selftest', /^tools\/checks\/inward_component_boundaries[_.]/],
     ['checks/lib_types_base_convergence_negative', /^tools\/checks\/lib_types_base_convergence[_.]/],
     ['checks/xp_mirror/selftest', /^tools\/checks\/xp_mirror[_.]/]
@@ -31,7 +31,7 @@ const toolTests = new Map([
 export function selectChecks(checks, changes, allTools = false) {
     if (!changes.some(path => /[.]md$/i.test(path)))
         checks = checks.filter(name => name !== 'checks/documentation_links' && name !== 'checks/documentation_governance');
-    if (allTools || changes.some(path => /^(?:CMakeLists\.txt$|CMakePresets\.json$|cmake\/|tools\/(?:coverage\.mjs|qualify\.mjs|checks\/fixture_check\.cmake)$|(?:src|test)\/lib\/(?:support\/)?verify_diagnostic\.cmake$)/.test(path)))
+    if (allTools || changes.some(path => /^(?:CMakeLists\.txt$|tools\/checks\/fixture_check\.cmake$|(?:src|test)\/lib\/(?:support\/)?verify_diagnostic\.cmake$)/.test(path)))
         return checks;
     return checks.filter(name => !toolTests.has(name) || changes.some(path => toolTests.get(name).test(path)));
 }

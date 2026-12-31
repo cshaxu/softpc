@@ -2,28 +2,30 @@
 
 ## Current Work
 
-Owner accepted and closed [S47](../history/M9-T107-S47-contract-review.md) at 7f8beb09. T107 remains open. S48 P2–P6 delivered for owner review, 263/263 in 37.829 s. Public twelve directories and production code remain frozen.
+Owner accepted and closed [S48](../history/M9-T107-S48-half-cold-links.md) at 843db9e5. T107 remains open. S49 P1 through P8 delivered for owner review. Production and public components remain frozen.
 
-## M9 T107 S48 Packet
+## M9 T107 S49 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved P2–P6, including the four-job and isolated desktop rules. |
-| Objective | Measure and reduce half-cold linking cost without losing coverage. |
-| Non-goals | No shared package, mirror or production changes. |
-| Reference Baseline | 7f8beb09, S47 P29 full 254/254 in 30.515 s. |
-| Candidate Proposal | [Half-cold links](../proposals/half-cold-links.md) |
-| Files And ABI Surface | Package driver, scheduling, Ninja link pools and documentation. No ABI edits. |
+| Admission And Approval | Owner approved S48 closure and S49 investigation and P2 through P8 implementation after isolated measurements. |
+| Objective | Attribute and reduce foundation cost without weakening checks. |
+| Non-goals | No product, ABI or coverage changes. |
+| Reference Baseline | 843db9e5, S48 full 263/263. Foundation 17.523 slot seconds and 5.366 wall seconds. |
+| Candidate Proposal | [Foundation costs](../proposals/foundation-costs.md) |
+| Files And ABI Surface | Repository gate scripts, selection checks and task records. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Warm ccache, fresh tree. Separate compiler, archive and link costs. Check case and target parity. |
-| Expected Markers | Same CPU coverage, private link contracts and process model. |
-| Asset Needs | Disposable build/s48 and build/.ninja/s48, existing toolchain and cache. |
-| Reporting Requirements | Report build, foundation, L0, L1 and L2 wall and slot times. |
-| Stop Conditions | Candidate invalidity, unexpected writes or build interference. |
-| Exit Criteria | Full qualification, push and review. |
-| Original Owner Request | 采用多agent并行预研半冷构建中160个EXE/DLL的链接效率优化，先隔离实测，不降低有效测试覆盖，给我完整的方案对比和优化建议，暂不实施。 |
-| Similar-Issue Sweep | Count each primary link once across shared, native and backend targets. |
+| Verification | Compare full and ordinary selection at four jobs. Validate JUnit identities. Full delivery on the isolated desktop. |
+| Expected Markers | 263/263 passed in 47.012 s. Foundation 16.125 slot s and 5.255 wall s. |
+| Asset Needs | Reuse build tree and disposable build/s49. Preserve both INIs and guest media. |
+| Reporting Requirements | Explain costs, overlap, triggers and opportunities. |
+| Stop Conditions | Unexpected changes, test failure or invalid timing. |
+| Exit Criteria | Measured improvements, coverage review and verified delivery. |
+| Original Owner Request | 好了，收口本S，准入新S，调查：为啥测试基础的槽秒要17.52s? |
+| Similar-Issue Sweep | Compare repeated tool probes with product and documentation checks. |
+
+Owner accepted and closed [S47](../history/M9-T107-S47-contract-review.md) at 7f8beb09.
 
 Owner closed [S39 through S45](../history/M9-T107-S45-host-migration.md) at 67da0f8a.
 

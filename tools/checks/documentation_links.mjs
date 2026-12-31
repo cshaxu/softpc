@@ -46,6 +46,7 @@ function scan(source, text, links) {
             for (let n = 1; anchors.has(id); ++n) id = slug + '-' + n;
             anchors.add(id);
         }
+        if (!line.includes('[')) continue;
         const prose = line.replace(/(`+).*?\1/g, '');
         const destination = /(?:\[[^\]]*\]\(\s*|^ {0,3}\[[^\]]+\]:\s*)(?:<([^>]+)>|((?:[^()\s]|\([^()]*\))+))/g;
         for (const [, angle, bare] of prose.matchAll(destination)) {

@@ -15,6 +15,12 @@ assert.deepEqual(selectChecks(gates, ['src/dll-softpc/machine/debug.c']), gates.
 assert.deepEqual(selectChecks(gates, ['tools/checks/xp_mirror.cmake']), gates.slice(0, 2));
 assert.deepEqual(selectChecks(gates, ['tools/Publish.cmake']), [gates[0], gates[2]]);
 assert.deepEqual(selectChecks(gates, ['CMakeLists.txt']), gates);
+for (const path of ['CMakePresets.json', 'tools/coverage.mjs', 'tools/qualify.mjs'])
+    assert.deepEqual(selectChecks(gates, [path]), [gates[0], gates[2]]);
+assert.deepEqual(selectChecks(gates, ['cmake/VmBackend.cmake']), [gates[0]]);
+const boundary = ['checks/x86_boundary_negative'];
+assert.deepEqual(selectChecks(boundary, ['tools/checks/app_bindings.txt']), boundary);
+assert.deepEqual(selectChecks(gates, [], true), gates);
 assert.deepEqual(selectChecks(gates, []), gates.slice(0, 1));
 assert.deepEqual(selectChecks(['checks/build_cleanup/selftest', ...gates], ['tools/Clean-Build.mjs']),
     ['checks/build_cleanup/selftest', gates[0]]);
@@ -195,7 +201,8 @@ const sameSecond = readFileSync(candidate);
 sameSecond[28] ^= 1; // Different old contents with the same timestamp literal.
 writeFileSync(old, sameSecond);
 deploy(candidate);
-assert.deepEqual(readFileSync(resolve(dest, 'softpc32.dll')), readFileSync(backend));
+const moduleBytes = readFileSync(backend);
+assert.deepEqual(readFileSync(resolve(dest, 'softpc32.dll')), moduleBytes);
 assert.throws(() => deploy(candidate, second, transaction), /Interrupted publication requires/);
 const installed = readFileSync(old);
 sameSecond[28] ^= 1;
@@ -203,7 +210,7 @@ assert.deepEqual(installed, sameSecond);
 assert.equal(readFileSync(other, 'utf8'), 'previous');
 unlinkSync(blocked);
 deploy(candidate, second, transaction);
-assert.deepEqual(readFileSync(other), readFileSync(candidate));
+assert.deepEqual(readFileSync(other), installed);
 assert.equal(readFileSync(ini, 'utf8'), 'keep');
 
 // Reconstruct an interruption after the DLL move and before the EXE backup.
@@ -212,14 +219,15 @@ const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const library = resolve(second, 'softpc32.dll');
 const before = Buffer.from('previous module');
 writeFileSync(resolve(recovery, 'softpc32.dll.old'), before);
-writeFileSync(resolve(recovery, 'nxvm32.exe.new'), readFileSync(candidate));
+writeFileSync(resolve(recovery, 'nxvm32.exe.new'), installed);
+const hostDigest = hash(installed);
 writeFileSync(resolve(recovery, 'journal'), [
-    hash(second.replaceAll('\\', '/').toLowerCase()), hash(readFileSync(other)),
-    hash(readFileSync(candidate)), hash(before), hash(readFileSync(backend)), ''
+    hash(second.replaceAll('\\', '/').toLowerCase()), hostDigest,
+    hostDigest, hash(before), hash(moduleBytes), ''
 ].join('\n'));
 execFileSync(cmake, ['-DDEST=' + second, '-DWORK=' + recovery, '-DRECOVER=ON', '-P', publish]);
 assert.deepEqual(readFileSync(library), before);
-assert.deepEqual(readFileSync(other), readFileSync(candidate));
+assert.deepEqual(readFileSync(other), installed);
 assert.equal(readFileSync(ini, 'utf8'), 'keep');
 
 // The Node delivery path checks the exact object date and terminated image literal.

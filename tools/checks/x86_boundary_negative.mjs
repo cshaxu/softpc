@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { checkBoundary, readBoundary } from './x86_boundary.mjs';
 
@@ -105,6 +105,8 @@ const char *dll_softpc_machine_s = "\"/* // #include <compat/device.h>";
     write('test/integration/exe-nxvm/backend.c', '#include "exe-nxvm/nxvm_storage_interface.h"');
     reject('test/integration/exe-nxvm/probe.c', '#include "exe-nxvm/config_interface.h"', /config_interface/);
     reject('src/dll-softpc/machine/probe.c', '#include "exe-nxvm/nxvm_backend_interface.h"', /nxvm_backend_interface/);
+    // Exercise disk discovery above, then mutate inputs in memory and run every check.
+    fixture = readBoundary(root, databasePath);
     reject('src/dll-softpc/product/probe.c', '#include "exe-nxvm/config_interface.h"', /config_interface/);
     reject('test/integration/dll-softpc/probe.c', '#include "exe-nxvm/product_interface.h"', /product_interface/);
     reject('src/exe-nxvm/probe.c', '#include "dll-softpc/machine/vm_interface.h"', /vm_interface/);
@@ -143,9 +145,6 @@ const char *dll_softpc_machine_s = "\"/* // #include <compat/device.h>";
     write('src/dll-softpc/product/extensions.c', '#include <emulator/snapshot/snapshot_interface.h>');
     write('src/dll-softpc/compat/good.c', 'static int dll_softpc_compat_state;');
     write('test/integration/dll-softpc/legal.c', 'void integration_dll_softpc_test_run(void) {}');
-    // The first two rejections and this positive fixture exercise disk discovery.
-    // Mutate the same inputs in memory afterwards. Never reuse a check result.
-    fixture = readBoundary(root, databasePath);
     check();
     for (const [probe] of probes)
         reject('test/dll-softpc/machine/bad.c', '#include "../softpc.new/base/' + probe + '_interface.h"', /-> test\/dll-softpc\/softpc\.new\/base/);
@@ -181,7 +180,7 @@ const char *dll_softpc_machine_s = "\"/* // #include <compat/device.h>";
         write('src/' + header, '/* interface */');
         reject('src/dll-softpc/machine/illegal.c', '#include <' + header + '>', /illegal\.c/);
     }
-    const database = readFileSync(databasePath);
+    const database = fixture.commands;
     write('compile_commands.json', JSON.stringify([{
         directory: root, file: 'test/ibmpc-product/peer.c', command: 'cc -I"' + root + '/src/lib/ini"'
     }]));
@@ -227,7 +226,7 @@ const char *dll_softpc_machine_s = "\"/* // #include <compat/device.h>";
             assert.throws(() => check(true), /Forced application include/);
         }
     }
-    write('compile_commands.json', database);
+    fixture.commands = database;
     write('test/integration/dll-softpc/win32/process.c', '#include <windows.h>');
     write('test/lib/base/win32/probe.c', '#include "lib/base/win32/sync.c"');
     check();
@@ -255,7 +254,7 @@ const char *dll_softpc_machine_s = "\"/* // #include <compat/device.h>";
         write('compile_commands.json', JSON.stringify([{ ...unavailable, ...change }]));
         assert.throws(check, /Build ownership:/);
     }
-    write('compile_commands.json', database);
+    fixture.commands = database;
     for (const bad of [
         'static int kvm_base_test_count, extra;',
         'static void kvm_base_testify(void) {}',

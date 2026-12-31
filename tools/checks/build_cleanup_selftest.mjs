@@ -44,14 +44,14 @@ try {
     unlinkSync(embeddedGit);
 
     const linkType = process.platform === 'win32' ? 'junction' : 'dir';
+    writeFileSync(join(nested, 'ordinary'), 'keep');
+    symlinkSync(outside, link, linkType);
+    assert.throws(() => run('second'), /Reparse point/);
     for (let i = 0; i < 65; ++i) {
         const sibling = join(build, 'second', 'dir' + i);
         mkdirSync(sibling);
         writeFileSync(join(sibling, 'link'), 'ordinary');
     }
-    writeFileSync(join(nested, 'ordinary'), 'keep');
-    symlinkSync(outside, link, linkType);
-    assert.throws(() => run('second'), /Reparse point/);
     assert.throws(() => run(...apply, 'first', 'second'), /Reparse point/);
     assert.ok(existsSync(sentinel));
     assert.ok(existsSync(join(outside, 'keep')));
@@ -60,15 +60,14 @@ try {
     assert.throws(() => run(...apply, 'first', 'third'), /Reparse point/);
     assert.ok(existsSync(sentinel));
     unlinkSync(link);
-    run(...apply, 'first', 'second');
+    rmSync(protectedIni);
+    run(...apply, 'first', 'second', 'output');
     assert.ok(!existsSync(join(build, 'first')) && !existsSync(join(build, 'second')));
 
     assert.ok(existsSync(join(outside, 'keep')));
     unlinkSync(top);
 
-    rmSync(protectedIni);
     rmSync(scratch, { recursive: true });
-    run(...apply, 'output');
     run('--check');
 
     rmSync(join(build, '.ccache'), { recursive: true });

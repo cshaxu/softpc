@@ -1,6 +1,6 @@
 // Resolve direct imports in each consumer's actual compilation context.
 import { readFileSync, readdirSync, realpathSync } from 'node:fs';
-import { dirname, relative, resolve } from 'node:path';
+import { dirname, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 const app = 'src/dll-softpc/';
@@ -287,7 +287,9 @@ function checkDriver(source, command, release) {
 }
 
 export function readBoundary(root, database) {
-    const key = path => relative(root, path).replaceAll('\\', '/').toLowerCase();
+    const prefix = resolve(root) + sep;
+    const key = path => (path.startsWith(prefix) ? path.slice(prefix.length) : relative(root, path))
+        .replaceAll('\\', '/').toLowerCase();
     const files = new Map();
     for (const tree of ['src', 'test']) {
         for (const name of readdirSync(resolve(root, tree), { recursive: true })) {
