@@ -67,7 +67,7 @@ assert.deepEqual(select('integration'), ['desktop', 'native_audio']);
 assert.throws(() => select('medium', 'gate'));
 assert.throws(() => plan(tests.slice(0, -1), 'full', []));
 assert.deepEqual(layers, ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'exe-nxvm', 'app-softpc']);
-assert.throws(() => selection(['--from', 'app-utils']));
+assert.throws(() => selection(['--from', 'unknown']));
 const units = layers.map(owner => ({ ...tests[0], name: owner,
     properties: [{ name: 'LABELS', value: ['unit', owner] }] }));
 const inner = { ...units[0], name: 'inner', properties: [{ name: 'LABELS', value: ['lib', 'integration'] }] };
@@ -103,7 +103,6 @@ const levelPlan = (...args) => {
 assert.throws(() => plan(tests, 'levels', ['L0']), /Missing L0/);
 assert.throws(() => levelPlan('L0', 'l0'));
 assert.throws(() => levelPlan('L3'));
-for (const retired of ['L0-0', 'L0-1']) assert.throws(() => levelPlan(retired));
 assert.deepEqual(plan(units.slice(0, -1), 'levels', ['L0']), levelPlan('L0'));
 assert.deepEqual(levelPlan('L0'), { checks: [], unit: layers.slice(0, -1), integration: [] });
 assert.deepEqual(levelPlan('L1'), { checks: ['gate'], unit: [...small.slice(1), 'app-softpc'], integration: [] });

@@ -89,19 +89,6 @@ set(standalone_sources
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/platform.c"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/machine/machine.c")
 
-if(EXISTS "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/softpc_compat")
-    message(FATAL_ERROR "Standalone host retains the obsolete softpc_compat taxonomy")
-endif()
-
-# The transitional aggregates must not return after the source-layout move.
-if(EXISTS "${SOFTPC_SOURCE_DIR}/src/host")
-    message(FATAL_ERROR "Standalone retains the retired src/host layout")
-endif()
-foreach(retired_root IN ITEMS mvdm vm compat)
-    if(EXISTS "${SOFTPC_SOURCE_DIR}/src/${retired_root}")
-        message(FATAL_ERROR "Standalone retains retired source root: ${retired_root}")
-    endif()
-endforeach()
 file(GLOB product_entries RELATIVE "${SOFTPC_SOURCE_DIR}/src/app-softpc"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/*")
 if(NOT product_entries STREQUAL "compat;cvidc;machine;product;sb_config_interface.h;softpc.new")
@@ -117,23 +104,6 @@ foreach(app_source IN ITEMS
         message(FATAL_ERROR "Standalone application source is missing: ${app_source}")
     endif()
 endforeach()
-foreach(retired_machine_source IN ITEMS
-    "src/app-softpc/compat/machine.c"
-    "src/app-softpc/compat/machine.h"
-    "src/app-softpc/product/command_binding.c"
-    "src/app-softpc/product/command_binding.h"
-    "src/app-softpc/product/machine_driver.c"
-    "src/app-softpc/product/machine_driver.h"
-    "src/app-softpc/product/prompt_trace.c"
-    "src/app-softpc/product/prompt_trace.h"
-    "src/app-softpc/product/runtime.c"
-    "src/app-softpc/product/runtime.h"
-    "src/app-softpc/product/input_queue.c"
-    "src/app-softpc/product/input_queue.h")
-    if(EXISTS "${SOFTPC_SOURCE_DIR}/${retired_machine_source}")
-        message(FATAL_ERROR "Application retains a second machine implementation: ${retired_machine_source}")
-    endif()
-endforeach()
 if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/emulator/machine/machine.c")
     message(FATAL_ERROR "Emulator machine source is missing")
 endif()
@@ -143,19 +113,6 @@ endif()
 if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/emulator/session/session.c")
     message(FATAL_ERROR "Emulator session source is missing")
 endif()
-foreach(retired_session_source IN ITEMS
-    "src/app-softpc/product/control.c"
-    "src/app-softpc/product/control.h"
-    "src/app-softpc/product/control_state.c"
-    "src/app-softpc/product/control_state.h"
-    "src/app-softpc/product/reconciler.c"
-    "src/app-softpc/product/reconciler.h"
-    "src/app-softpc/product/presentation_plan.c"
-    "src/app-softpc/product/presentation_plan.h")
-    if(EXISTS "${SOFTPC_SOURCE_DIR}/${retired_session_source}")
-        message(FATAL_ERROR "Application retains a second session implementation: ${retired_session_source}")
-    endif()
-endforeach()
 file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/product/composition.c" shared_product_composition)
 lib_c_tokens(composition "${shared_product_composition}")
 if(NOT composition MATCHES "${id_start}emulator_session_create[ \t\r\n]*[(]" OR
@@ -211,7 +168,7 @@ foreach(source IN LISTS owned_file_sources)
         if(interface_suffix EQUAL -1)
             message(FATAL_ERROR "Non-interface library header crosses a public boundary: ${source}")
         endif()
-        if(include_line MATCHES "kvm/base/(worker|mailbox|mailbox_wake|input|actions)_interface[.]h\"" OR
+        if(include_line MATCHES "kvm/base/(worker|mailbox|input|actions)_interface[.]h\"" OR
            include_line MATCHES "(lib|kvm)/[^/]+/(win32|linux)/" OR
            include_line MATCHES "lib/console/binding_interface[.]h\"")
             message(FATAL_ERROR "Leaf-support contract crosses an application boundary: ${source}")
@@ -298,16 +255,6 @@ endif()
 file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/types/event_interface.h" kvm_event_header)
 if(kvm_event_header MATCHES "${id_start}(VK_[A-Za-z0-9_]+|(ENHANCED_KEY|KEY_EVENT_RECORD)${id_end})")
     message(FATAL_ERROR "Public KVM input ABI leaks a Win32 key/injection value")
-endif()
-
-# Applications select startup preferences. KVM Session derives the display route.
-file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/main.c" app_main_source)
-file(READ "${SOFTPC_SOURCE_DIR}/src/kvm/session/session.c" kvm_session_source)
-if(EXISTS "${SOFTPC_SOURCE_DIR}/src/lib/ux" OR
-   app_main_source MATCHES "${id_start}kvm_(presenter|run)(_|${id_end})" OR
-   shared_product_composition MATCHES "${id_start}kvm_(presenter|run)(_|${id_end})" OR
-   kvm_session_source MATCHES "${id_start}kvm_(presenter|run)(_|${id_end})")
-    message(FATAL_ERROR "Standalone retains the removed unified KVM route")
 endif()
 
 # Check component vocabulary, not file layout or spellings of local variables.
@@ -474,11 +421,6 @@ list(APPEND standalone_sources ${SOFTPC_CCPU_SOURCES})
 # must never activate those branches.
 file(READ "${SOFTPC_SOURCE_DIR}/CMakeLists.txt" build_definition)
 string(TOLOWER "${build_definition}" normalized_build_definition)
-file(GLOB retired_source_transform_scripts
-    "${SOFTPC_SOURCE_DIR}/scripts/transform_*.py")
-if(retired_source_transform_scripts)
-    message(FATAL_ERROR "Standalone build retains source-transform scripts: ${retired_source_transform_scripts}")
-endif()
 # Only the C-VID template target may supply generated C to this build.
 if(NOT normalized_build_definition MATCHES "include[(]tools/cvid_sources[.]cmake[)]" OR
    normalized_build_definition MATCHES "base/cvidc/(sevid|sinit)")
@@ -664,22 +606,14 @@ endforeach()
 file(GLOB_RECURSE duplicate_original_headers
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/gdpvar.h"
     "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/sas4gen.h")
-if(duplicate_original_headers OR build_definition MATCHES "compat/ccpu/legacy")
+if(duplicate_original_headers)
     message(FATAL_ERROR "Compat duplicates original GDP/SAS declarations")
 endif()
-
-set(KVM_NAMING_ROOT "${SOFTPC_SOURCE_DIR}/test/app-softpc")
-include("${SOFTPC_SOURCE_DIR}/src/kvm/verify_kvm_naming.cmake")
 
 # M8 T1: test tiers are an input boundary, not merely a CTest convention.
 # Unit fixtures may write their tiny disk bytes under build/, but neither their
 # source nor their resource scripts may name product artifacts. Integration is
 # deliberately separate because it exercises that package.
-if(EXISTS "${SOFTPC_SOURCE_DIR}/tests" OR
-   EXISTS "${SOFTPC_SOURCE_DIR}/test/app-softpc/unit" OR
-   EXISTS "${SOFTPC_SOURCE_DIR}/test/unit" OR EXISTS "${SOFTPC_SOURCE_DIR}/test/support")
-    message(FATAL_ERROR "Legacy test directory remains; use the owned test/ directories")
-endif()
 file(GLOB_RECURSE unit_test_sources
     "${SOFTPC_SOURCE_DIR}/test/app-softpc/product/*"
     "${SOFTPC_SOURCE_DIR}/test/app-softpc/machine/*"
@@ -706,7 +640,6 @@ if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/win32/package_sm
 endif()
 
 # The original lookup owns both VM key records and Compat Scan-1 ingress.
-file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/src/nt_keycd.c" keycodes)
 function(softpc_check_key_lookup source lookup)
     lib_c_tokens(tokens "${${source}}")
     if(NOT tokens MATCHES "${id_start}${lookup}${ws}[(]")
@@ -720,10 +653,8 @@ lib_test_verify("" softpc_check_key_lookup input app_softpc_compat_platform_keyb
 set(bypass "/* KeyMsgToKeyCode(&event) */ OtherKeyMsgToKeyCode(&event)")
 lib_test_verify("Missing original key lookup" softpc_check_key_lookup bypass KeyMsgToKeyCode)
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/inc/host_def.h" host_profile)
-if(keycodes MATCHES "${id_start}softpc_host_scan1_to_key${id_end}" OR
-   host_profile MATCHES "#[ \t]*define[ \t]+SOFTPC_STANDALONE${id_end}" OR
-   EXISTS "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/input.h")
-    message(FATAL_ERROR "Retired standalone lookup/header profile remains")
+if(host_profile MATCHES "#[ \t]*define[ \t]+SOFTPC_STANDALONE${id_end}")
+    message(FATAL_ERROR "Host policy returned to the mirror: host_def.h")
 endif()
 
 # Unselected C-VID bulk entries retain XP behavior. Review before connecting.
@@ -734,9 +665,6 @@ if(sas_bulk)
     message(FATAL_ERROR "Revalidate C-VID bulk rules before changing SAS dispatch")
 endif()
 
-if(build_definition MATCHES "tests/")
-    message(FATAL_ERROR "CMake retains a legacy tests/ source reference")
-endif()
 if(NOT build_definition MATCHES "MATCHES \\\"\\^app-softpc/\\\"" OR
    NOT build_definition MATCHES "list\\(APPEND softpc_registered_labels unit app-softpc\\)")
     message(FATAL_ERROR "CMake does not derive the unit test tier from its owner path")

@@ -123,8 +123,7 @@ function(softpc_check_build_source target source)
             lib_reject("Build ownership: test directory has no source owner: ${path}")
         endif()
     endif()
-    if(path MATCHES "^src/(lib|kvm|emulator|x86-debug|ibmpc-product|exe-nxvm|app-utils)/" OR
-       path MATCHES "^test/app-utils/" OR
+    if(path MATCHES "^src/(lib|kvm|emulator|x86-debug|ibmpc-product|exe-nxvm)/" OR
        (path MATCHES "^src/app-softpc/machine/" AND NOT target STREQUAL "app-softpc-machine") OR
        (target STREQUAL "app-softpc-machine" AND NOT path MATCHES "^src/app-softpc/machine/") OR
        (target STREQUAL "app-softpc-product" AND NOT path MATCHES "^src/app-softpc/product/"))
@@ -246,7 +245,7 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
         "app-softpc-test-runtime-smoke|src/emulator/session/event_queue.c|1"
         "helper|src/kvm/session/session.c|1" "helper|src/Lib/storage/medium.c|1"
         "helper|src/exe-nxvm/config.c|1" "helper|src/x86-debug/product/debug.c|1" "helper|src/ibmpc-product/hotkey.c|1"
-        "helper|src/app-softpc/../App-Utils/ini.c|1" "probe|test/lib/ini/ini.c|1"
+        "helper|src/app-softpc/../Lib/ini/ini.c|1" "probe|test/lib/ini/ini.c|1"
         "helper|src/app-softpc/../Lib/ini/ini.c|1" "probe|test/emulator/snapshot/snapshot.c|1"
         "helper|$<$<CONFIG:Release>:src/emulator/session/event_queue.c>|1"
         "helper|$<TARGET_OBJECTS:app-softpc-product-entry>|0"

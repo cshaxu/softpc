@@ -735,9 +735,7 @@ add_test(NAME "checks/documentation_governance/selftest"
     COMMAND "${CMAKE_COMMAND}" -DSELF_TEST=ON
         "-DSELF_TEST_ROOT=${CMAKE_BINARY_DIR}/documentation-governance-selftest" -P
         "${CMAKE_SOURCE_DIR}/tools/Verify-DocumentationGovernance.cmake")
-add_test(NAME "checks/win32_presentation_manifest"
-    COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P
-        "${CMAKE_SOURCE_DIR}/tools/checks/win32_presentation_manifest.cmake")
+# lib.manifest owns Lib integrity. standalone_source_boundary checks path naming.
 add_test(NAME "checks/xp_mirror"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P
         "${CMAKE_SOURCE_DIR}/tools/checks/xp_mirror.cmake")

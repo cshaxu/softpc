@@ -5,8 +5,8 @@ import { normalize } from 'node:path';
 const [ctest, directory, ...expected] = process.argv.slice(2);
 const tests = ctest === '--inventory' ? JSON.parse(readFileSync(directory, 'utf8')) : JSON.parse(execFileSync(ctest,
     ['--test-dir', directory, '--show-only=json-v1'], { encoding: 'utf8' })).tests;
-// These mandatory checks also own positive scans in embedded shared suites.
-for (const name of ['checks/standalone_source_boundary', 'kvm.naming', 'lib.types-layout', 'lib.component-dag', 'exe-nxvm.services']) {
+// Layout owns the Lib dependency graph. Corpus owns KVM boundaries.
+for (const name of ['checks/standalone_source_boundary', 'kvm.corpus', 'lib.types-layout', 'lib.manifest', 'exe-nxvm.services']) {
     const test = tests.find(t => t.name === name);
     if (!test?.properties.some(p => p.name === 'LABELS' && p.value.includes(name.startsWith('checks/') ? 'checks' : 'unit')))
         throw new Error('Missing mandatory shared check: ' + name);

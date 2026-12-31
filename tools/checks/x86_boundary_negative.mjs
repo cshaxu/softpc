@@ -356,7 +356,6 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
         ['app-softpc/product/extensions.c', 'emulator/snapshot/snapshot.c'],
         ['app-softpc/product/extensions.c', 'lib/ini/ini_interface.h'],
         ['app-softpc/product/config.c', 'emulator/snapshot/snapshot_interface.h'],
-        ['app-softpc/product/config.c', 'app-utils/ini_interface.h'],
         ['emulator/machine/probe.c', 'emulator/snapshot/snapshot_interface.h'],
         ['lib/base/win32/probe.c', 'lib/types/win32/clock_interface.h'],
         ['lib/storage/linux/probe_interface.h', 'lib/base/linux/probe_interface.h'],

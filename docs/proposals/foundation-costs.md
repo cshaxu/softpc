@@ -204,3 +204,106 @@ the composed Windows release. Historical test names above refer to P1.
 | L2 | 20 | 38.995 | 17.239 |
 
 L1 and L2 overlap. All 263 passed on the final candidate.
+
+## L0 follow-up
+
+P13 retires migration-only spelling checks. P14 consolidates the DAG scan. P15 and P16 examine test boundaries and Types vocabulary. P17 and P18 profile Emulator negatives and Debug corpus. P19 evaluates scheduling weights. P20 reviews coverage and delivers.
+
+### Changes and verification against 61a3178e
+
+- P13 removed the KVM spelling scan (300 files), its fixture runner,
+  old tokens and the App copy of the scan. Removed historical Base,
+  Host, Types, app-utils, Machine, Session and folder name lists.
+  Keep owner-based include, symbol, platform, portable tree, dependency,
+  mirror and link checks. Mixed-case and traversal negatives target
+  actual packages. KVM checks the current mailbox Event creation and
+  the record entry at the leaf. Keyboard delivery tests own KEY behavior.
+  The presentation manifest wrapper duplicated lib.manifest and the
+  existing source path rule against internal directories and suffixes.
+  The registration gate requires lib.manifest and kvm.corpus. Layered
+  runs that exclude unchanged Lib no longer rehash its manifest.
+- P14 lib.types-layout already performs the full component DAG pass.
+  Both paths had the same 203 traced dependency-check calls. Removed
+  one registration and unused embedded override. Retained standalone
+  CLI and all three forbidden, relative and unknown include negatives.
+  Three serial pairs averaged 1.443 to 1.165 s, saving 101 reads.
+- P15 and P16 merged test vocabulary into the five owning boundary
+  scans. Keep the independent CLI, original negatives, uppercase file
+  extensions and a raw scalar rejection for each package. The merged
+  pass saves five processes and 141 reads and tokenizations across
+  Lib/KVM/Emulator/Debug/IBMPC (75/30/21/7/8). Three serial pairs
+  averaged 4.034 to 3.512 s. The nine independent consumers still
+  derive Types aliases once each from 27 headers. No cache, shared
+  generated data or cross-process state was introduced.
+- P17 and P18 cut nested negative directory scans across Emulator,
+  x86-debug and ibmpc-product from 24 to six. Each package still
+  discovers both nested filenames, checks three alternative link forms
+  directly and validates CLI diagnostics. Emulator averaged 1.074 to
+  0.873 s. Debug checks tokens after collapsing horizontal padding,
+  preserving original includes, literals and line boundaries. The
+  vocabulary negative exercises mixed spaces and tabs. Three runs
+  averaged 0.817 to 0.731 s.
+- P19 replayed 142 registered commands at four jobs in fresh CTest
+  queues, preserving arguments and working directories. Existing
+  weights took 4.448 and 4.567 s, removing them took 4.631 and
+  4.716 s. Retain existing weights. Replay timings are isolated
+  observations, separate from the live build tree.
+
+### P20 eight-area review and full delivery
+
+1. Performance. Real L0 entry 6.821 to 5.557 s. Four additional warm
+   runs 6.099/5.941/6.469/6.002 to 5.582/5.266/5.421/5.452 s,
+   mean 6.128 to 5.430 s. Mean slot seconds 22.581 to 20.436.
+   The earlier 4 to 5 second estimate was not reached consistently.
+   The measurements describe verification, not guest performance.
+2. Complexity. Same Acorn method as P8 across changed JS files,
+   421 to 417, peak allowed 66 to 65. Changed CMake files counted
+   as one plus if/elseif/foreach/while per file, 654 to 603, largest
+   standalone source boundary 116 to 104. This is a script proxy.
+3. Ownership. Keep each package's own registration, independent
+   verifier entry points and existing source/test boundaries.
+4. Simplicity. Git numstat excluding manifests, docs and binaries
+   gives src verification +10/-92, test +54/-133, tools +14/-130
+   and root build +1/-3. Production code and ABI unchanged.
+5. Dependencies. No new tools, cross-repository input or extra target.
+   Public validation files now differ from the upstream P12 baseline.
+6. Correspondence. L0 retains 104 functional cases and 38 gates.
+   Two migration tests removed, six checks folded into existing
+   owners. L1 and L2 registrations unchanged. The first full attempt
+   19337-2155 caught one mixed-case App-Utils fixture. Replaced it with
+   the actual Lib INI source, then passed the targeted check and full run.
+7. Efficiency. Run 19490-15810 forced all applicable gates, four
+   jobs with isolated desktop. All 254 passed. Technical wall 39.431 s,
+   down from 43.694 s. L1 and L2 overlapped by 6.645 s. Other stages
+   vary with host load. No parallel suite runs or repeated cached build
+   within the delivery. Both destinations verified with INIs preserved,
+   host stamp Dec 31 2026 14:17:16 and backend 14:17:15.
+8. Consistency. One shared test scan for the five existing consumers.
+   The independent host retains its own tests. All affected manifests
+   refreshed. No production edits or external repository writes.
+
+| Stage | Count | Slot s | Wall s |
+| --- | ---: | ---: | ---: |
+| Configure and build | 8 Ninja commands | 5.480 | 3.888 |
+| Inventory, setup and checks | 19 | 17.606 | 5.505 |
+| L0 | 142 | 21.162 | 5.605 |
+| L1 | 73 | 28.881 | 10.509 |
+| L2 | 20 | 37.584 | 17.033 |
+
+### Staged release
+
+Review 19823-30804 correctly stopped on a different build input list.
+Before staging, Git still listed four removed paths with absent contents.
+After staging, the paths disappeared from the inventory. Requalified the
+staged inputs in 19882-27667. Both images stamped Dec 31 2026 14:19:15
+passed dual publication and INI checks. Full technical time was 35.741 s
+for 254/254. This is one sample. Do not attribute build or guest timing
+variation to the gate changes. L1 and L2 overlapped for 5.467 s.
+
+| Stage | Count | Slot s | Wall s |
+| --- | ---: | ---: | ---: |
+| Configure and build | 8 Ninja commands | 4.505 | 3.240 |
+| Inventory, setup and checks | 19 | 15.085 | 4.762 |
+| L0 | 142 | 17.614 | 4.669 |
+| L1 | 73 | 24.016 | 8.739 |
+| L2 | 20 | 38.291 | 16.882 |

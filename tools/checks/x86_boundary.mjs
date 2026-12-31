@@ -68,7 +68,6 @@ function allowed(file, token, target) {
         if (!target.endsWith('_interface.h')) return dirname(file) === dirname(target);
         return fixtureUsers.get(target.replace(appTest, '$1'))?.test(file.replace(appTest, '$1'));
     }
-    if (to === 'app-utils') return false;
     const driver = /^test\/integration\/app-softpc\/(\w+)_smoke\.c$/.exec(file);
     if (driver && hostDrivers.get(target)?.test(driver[1])) return true;
     const service = adapter.exec(target)?.[1];
@@ -376,12 +375,12 @@ export function checkBoundary({ root, key, files, commands }, release = true) {
                 continue;
             }
             if (host && /^(src|test)\/(ibmpc-product|x86-debug|app-softpc|integration)\//.test(target)) fail(token);
-            if (peerTest && !appTest.test(target) && !adapter.test(target) && owner(target) !== 'app-utils') {
+            if (peerTest && !appTest.test(target) && !adapter.test(target)) {
                 if (target.startsWith(app)) fail(token + ' -> ' + target);
                 if (owner(target) === owner(file)) inspect(target, search);
                 continue;
             }
-            if (!/^(src\/(app-softpc|lib|kvm|emulator|x86-debug|ibmpc-product|app-utils|exe-nxvm)\/|test\/)/.test(target)) continue;
+            if (!/^(src\/(app-softpc|lib|kvm|emulator|x86-debug|ibmpc-product|exe-nxvm)\/|test\/)/.test(target)) continue;
             if (!allowed(file, token, target)) fail(token + ' -> ' + target);
             if (search.driver || adapter.test(target) || /^(src|test)\/app-softpc\//.test(target)) inspect(target, search);
         }

@@ -23,21 +23,16 @@ softpc_expect_outward_rejection(test/lib/support/CMakeLists.txt
 file(WRITE "${SELF_TEST_ROOT}/src/emulator/legal.h" "#include <lib/storage/file_interface.h>")
 file(WRITE "${SELF_TEST_ROOT}/src/app-softpc/CMakeLists.txt" "target_link_libraries(probe PRIVATE lib-ini emulator-snapshot)")
 softpc_check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" pass)
-foreach(tree IN ITEMS src test)
-    file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/${tree}/app-utils")
-    softpc_check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" "Retired package: ${tree}/app-utils")
-    file(REMOVE_RECURSE "${SELF_TEST_ROOT}/${tree}/app-utils")
-endforeach()
 softpc_expect_outward_rejection(src/emulator/snapshot/probe.h
     "#include <ibmpc-product/entry_interface.h>" emulator ibmpc-product)
 softpc_expect_outward_rejection(test/ibmpc-product/probe.c
-    "#include <App-Utils\\ini_interface.h>" ibmpc-product app-utils)
+    "#include <App-SoftPC\\product\\config_interface.h>" ibmpc-product app-softpc)
 softpc_expect_outward_rejection(src/x86-debug/CMakeLists.txt
-    "target_link_libraries(probe PRIVATE \"app-utils\")" x86-debug app-utils)
+    "target_link_libraries(probe PRIVATE \"app-softpc\")" x86-debug app-softpc)
 softpc_expect_outward_rejection(test/emulator/CMakeLists.txt
     "target_link_libraries(probe PRIVATE x86-debug-product)" emulator x86-debug)
 softpc_expect_outward_rejection(test/emulator/CMakeLists.txt
-    "target_link_libraries(probe PRIVATE app-utils)" emulator app-utils)
+    "target_link_libraries(probe PRIVATE app-softpc)" emulator app-softpc)
 
 softpc_expect_outward_rejection(src/x86-debug/CMakeLists.txt
     "target_link_libraries(probe PRIVATE ibmpc-product)" x86-debug ibmpc-product)
@@ -54,8 +49,6 @@ softpc_expect_outward_rejection(test/kvm/CMakeLists.txt
     "target_link_libraries(probe PRIVATE emulator-session)" kvm emulator)
 softpc_expect_outward_rejection(test/lib/ini/CMakeLists.txt
     "target_link_libraries(probe PRIVATE emulator-snapshot)" lib emulator)
-softpc_expect_outward_rejection(src/app-softpc/product/config.c
-    "#include <app-utils/ini_interface.h>" app-softpc app-utils)
 
 softpc_expect_outward_rejection(src/exe-nxvm/probe.c
     "#include <ibmpc-product/entry_interface.h>" exe-nxvm ibmpc-product)
