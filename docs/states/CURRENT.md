@@ -2,28 +2,12 @@
 
 ## Current Work
 
-Owner accepted and closed [S48](../history/M9-T107-S48-half-cold-links.md) at 843db9e5. T107 remains open. S49 P1 through P20 delivered for owner review. Public packages frozen again.
+No implementation subtask is active.
+Open task awaiting owner: T107.
 
-## M9 T107 S49 Packet
+Owner accepted and closed [S49](../history/M9-T107-S49-foundation-costs.md) at 886d63dd. Public packages remain frozen.
 
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner approved S48 closure and S49 investigation and P2 through P8 implementation after isolated measurements. Owner added P9 through P12 in this S including path references in coding rules. Owner approved P13 through P20 to retire migration gates and consolidate L0 checks. Owner explicitly authorized removal of historical name lists and their exclusive probes. |
-| Objective | Attribute and reduce foundation cost without weakening checks. Align app-softpc ownership and sync all six public packages. |
-| Non-goals | Keep Windows package names, guest behavior, ABI layout, INIs and mirror contents. |
-| Reference Baseline | 843db9e5, S48 full 263/263. Foundation 17.523 slot seconds and 5.366 wall seconds. |
-| Candidate Proposal | [Foundation costs](../proposals/foundation-costs.md) |
-| Files And ABI Surface | App paths, targets, symbols, validation, documentation and upstream Lib and exe-nxvm packages. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Compare full and ordinary selection at four jobs. Validate JUnit identities. Full delivery on the isolated desktop. |
-| Expected Markers | P20 passed 254/254 in 35.741 s. Public gate changes since P12 await downstream synchronization. |
-| Asset Needs | Reuse build tree and disposable build/s49. Preserve both INIs and guest media. |
-| Reporting Requirements | Explain costs, overlap, triggers and opportunities. |
-| Stop Conditions | Unexpected changes, test failure or invalid timing. |
-| Exit Criteria | Measured improvements, coverage review and verified delivery. |
-| Original Owner Request | 好了，收口本S，准入新S，调查：为啥测试基础的槽秒要17.52s? |
-| Similar-Issue Sweep | Compare repeated tool probes with product and documentation checks. |
+Owner accepted and closed [S48](../history/M9-T107-S48-half-cold-links.md) at 843db9e5.
 
 Owner accepted and closed [S47](../history/M9-T107-S47-contract-review.md) at 7f8beb09.
 
@@ -60,6 +44,8 @@ Owner accepted and closed [S25](../history/M9-T107-S25-test-driver-costs.md) at 
 Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.md) at 8d0d13b7. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
 
 ## Current Technical Baseline
+
+S49 [full delivery](../history/M9-T107-S49-foundation-costs.md) at 886d63dd, 254/254 in 35.741 s before Git.
 
 S47 P29 [full delivery](../history/M9-T107-S47-contract-review.md#p29-fit-the-restart-viewport) at 7f8beb09, 254/254.
 

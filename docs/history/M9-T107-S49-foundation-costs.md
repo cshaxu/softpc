@@ -307,3 +307,15 @@ variation to the gate changes. L1 and L2 overlapped for 5.467 s.
 | L0 | 142 | 17.614 | 4.669 |
 | L1 | 73 | 24.016 | 8.739 |
 | L2 | 20 | 38.291 | 16.882 |
+
+## Owner acceptance
+
+The owner accepted P1 through P20 at 886d63dd and closed S49. T107 remains open. The four-job isolated desktop delivery passed 254/254. Public packages remain frozen.
+
+Tracked tree counts use git diff -M --numstat 843db9e5 886d63dd for each path below, excluding Markdown and generated artifacts. Counts include build and verification scripts and manifests.
+
+- src added 3823, removed 3673, net 150.
+- test added 6624, removed 6674, net -50.
+- tools added 681, removed 789, net -108.
+
+Runtime ownership stayed with the existing production components. Package checks enforce current contracts. Repository checks cover cross-package composition. Migration-only name lists and their exclusive probes were retired.
