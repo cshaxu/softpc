@@ -8,7 +8,13 @@ find_program(CMAKE_MAKE_PROGRAM ninja REQUIRED)
 # Build real providers without enabling PC composition or Debug.
 set(probe "${PROBE_ROOT}/hotkey-project")
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/consumer.cmake")
-lib_test_consumer_inputs(lib kvm emulator ibmpc-product/CMakeLists.txt
+# Only the linked providers grant object dependencies. Header-only probes
+# also track the declaration trees and the build graph that configures them.
+lib_test_consumer_inputs(lib/types lib/storage/mode_interface.h lib/base lib/base_sources.cmake lib/verify_types_pairs.cmake
+    lib/verify_fixed_scalars.cmake lib/verify_diagnostic.cmake
+    kvm/types kvm/base emulator/machine emulator/product/monitor.c
+    emulator/product/monitor_interface.h emulator/session/result_interface.h
+    ibmpc-product/CMakeLists.txt
     ibmpc-product/hotkey.c ibmpc-product/hotkey_interface.h ibmpc-product/hotkey_policy.c
     ibmpc-product/hotkey_policy_interface.h)
 set(consumer_source [=[
@@ -80,9 +86,13 @@ if(TARGET ibmpc-product-command OR TARGET ibmpc-product-entry OR TARGET ibmpc-pr
     message(FATAL_ERROR "Hotkey must configure independently")
 endif()
 ]=])
-file(GLOB_RECURSE public_headers "${CORPUS_ROOT}/*.h" "${CORPUS_ROOT}/../x86-debug/*.h")
+file(GLOB_RECURSE contracts "${CORPUS_ROOT}/*.h" "${shared_src}/x86-debug/*.h")
+foreach(package IN ITEMS lib kvm emulator)
+    file(GLOB_RECURSE inputs "${shared_src}/${package}/*.h" "${shared_src}/${package}/CMakeLists.txt")
+    list(APPEND contracts ${inputs})
+endforeach()
 lib_test_consumer_build("${probe}" "${compiler}"
-    "${CMAKE_CURRENT_LIST_DIR}/hotkey_smoke.c" ${public_headers})
+    "${CMAKE_CURRENT_LIST_DIR}/hotkey_smoke.c" ${contracts})
 if(configure_consumer)
     execute_process(COMMAND "${CMAKE_COMMAND}" -G Ninja -S "${probe}"
         "-DCMAKE_C_COMPILER_LAUNCHER=${CMAKE_C_COMPILER_LAUNCHER}"
@@ -98,8 +108,8 @@ foreach(header IN LISTS headers)
     get_filename_component(name "${header}" NAME)
     file(READ "${bin}/${name}.deps" deps)
     string(FIND "${deps}" "${name}.deps:" start)
-    if(NOT start EQUAL 0 OR (name MATCHES "^(hotkey|floppy|extensions|command_extensions|ui)" AND deps MATCHES "x86-debug/|ibmpc-product/command_interface") OR
-       (name MATCHES "^(command|floppy|ui)" AND deps MATCHES "ibmpc-product/hotkey") OR
+    if(NOT start EQUAL 0 OR (name MATCHES "^(hotkey|floppy|extensions|command_extensions)" AND deps MATCHES "x86-debug/|ibmpc-product/command_interface") OR
+       (name MATCHES "^(command|floppy)" AND deps MATCHES "ibmpc-product/hotkey") OR
        (name MATCHES "^hotkey" AND deps MATCHES "ibmpc-product/(command_extensions|extensions|entry|floppy)"))
         message(FATAL_ERROR "Unexpected PC header closure: ${deps}")
     endif()

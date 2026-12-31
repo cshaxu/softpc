@@ -604,3 +604,113 @@ passed 262/262 in 57.48 s (L0 9.01 s, checks 11.63 s, app 32.12 s,
 directories for nxvm32.exe and softpc32.dll respectively:
 68A798FE7A9D765F9475117E1C065BF57A28DAE32DFD94432C6CF77D94786C6D
 and 3842D2E742305F7F2CED8245C4AAE1C57D2EB72DB873102DF51860A73C70B065.
+
+## S45 P14 through P21
+
+After P13 acceptance, isolate Lib Types and KVM boundary initialization,
+move text-only diagnostic cases into memory, evaluate shared vocabulary
+and ownership reads, narrow independent consumer invalidation and measure
+Ninja dependency reporting. Remove duplicate checks only where a real
+caller already enforces the invariant. Retain file discovery, independent
+imports, same-mtime changes, native tests and all 143 registrations.
+Compare four-slot jobs and direct traces before full delivery. No product
+logic, external checkout, new cache or runtime dependency changes.
+
+### P14 through P21 results and Corpus decision
+
+The five source and test pairs in this delivery define the frozen Corpus
+baseline. No production or test C/H, platform implementation, ABI, XP
+mirror, CPU profile or CTest registration changed. Keep separate processes,
+including three vocabulary consumers per package. A global property holds
+one alias pattern per process. Those fifteen processes legitimately read
+27 headers each (47,099 bytes each set). These are explicit script inputs,
+not physical disk transactions. No shared cache or generated index.
+
+P14 initializes the Lib scanners once, checks header snippets in memory
+and collects both Base provider lists in one pass. The full layout check
+and CLI rejection still run. Two isolated intentionally wrong expectations
+for the umbrella and Windows header cases failed at the diagnostic matcher.
+Functions scope rejection returns so a macro cannot skip that comparison.
+P15 feeds KVM test ownership cases to the same rules as real files. It
+retains files for actual include lookup, target configuration and fixtures.
+P16 separates build text checks from discovery in the three outer packages
+and keeps nested, CLI, unowned paths and CRLF probes. KVM checks a forbidden
+link in a nested session build description as well as at its root.
+
+P17 shares build text between graph, layout and portability checks and
+reuses C tokens within the same scan. Include spelling, action strings
+and checks operating on stripped C have different lexical requirements.
+P18 keeps process isolation, per-test timeouts and four-slot CTest. Joining
+ten checks into five had medians 1.346 and 1.438 seconds respectively.
+P19 limits fingerprints to provider code, actual configuration, driver
+and header inputs. With original timestamps restored, changing Hotkey
+invalidated its consumer and unrelated MIDI did not. A raw digest of
+generated CRLF against LF caused warm recompiles in a rejected candidate.
+Compare configured text and reuse its digest. Keep raw provider hashes.
+All four warm Ninja consumers reported no work.
+P20 retains Ninja deps and link maps. Substituting inputs missed compiler
+headers (11 x86-debug, 53 KVM, 49 IBMPC Product and 7 Emulator).
+P21 reconciles original registrations, release hashes and measured work.
+
+| Isolated script, three runs per side | Job reads before / after | Median seconds before / after |
+| --- | ---: | ---: |
+| Lib Types layout self-test | 1227 / 304 | 0.718 / 0.589 |
+| KVM test boundaries self-test | 535 / 160 | 0.447 / 0.358 |
+| KVM corpus | 235 / 229 | 0.558 / 0.576 |
+| KVM corpus self-test | 248 / 174 | 0.680 / 0.528 |
+| Emulator verifier negative | 765 / 529 | 1.698 / 1.087 |
+| x86-debug corpus negative | 230 / 192 | 0.298 / 0.237 |
+| IBMPC Product corpus negative | 275 / 193 | 0.396 / 0.286 |
+
+Development samples compare isolated revisions. Minor diagnostic and
+scope changes followed. Do not infer a guest workload improvement.
+
+Final expanded CMake trace across 39 source-reading L0 script registrations
+found 1628 explicit READ, STRINGS or SHA256 operations on 431 distinct
+shared paths. No shared path repeated within a traced process. Excludes
+CMake loading its own scripts, nested processes, compiler activity and
+generated fixtures. The other script entries exercise three DAG subprocess
+failures and four lifetime cases. All seven passed in the full suite.
+
+For a matched comparison, replayed the same 143 CTest registrations,
+properties and binaries against isolated scripts from 169113c4 and the
+final candidate. Used separate working directories for script fixtures.
+Excluded first setup (different initial cache states). All ten runs
+passed. Four warm samples per side in ABBA order starting with candidate.
+Windows Job totals include child processes and pipes, not physical I/O.
+
+| Version | Seconds | Mean reads | Mean bytes read | Mean writes |
+| --- | --- | ---: | ---: | ---: |
+| P13 | 8.7372, 9.0559, 8.7377, 8.5782 | 12615.75 | 17514785 | 5345 |
+| P21 | 8.4387, 8.3317, 8.5733, 8.5169 | 10535.75 | 15610630 | 5235 |
+
+Mean reads fell 16.5 percent and logical bytes 10.9 percent. Median
+elapsed fell from 8.737 to 8.478 seconds. Shared host variability matters.
+The earlier non-interleaved warm trial averaged 9.55 seconds against
+8.70 earlier. Treat elapsed improvement as indicative only.
+
+Eight-area review covers the verification workload above. Runtime code
+and guest load are unaffected. Across touched CMake files the source
+scripts grew 1344 to 1358 lines and tests shrank 1708 to 1694. The
+repository caller stays 767. Static CMake decision estimate counts one
+per script and function or macro plus line-leading if, elseif, while
+and foreach, including embedded probes. Totals 304 to 312, 250 to 251
+and 122 unchanged. Peaks remain 26 for lib_check_source, 42 for the
+Types test script and 52 for the repository script. Eleven more callable
+blocks separate discovery from reusable checks, with two fewer decision
+sites overall. No product state, new target, external dependency or
+cross-process cache. Each provider keeps its edge rules, with the same
+shared lexical and portable checks. Native signature sets are checked
+together and each host selects its own list. Linux was not compiled.
+All ten manifests and existing test identities remain enforced.
+
+Full run-128-16200 took 73.80 seconds with cached builds 3.504 and
+3.565, publish 2.333, L0 22.945 including consumer rebuilds in the
+delivery environment, gates 16.378 and application 40.773 seconds.
+Parallel stages overlap. Passed 143 shared and 75 product units, 22
+gates and 22 integrations including seven desktop and three native
+audio. Both release locations rejected stale stamps, preserved their
+INIs and matched the new pair. SHA-256 for nxvm32.exe and softpc32.dll
+respectively was
+1D0D1355932300CE2D04819BB2CE3B0423091F16BBAE061BBB51617F02B3D6CC
+and 85C91841834228E35C5C210508569B9B56496A8A54EEA5B2133A110F6A295FBD.

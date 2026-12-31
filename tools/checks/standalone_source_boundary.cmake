@@ -77,7 +77,7 @@ foreach(platform_neutral_base IN ITEMS
     endif()
 endforeach()
 include("${LIBRARY_ROOT}/base_sources.cmake")
-lib_base_sources("${LIBRARY_ROOT}/base" win32 checked_base_sources)
+lib_base_sources("${LIBRARY_ROOT}/base" checked_base_sources)
 foreach(component_platform_source IN ITEMS
     "src/lib/storage/win32/file.c"
     "src/lib/storage/linux/file.c")
