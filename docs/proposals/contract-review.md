@@ -310,3 +310,79 @@ rejection. Native cases exercise project adapters, lifecycle and IO.
    92/122/136/150 respectively. Standalone host built and passed 5/5.
    The complete repository still requires all six. No changes to production
    source, XP mirror or INI.
+
+## P28 package restart Stage 20 investigation
+
+At ae48aa0b the original test reached Machine stopped, then reported
+Stage 20, error 87. This step precedes the next start. It was introduced
+with the combined compact and full-size case in 603721c4. The failure
+dump opens the active buffer and reads its contents, not the original
+handle's viewport. It cannot identify which resize failed.
+
+Run the original package_smoke.c in place with its compilation flags,
+a disposable forced-include header around both resize calls and the
+existing run_package_test.cmake supervisor. Use an isolated build directory
+with the actual nxvm32.exe and softpc32.dll and the test INI. Record
+GetLastError immediately, buffer dimensions, inclusive viewport, cursor
+and active CONOUT$. Do not change the product or tracked test driver.
+
+| Condition | Result |
+| --- | --- |
+| No geometry injection | 17/17 isolated and 4/4 alongside small passed |
+| At Stage 20 set visible grid to 120x30, 80x30 or 120x25 | All three failed on SetConsoleScreenBufferSize, error 87 |
+| Keep 120x30 visible for another 250 ms | Same failure |
+| Restore 120x30 immediately after Stage 19 before first start | Same failure after stop, both handles still 120x30 |
+| 80x25 visible at Stage 20 | Passed |
+| 120x30 backing, 30x12 visible | Passed |
+
+The first operation at package_smoke.c lines 548-549 asks for an 80x25
+buffer before fitting the visible rectangle. Either oversized axis suffices
+to reproduce the driver defect. A large backing buffer alone does not.
+On PseudoConsoleWindow the observed initial 120x30 became 30x12 at Stage 19.
+The original spontaneous transition was not captured. Neither the responsible
+writer nor the original failing call can be identified retrospectively.
+
+CAP already returns to the cooked buffer. lib/console/win32/output.c
+select_output leaves the current output alone. No evidence calls for changing
+the broker, guest lifecycle, or locks. Stage 19 and the isolated viewport
+check already shrink the view first. Recommend a common fitting rectangle
+at Stage 20, then the target buffer and viewport. Keep independent diagnostics
+for each failing operation. Avoid sleeps, retries and a second product path.
+Validate both axes and the existing two boots before accepting a fix.
+No implementation or release in this investigation.
+
+## P29 fit the restart viewport
+
+1. Performance. Six consecutive native package runs with the published pair
+   passed in 10.435, 10.450, 10.428, 10.441, 8.975 and 10.683 s. P27 hot
+   package samples took 10.430 to 10.689 s under suite load. No production
+   execution path changed. These timings do not establish a speedup.
+2. Complexity. Count functions plus if, for, while, case, logical AND/OR
+   and conditional operators after excluding comments and literals, before
+   macro expansion. The test file has 31 functions, total 241 to 243,
+   peak 20 unchanged, restart_console 16 to 18.
+3. Ownership. Only the existing Win32 package driver changes geometry.
+   The viewport-only fixture and first compact boot already fit their
+   rectangles before changing buffer dimensions. Compat uses a different
+   model. No changes to the Console broker or guest.
+4. Simplicity. Test +10/-4, production zero. One size query and one
+   intermediate rectangle. No retries, sleeps, persistent flags or helpers.
+5. Dependencies. Existing Win32 calls and headers suffice. All public
+   directories, XP sources and build definitions are unchanged.
+6. Correspondence. At the stop message an isolated diagnostic header set
+   120x30, 120x12 and 30x30 visible grids. The original failed all three
+   at Stage 20 with error 87. The corrected driver passed those and 80x30,
+   120x25, 80x25, large backing with compact view and natural compact
+   restart. All eight reached buffer 80x25 and rectangle (0,0)-(79,24)
+   and completed the existing package assertions. No permanent injection.
+7. Efficiency. Full run-29422-21997 passed 254/254 on first attempt.
+   Configure/build/publish 2.885/4.772/1.159 s. Slot/wall seconds:
+   setup 0.028/0.028, 11 gates 10.56/4.02, L0 150 24.81/6.45,
+   L1 73 29.42/9.11, L2 20 39.44/17.25. Tests 19.027 s, total 30.515 s.
+   Nine unchanged probes unselected. Both INIs preserved. Both releases
+   have host 6ce1a156823d546d0db90d44f3fcf62bf9c6fe85b5f2bc19ab8e7bef4934fe22
+   and backend dff54a137254cd1a7c1a5003b86821066879496cfc552bfb45822c20d04a29fc.
+8. Consistency. Apply the same minimum on both axes and keep the original
+   second boot and debugger checks. Stages 23/24/20/25 distinguish query,
+   intermediate viewport, buffer and final viewport errors. The writer of
+   the original spontaneous resize remains unknown.

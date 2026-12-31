@@ -542,11 +542,17 @@ static int integration_dll_softpc_win32_test_restart_console(PROCESS_INFORMATION
     if (!integration_dll_softpc_win32_test_package_wait_monitor_prompt(output, process->hProcess, 5000u)) return 7;
     if (!integration_dll_softpc_win32_test_package_send_text(input, "stop\r")) return 8;
     if (!integration_dll_softpc_win32_test_package_wait_for_text(output, "Machine stopped.", 5000u)) return 9;
-    /* Restore a full text grid for the second boot and debugger. */
-    SMALL_RECT viewport = {0, 0, 79, 24};
+    /* The monitor may have resized since the compact first boot. Fit the
+       viewport inside both buffers before restoring the debugger grid. */
+    CONSOLE_SCREEN_BUFFER_INFO info;
     COORD extent = {80, 25};
-    if (!SetConsoleScreenBufferSize(output, extent) ||
-        !SetConsoleWindowInfo(output, TRUE, &viewport)) return 20;
+    SMALL_RECT viewport = {0, 0, extent.X - 1, extent.Y - 1};
+    if (!GetConsoleScreenBufferInfo(output, &info)) return 23;
+    SMALL_RECT fit = {0, 0, min(info.dwSize.X, extent.X) - 1,
+        min(info.dwSize.Y, extent.Y) - 1};
+    if (!SetConsoleWindowInfo(output, TRUE, &fit)) return 24;
+    if (!SetConsoleScreenBufferSize(output, extent)) return 20;
+    if (!SetConsoleWindowInfo(output, TRUE, &viewport)) return 25;
     if (!integration_dll_softpc_win32_test_package_send_text(input, "start\r")) return 10;
     /* The Console screen retains its last cells until the new raw renderer
        writes.  Require the former DOS prompt to disappear, then observe the
