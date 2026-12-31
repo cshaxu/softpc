@@ -13,15 +13,19 @@ for (const name of ['checks/standalone_source_boundary', 'kvm.naming', 'lib.type
 }
 const registered = new Set();
 const invocations = new Set();
-for (const { name, command } of tests) {
+for (const { name, command, properties } of tests) {
     if (!command || !/^(integration\/)?dll-softpc\//.test(name)) continue;
     if (command[0].endsWith('-tests.exe') && (command.length !== 2 || command[1] !== name))
         throw new Error('Expected a single exact test selector: ' + name);
     const invocation = JSON.stringify(command);
     if (invocations.has(invocation)) throw new Error('Duplicate test invocation: ' + name);
     invocations.add(invocation);
+    const desktop = properties.some(p => p.name === 'LABELS' && p.value.includes('desktop'));
+    if (desktop !== command[0].endsWith('/integration-dll-softpc-test-desktop.exe'))
+        throw new Error('Desktop isolation mismatch: ' + name);
+    if (desktop) registered.add(normalize(command[0]));
     const program = command.find(arg => arg.startsWith('-DPROGRAM='));
-    registered.add(normalize(program ? program.slice(10) : command[0]));
+    registered.add(normalize(program ? program.slice(10) : command[desktop ? 1 : 0]));
 }
 for (const path of expected)
     if (!registered.has(normalize(path))) throw new Error('Unregistered test executable: ' + path);

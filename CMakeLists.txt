@@ -576,7 +576,8 @@ foreach(target IN ITEMS dll-softpc-test-vga-frame-smoke dll-softpc-test-vga-fram
         test/dll-softpc/compat/win32/dib_probe.c)
     target_link_options(${target} PRIVATE -Wl,--wrap=host_simulate)
 endforeach()
-foreach(target IN ITEMS dll-softpc-test-cpu-profile-smoke dll-softpc-test-cpu-profile-spc386-smoke)
+set(cpu_profile_tests dll-softpc-test-cpu-profile-smoke dll-softpc-test-cpu-profile-spc386-smoke)
+foreach(target IN LISTS cpu_profile_tests)
     target_link_options(${target} PRIVATE -Wl,--wrap=PF -Wl,--wrap=ica_intack -Wl,--wrap=do_intrupt -Wl,--wrap=OUT8)
 endforeach()
 foreach(target IN ITEMS dll-softpc-test-bios-access-smoke dll-softpc-test-bios-access-spc386-smoke dll-softpc-test-chain2-rule-smoke)
@@ -919,16 +920,36 @@ set_tests_properties("integration/dll-softpc/presentation_shutdown_smoke" PROPER
 list(APPEND SOFTPC_TEST_TARGETS integration-dll-softpc-test-presentation-shutdown-smoke)
 list(APPEND SOFTPC_TEST_TARGETS integration-dll-softpc-test-command-provider-smoke)
 list(APPEND SOFTPC_TEST_TARGETS dll-softpc-test-x87-layout-smoke)
-# MinGW cannot lock a shared incremental cache across parallel links.
+# MinGW cannot lock an incremental cache. Each shared directory has one
+# Ninja writer. Keep the product and CPU profile wrappers private.
 if(CMAKE_GENERATOR STREQUAL "Ninja" AND CMAKE_C_COMPILER_ID STREQUAL "GNU"
         AND CMAKE_C_COMPILER_VERSION VERSION_GREATER_EQUAL 16)
     set(cache_dir "${CMAKE_CURRENT_BINARY_DIR}/lto/${CMAKE_C_COMPILER_VERSION}")
-    foreach(target IN ITEMS dll-softpc-product ${SOFTPC_TEST_TARGETS})
-        file(MAKE_DIRECTORY "${cache_dir}/${target}")
+    set(lto_pools spc386 spc486-0 spc486-1 spc486-2)
+    foreach(pool IN LISTS lto_pools)
+        set_property(GLOBAL APPEND PROPERTY JOB_POOLS ${pool}=1)
     endforeach()
-    foreach(machine IN ITEMS dll-softpc-runtime dll-softpc-runtime-spc386)
-        target_link_options(${machine} INTERFACE
-            "-flto-incremental=${cache_dir}/$<TARGET_PROPERTY:NAME>" -flto-incremental-cache-size=8)
+    set(private_lto dll-softpc-product ${cpu_profile_tests})
+    foreach(cache IN LISTS private_lto lto_pools)
+        file(MAKE_DIRECTORY "${cache_dir}/${cache}")
+    endforeach()
+    set(next486 0)
+    foreach(target IN ITEMS dll-softpc-product ${SOFTPC_TEST_TARGETS})
+        get_target_property(links ${target} LINK_LIBRARIES)
+        if(target IN_LIST private_lto)
+            set(cache ${target})
+        elseif("dll-softpc-runtime-spc386" IN_LIST links)
+            set(cache spc386)
+            set_property(TARGET ${target} PROPERTY JOB_POOL_LINK ${cache})
+        elseif("dll-softpc-machine" IN_LIST links OR "dll-softpc-runtime" IN_LIST links)
+            set(cache spc486-${next486})
+            math(EXPR next486 "(${next486} + 1) % 3")
+            set_property(TARGET ${target} PROPERTY JOB_POOL_LINK ${cache})
+        else()
+            continue()
+        endif()
+        target_link_options(${target} PRIVATE
+            "-flto-incremental=${cache_dir}/${cache}" -flto-incremental-cache-size=8)
     endforeach()
 endif()
 # Share only test objects with the same compile contract. The native MIDI
@@ -986,6 +1007,8 @@ function(softpc_host_test_options target)
     endif()
 endfunction()
 
+add_executable(integration-dll-softpc-test-desktop tools/desktop.c)
+
 function(softpc_host_test name resource lock)
     string(REPLACE "_" "-" stem "${name}")
     set(target integration-dll-softpc-test-${stem}-smoke)
@@ -993,7 +1016,12 @@ function(softpc_host_test name resource lock)
     add_executable(${target} test/${case}.c)
     target_link_libraries(${target} PRIVATE ${ARGN})
     softpc_host_test_options(${target})
-    add_test(NAME ${case} COMMAND ${target})
+    if(resource STREQUAL "desktop")
+        add_dependencies(${target} integration-dll-softpc-test-desktop)
+        add_test(NAME ${case} COMMAND integration-dll-softpc-test-desktop "$<TARGET_FILE:${target}>")
+    else()
+        add_test(NAME ${case} COMMAND ${target})
+    endif()
     set_tests_properties(${case} PROPERTIES LABELS "${resource}" RESOURCE_LOCK "${lock}" TIMEOUT 30)
 endfunction()
 
@@ -1028,7 +1056,8 @@ target_compile_definitions(integration-dll-softpc-test-package-smoke PRIVATE
 if(WIN32)
     target_link_libraries(integration-dll-softpc-test-package-smoke PRIVATE user32)
 endif()
-add_test(NAME "integration/dll-softpc/package_smoke" COMMAND "${CMAKE_COMMAND}"
+add_dependencies(integration-dll-softpc-test-package-smoke integration-dll-softpc-test-desktop)
+add_test(NAME "integration/dll-softpc/package_smoke" COMMAND integration-dll-softpc-test-desktop "${CMAKE_COMMAND}"
     "-DPROGRAM=$<TARGET_FILE:integration-dll-softpc-test-package-smoke>" -P "${CMAKE_SOURCE_DIR}/tools/run_package_test.cmake")
 set_tests_properties("integration/dll-softpc/package_smoke" PROPERTIES
     LABELS "integration;dll-softpc;desktop;x86"

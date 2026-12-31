@@ -3,14 +3,6 @@ import assert from 'node:assert/strict';
 import { copyFileSync, linkSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 
-// Never return a failed run while the other CTest tree is still in use.
-export async function runSuites(shared, local) {
-    const results = await Promise.allSettled([shared(), local()]);
-    const failures = results.filter(r => r.status === 'rejected').map(r => r.reason);
-    if (failures.length === 1) throw failures[0];
-    if (failures.length) throw new AggregateError(failures, failures.map(e => e.message).join('\n'));
-}
-
 export function queue(tests, groups) {
     const pending = new Set(groups.integration);
     const jobs = [];
@@ -69,7 +61,6 @@ export function verifyStarts(jobs, output) {
     for (const [, name] of output.matchAll(/^\s*Start\s+\d+:\s+(\S+)\s*$/gm)) {
         const level = pending.get(name);
         assert(pending.delete(name), 'Unexpected start: ' + name);
-        if (!level) continue; // Repository checks may start in either tier.
         assert(level >= last, 'Out-of-order start: ' + name);
         last = level;
     }

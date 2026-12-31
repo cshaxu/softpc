@@ -2,28 +2,28 @@
 
 ## Current Work
 
-Owner admitted S47 after [S46](../history/M9-T107-S46-qualification-time.md) delivered at aeca4578 (259/259). T107 open. S47 P10–P15 delivered at 985afe5c. S47 P24 delivered, 263/263 in 31.441 s, P25 delivered the four qualification stages, 263/263 in 27.772 s, P26 delivered 263/263 in 25.914 s. P27 includes standalone host tests and independent package discovery, 263/263 in 29.676 s at ae48aa0b. P28 investigated package_smoke Stage 20. P29 qualified the approved viewport fix, 254/254 in 30.515 s, pending owner acceptance. Public twelve directories frozen. Production logic unchanged.
+Owner accepted and closed [S47](../history/M9-T107-S47-contract-review.md) at 7f8beb09. T107 remains open. S48 P2–P6 delivered for owner review, 263/263 in 37.829 s. Public twelve directories and production code remain frozen.
 
-## M9 T107 S47 Packet
+## M9 T107 S48 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved S47 P1–P9 including affected shared contracts and tests for this review only. P10–P15 cover host interfaces, loader diagnostics, link costs, unit coverage, services and full delivery. Owner explicitly authorized the P16 architecture rule and audit in S47. P17–P23 cover owner regressions, integration simplification and full delivery. P24 authorizes the layered guard, host as the fourth Class A package, ABI header moves, build wiring and rules. Original ten directories frozen except the standalone entry, Lib test bindings, DAG probes and manifest. Owner requires in-place verification across all packages and the P25 four-stage rule. P26 removes external tool tests and scopes project tool probes by ownership. P27 scopes documentation checks and reuses build outputs. Owner included the two shared test entry points, their manifests and design note. P28 authorizes isolated Stage 20 diagnosis and recommendations only. P29 authorizes option D in the integration driver, stability checks and full qualification. Production and all twelve public directories stay frozen. |
-| Objective | Remove checks and repeated initialization already guaranteed by actual callers. |
-| Non-goals | No guest, mirror, ABI, user configuration or external repository changes. |
-| Reference Baseline | aeca4578, 259/259 full in 27.455 s. |
-| Candidate Proposal | [Contract review](../proposals/contract-review.md) |
-| Files And ABI Surface | Lib through PC packages, host, backend, checks and their tests. Preserve external contracts. |
+| Admission And Approval | Owner approved P2–P6, including the four-job and isolated desktop rules. |
+| Objective | Measure and reduce half-cold linking cost without losing coverage. |
+| Non-goals | No shared package, mirror or production changes. |
+| Reference Baseline | 7f8beb09, S47 P29 full 254/254 in 30.515 s. |
+| Candidate Proposal | [Half-cold links](../proposals/half-cold-links.md) |
+| Files And ABI Surface | Package driver, scheduling, Ninja link pools and documentation. No ABI edits. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Isolated frame benchmark, targeted boundary tests and full from Lib with both destinations. |
-| Expected Markers | Invalid frames rejected, valid rendering, commands, snapshots and cleanup unchanged. |
-| Asset Needs | Agent-owned build/s47 and run directories, 2 GiB and five minutes without progress. |
-| Reporting Requirements | Per-owner decisions, measurements, eight areas, covered cases and remote revision. |
-| Stop Conditions | Drift, lost validation or product behavior changes. |
-| Exit Criteria | Full suite, both releases, review, push and clean worktree. |
-| Original Owner Request | 再次审查所有的防御性编程 包括公共组件和生产代码。批准执行 |
-| Similar-Issue Sweep | Trace required inputs, output resets, resource checks and proof dependencies from Lib through delivery. |
+| Verification | Warm ccache, fresh tree. Separate compiler, archive and link costs. Check case and target parity. |
+| Expected Markers | Same CPU coverage, private link contracts and process model. |
+| Asset Needs | Disposable build/s48 and build/.ninja/s48, existing toolchain and cache. |
+| Reporting Requirements | Report build, foundation, L0, L1 and L2 wall and slot times. |
+| Stop Conditions | Candidate invalidity, unexpected writes or build interference. |
+| Exit Criteria | Full qualification, push and review. |
+| Original Owner Request | 采用多agent并行预研半冷构建中160个EXE/DLL的链接效率优化，先隔离实测，不降低有效测试覆盖，给我完整的方案对比和优化建议，暂不实施。 |
+| Similar-Issue Sweep | Count each primary link once across shared, native and backend targets. |
 
 Owner closed [S39 through S45](../history/M9-T107-S45-host-migration.md) at 67da0f8a.
 
@@ -59,13 +59,15 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-S47 [P23 review](../proposals/contract-review.md#p23-verification-and-eight-areas) at 259/259 full in 28.047 s before Git. Independent shared suite 145/145. Production sources unchanged.
+S47 P29 [full delivery](../history/M9-T107-S47-contract-review.md#p29-fit-the-restart-viewport) at 7f8beb09, 254/254.
 
-S47 [P16 test ownership audit](../proposals/contract-review.md#p16-layered-test-audit) is documentation only. The executable baseline remains 985afe5c.
+S47 [P23 review](../history/M9-T107-S47-contract-review.md#p23-verification-and-eight-areas) at 259/259 full in 28.047 s before Git. Independent shared suite 145/145. Production sources unchanged.
 
-M9 T107 S47 P10–P15 [host review](../proposals/contract-review.md#p15-eight-areas) 259/259 full in 25.189 s before Git.
+S47 [P16 test ownership audit](../history/M9-T107-S47-contract-review.md#p16-layered-test-audit) is documentation only. The executable baseline remains 985afe5c.
 
-M9 T107 S47 P1–P9 [review](../proposals/contract-review.md#p9-eight-areas) 259/259 in 27.909 s before Git. Independent shared suite 145/145.
+M9 T107 S47 P10–P15 [host review](../history/M9-T107-S47-contract-review.md#p15-eight-areas) 259/259 full in 25.189 s before Git.
+
+M9 T107 S47 P1–P9 [review](../history/M9-T107-S47-contract-review.md#p9-eight-areas) 259/259 in 27.909 s before Git. Independent shared suite 145/145.
 
 M9 T107 S46 P14 [Full delivery](../history/M9-T107-S46-qualification-time.md#p14-verification-and-review) 259/259 in 26.526 s before Git. Single-slot tests throughout. Use nxvm32.exe, softpc32.dll and nxvm.ini together.
 

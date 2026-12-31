@@ -226,8 +226,9 @@ attempt to exclude a changed inner owner or request an out-of-scope case.
 
 Register each case with a unique owner-qualified name, one execution
 class (`unit`, `integration` or `checks`) and its real resource needs.
-Preserve the eight-slot limit, resource locks, both CPU profiles and
-native labels. Derive selection from CTest registration and compare actual
+Limit builds and test scheduling to four concurrent jobs globally. Run
+desktop cases on private Windows desktops without switching the user's
+input desktop. Preserve resource locks, both CPU profiles and native labels. Derive selection from CTest registration and compare actual
 passing identities, never a fixed total. Test scope changes with positive
 and negative controls for omitted, skipped and misclassified cases.
 

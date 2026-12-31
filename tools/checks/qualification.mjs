@@ -1,4 +1,4 @@
-import { queue, runSuites, verifyStarts } from '../test_queue.mjs';
+import { queue, verifyStarts } from '../test_queue.mjs';
 import { buildTimestamp } from './build_timestamp.mjs';
 import { publishTests, loadTests } from '../test_package.mjs';
 import { createHash } from 'node:crypto';
@@ -109,12 +109,10 @@ const jobs = queue([...appTests].reverse(), plan(tests, 'full', []));
 assert.deepEqual(jobs.map(j => j.level), ['L1', 'L1', 'L2', 'L2']);
 assert.throws(() => queue(units, levelPlan('L0')), /lib/);
 const starts = jobs.map((j, i) => ' Start ' + (i + 1) + ': ' + j.name);
-const local = [...jobs, { name: 'gate' }];
-starts.splice(2, 0, ' Start 5: gate');
-verifyStarts(local, starts.join('\n'));
-assert.throws(() => verifyStarts(local, starts.slice(0, 2).concat(starts.slice(3)).join('\n')), /Incomplete/);
-assert.throws(() => verifyStarts(local, starts.slice(1).join('\n')), /Incomplete/);
-assert.throws(() => verifyStarts(local, starts.reverse().join('\n')), /Out-of-order/);
+verifyStarts(jobs, starts.join('\n'));
+assert.throws(() => verifyStarts(jobs, starts.slice(1).join('\n')), /Incomplete/);
+assert.throws(() => verifyStarts(jobs, [...starts, starts[0]].join('\n')), /Unexpected/);
+assert.throws(() => verifyStarts(jobs, starts.reverse().join('\n')), /Out-of-order/);
 for (const test of [...tests, units[0]]) {
     const multi = { ...test, properties: [...test.properties, { name: 'PROCESSORS', value: 2 }] };
     assert.throws(() => plan([multi], 'full', []), /Expected one slot/);
@@ -123,24 +121,9 @@ const locked = structuredClone(appTests);
 locked[0].properties.push({ name: 'RESOURCE_LOCK', value: ['interactive'] });
 assert.throws(() => queue(locked, plan(tests, 'full', [])), /a_spc386/);
 
-// A pending L0 must neither block App admission nor outlive a failed run.
-const order = [];
-await runSuites(async () => {
-    order.push('L0');
-    await new Promise(resolve => setImmediate(resolve));
-    order.push('done');
-}, async () => order.push('app'));
-assert.deepEqual(order, ['L0', 'app', 'done']);
-const fail = async () => { throw new Error('failed gate'); };
-const ok = async () => {};
-await assert.rejects(runSuites(async () => {
-    await new Promise(resolve => setImmediate(resolve));
-    order.push('joined');
-}, fail), /failed gate/);
-assert.equal(order.at(-1), 'joined');
-await assert.rejects(runSuites(fail, ok), /failed gate/);
-await assert.rejects(runSuites(ok, fail), /failed gate/);
-await assert.rejects(runSuites(fail, fail), AggregateError);
+const presets = JSON.parse(readFileSync(new URL('../../CMakePresets.json', import.meta.url)));
+for (const preset of presets.buildPresets) assert.equal(preset.jobs, 4);
+for (const preset of presets.testPresets) assert(preset.execution.jobs <= 4);
 
 const [cmake, candidate, object, stamp, backend] = process.argv.slice(2);
 

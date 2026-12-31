@@ -144,10 +144,11 @@ The complete `build/` tree is ignored. Only `build/.ccache/` and
 CMake metadata and Ninja dependency/log state. Optional ccache uses the same
 build tree. Native ccache arguments pin its data and temporary directories
 beneath `.ccache/`, bounded to 5 GB, without starting CMake per object.
-With Ninja and GCC 16 or newer, each executable linking a machine archive
-uses a separate incremental LTO cache under the build tree by compiler
-version and final target. MinGW lacks cache file locking. Run one build at
-a time per tree. Parallel targets never use the same cache.
+With Ninja and GCC 16 or newer, ordinary machine tests use one SPC386
+and three SPC486 incremental LTO caches per compiler version. Each cache
+has a single-writer Ninja link pool. The two wrapped CPU profiles and the
+product DLL retain private caches. MinGW lacks cache locking. Run one
+build at a time per tree.
 Configure requires Ninja trees below `.ninja/` but does not prescribe
 custom compiler/configuration names.
 No user-wide cache is a build
@@ -216,9 +217,10 @@ then replace the manifest. Validate inputs, coverage, commands and executable
 digests on reuse. A partial refresh cannot claim a larger scope.
 Only application programs are published. After the build and any required publication,
 prepare only the selected local fixtures. Check prerequisites once when needed.
-Selected L0 runs with four slots in the original CTest tree in parallel with
-a single eight-slot queue for repository checks and App tests. All checks
-are mandatory before handoff. Both trees must finish successfully.
+Run the selected repository gates, then L0 in the original CTest tree,
+then a single App queue. Each stage has four slots and completes before
+the next starts. A failed stage stops qualification. Desktop cases use
+`tools/desktop.c` to launch each driver on its own Windows desktop.
 Local cases have private run directories. CTest admits L1 application units before L2 without a
 completion barrier. Each test uses one slot. Preserve resource locks and
 timeouts. Verify application starts and exact JUnit membership per phase.
@@ -307,10 +309,10 @@ supervisor at use. Review and commit compare binary qualification digests
 and Git blob IDs from one read per file in each phase.
 Run the entire inventory once with Kitware 4.4.1.
 CTest serializes native suites with one shared lock while independent
-background cases run. Keep the eight-slot limit.
+background cases run. Keep the four-slot limit.
 
 ```bat
-ctest --test-dir build/.ninja/gcc-x86-release -j 8 --output-on-failure
+ctest --test-dir build/.ninja/gcc-x86-release -j 4 --output-on-failure
 ```
 
 For a native-only rerun select `-L "desktop|native_audio" -j 1`.

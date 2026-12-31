@@ -310,9 +310,13 @@ static int integration_dll_softpc_win32_test_package_wait_window(DWORD process, 
         title[0] = '\0';
         if (observed != NULL) GetWindowTextA(observed, title, sizeof(title));
         if (state == NULL && observed == NULL) return 1;
-        if (state != NULL && visible && lib_text_find_substring(title, state))
-            return SendMessageTimeoutA(observed, WM_NULL, 0, 0,
-                SMTO_ABORTIFHUNG, 1000u, NULL) != 0;
+        if (state != NULL && visible && lib_text_find_substring(title, state)) {
+            /* The title can precede message readiness on a private desktop. */
+            lib_u64 now = dll_softpc_test_clock_milliseconds();
+            if (now < deadline && SendMessageTimeoutA(observed, WM_NULL, 0, 0,
+                    SMTO_ABORTIFHUNG, (UINT)(deadline - now), NULL)) return 1;
+            break;
+        }
         dll_softpc_test_sleep_milliseconds(20u);
     } while (dll_softpc_test_clock_milliseconds() < deadline);
     fprintf(stderr, "package Window timeout: expected=%s exists=%d visible=%d title=%s\n",

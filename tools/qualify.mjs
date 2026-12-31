@@ -9,7 +9,7 @@ import { handoff, inputRoots, mediaInputs } from './handoff.mjs';
 import { baseOwner, plan, reconcile, request, selection, selectChecks, layers } from './coverage.mjs';
 import { buildTimestamp } from './checks/build_timestamp.mjs';
 import { publishTests, loadTests } from './test_package.mjs';
-import { prepare, queue, runSuites, verifyStarts } from './test_queue.mjs';
+import { prepare, queue, verifyStarts } from './test_queue.mjs';
 
 const execute = promisify(execFile);
 const { RUN_DIR: run, CONFIGURE: preset } = process.env;
@@ -139,11 +139,11 @@ function mediaDigests(media) {
     return Object.fromEntries(media.map(file => [file, hash(file)]));
 }
 
-async function suite(name, directory, selected, slots = buildPreset.jobs) {
+async function suite(name, directory, selected) {
     const path = suffix => join(run, name + suffix);
     writeFileSync(path('.txt'), selected.join('\n') + '\n');
     const args = ['--test-dir', directory, '--tests-from-file', path('.txt'),
-        '-j', String(slots), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
+        '-j', String(buildPreset.jobs), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
     const options = { windowsHide: true, maxBuffer: 32 << 20 };
     options.env = { ...process.env, LIB_TEST_CONFIGURED_ROOT: name === 'L0' && report.baseOwner === 'configure'
         ? resolve('src/lib').replaceAll('\\', '/') : '' };
@@ -181,13 +181,12 @@ async function tests(groups, published, raw) {
     write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
     const local = [...jobs, ...checks];
     if (local.length) await stage('prepare', () => prepare(local, run, report.product));
-    await runSuites(
-        async () => shared.length && stage('L0', () => suite('L0', tree, shared, 4)),
-        async () => {
-            if (!local.length) return;
-            const output = await stage('local', () => suite('local', run, [...groups.checks, ...app]));
-            verifyStarts(local, output);
-        });
+    if (checks.length) await stage('checks', () => suite('checks', run, groups.checks));
+    if (shared.length) await stage('L0', () => suite('L0', tree, shared));
+    if (jobs.length) {
+        const output = await stage('local', () => suite('local', run, [...app]));
+        verifyStarts(jobs, output);
+    }
     report.passed = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]));
     report.stages = { checks: checks.length, L0: shared.length, L1: groups.unit.length - shared.length,
         L2: groups.integration.length };
