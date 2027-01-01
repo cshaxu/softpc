@@ -1,28 +1,20 @@
 cmake_minimum_required(VERSION 3.23)
-
-if(NOT DEFINED SOFTPC_SOURCE_DIR OR NOT DEFINED SELF_TEST_ROOT)
-    message(FATAL_ERROR "SOFTPC_SOURCE_DIR and SELF_TEST_ROOT are required")
-endif()
-
-file(REMOVE_RECURSE "${SELF_TEST_ROOT}")
-foreach(component IN ITEMS lib kvm emulator x86-debug ibmpc-product exe-nxvm app-softpc)
-    file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/src/${component}")
-    file(MAKE_DIRECTORY "${SELF_TEST_ROOT}/test/${component}")
-endforeach()
-include("${CMAKE_CURRENT_LIST_DIR}/fixture_check.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/inward_component_boundaries.cmake")
 
 function(softpc_expect_outward_rejection path contents owner dependency)
-    file(WRITE "${SELF_TEST_ROOT}/${path}" "${contents}\n")
-    softpc_check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" "${owner} ->[ \r\n]+${dependency}")
-    file(REMOVE "${SELF_TEST_ROOT}/${path}")
+    softpc_outward("${owner}")
+    softpc_verify("${owner} -> ${dependency}" softpc_check_inward_file "${path}" "${owner}" "${contents}")
 endfunction()
+
+softpc_outward(emulator)
+softpc_verify("" softpc_check_inward_file src/emulator/legal.h emulator "#include <lib/storage/file_interface.h>")
+softpc_outward(app-softpc)
+softpc_verify("" softpc_check_inward_file src/app-softpc/CMakeLists.txt app-softpc
+    "target_link_libraries(probe PRIVATE lib-ini emulator-snapshot)")
 
 softpc_expect_outward_rejection(test/lib/support/CMakeLists.txt
     "target_link_libraries(probe PRIVATE x86-debug-product)" lib x86-debug)
 
-file(WRITE "${SELF_TEST_ROOT}/src/emulator/legal.h" "#include <lib/storage/file_interface.h>")
-file(WRITE "${SELF_TEST_ROOT}/src/app-softpc/CMakeLists.txt" "target_link_libraries(probe PRIVATE lib-ini emulator-snapshot)")
-softpc_check_fixture(inward_component_boundaries "${SELF_TEST_ROOT}" pass)
 softpc_expect_outward_rejection(src/emulator/snapshot/probe.h
     "#include <ibmpc-product/entry_interface.h>" emulator ibmpc-product)
 softpc_expect_outward_rejection(test/ibmpc-product/probe.c
@@ -56,10 +48,9 @@ softpc_expect_outward_rejection(test/exe-nxvm/CMakeLists.txt
     "target_link_libraries(probe PRIVATE x86-debug-product)" exe-nxvm x86-debug)
 softpc_expect_outward_rejection(src/ibmpc-product/probe.c
     "#include <exe-nxvm/config_interface.h>" ibmpc-product exe-nxvm)
-foreach(script IN ITEMS register test_boundaries_selftest names_selftest verify_names)
+foreach(script IN ITEMS register policies verify_links verify_names)
     softpc_expect_outward_rejection(test/lib/support/${script}.cmake
         "target_link_libraries(probe PRIVATE emulator-machine)" lib emulator)
 endforeach()
 
-file(REMOVE_RECURSE "${SELF_TEST_ROOT}")
 message(STATUS "Component inward-boundary negative coverage: OK")

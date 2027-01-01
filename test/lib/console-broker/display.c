@@ -57,7 +57,7 @@ static void lib_console_broker_test_check_frame_extent(lib_i16 columns, lib_i16 
 lib_console_broker *lib_console_broker_test_display_monitor(lib_console *cooked)
 {
     lib_console_broker *broker;
-    lib_console_test_display_open();
+    /* The integration driver supplies an exclusive hidden console. */
     lib_console_test_display_prepare(30, 30, 0);
     lib_test_assert(lib_console_broker_create(cooked, LIB_CONSOLE_COOKED_LINES,
         &broker) == LIB_STATUS_OK);

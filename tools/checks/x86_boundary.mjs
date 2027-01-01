@@ -30,7 +30,7 @@ const adapter = /^(?:src|test)\/(lib\/ini|emulator\/snapshot)\//;
 // layers access to Machine. A probe is private to its provider and driver.
 const appTest = /^test\/(integration\/)?app-softpc\//;
 const hostDrivers = new Map([
-    ['test/lib/console-broker/display_interface.h', /^(win32\/lib|kvm)_console_broker_display$/],
+    ['test/lib/console-broker/display_interface.h', /^(lib|kvm)_console_broker_display$/],
     ['test/lib/window/desktop_interface.h', /^kvm_(frontend|window_modal)$/],
     ['test/kvm/fixtures/window_frame_interface.h', /^kvm_window_(modal|retirement)$/],
     ['test/kvm/window/retirement_interface.h', /^kvm_window_retirement$/],
@@ -53,11 +53,21 @@ const fixtureUsers = new Map([
     ['softpc.new/base/keymouse/keyboard_interface.h', /^(machine\/(keyboard_driver|irq_smoke)|softpc\.new\/base\/keymouse\/keyboard_smoke)\.c$/],
     ['softpc.new/processor_interface.h', /^(machine\/mirror_driver|softpc\.new\/base\/(ccpu386\/bios_access|cvidc\/chain2_rule)_smoke)\.c$/],
     ['softpc.new/video_probe_interface.h', /^(machine\/vga_frame_smoke|compat\/win32\/dib_probe|softpc\.new\/video_probe)\.c$/],
+    ['integration/private_console_interface.h', /^integration\/((lib_console_broker_display|kvm_console_broker_display|kvm_frontend)_smoke|win32\/private_console)\.c$/],
     ['integration/process_interface.h', /^integration\/(runtime_restart_boot_smoke|win32\/process)\.c$/]
 ]);
 
+const productContracts = new Set([
+    'emulator/machine/machine_interface.h', 'emulator/session/session_interface.h',
+    'emulator/session/presentation_interface.h', 'emulator/product/machine_interface.h',
+    'x86-debug/product/debug_interface.h', 'x86-debug/product/linear_interface.h',
+    'x86-debug/product/protocol_interface.h', 'x86-debug/xasm32/xasm32_interface.h',
+    'ibmpc-product/entry_interface.h', 'ibmpc-product/extensions_interface.h',
+    'ibmpc-product/floppy_interface.h'
+]);
+
 function allowed(file, token, target) {
-    const platform = target.match(/^src\/lib\/(types|base)\/(win32|linux)\//);
+    const platform = target.match(/^src\/lib\/([^/]+)\/(win32|linux)\//);
     if (platform && !file.replace(/^(src|test)\//, '').startsWith('lib/' + platform[1] + '/')) return false;
     const from = owner(file), to = owner(target);
     if (from !== to && target.endsWith('.c')) return false;
@@ -68,12 +78,14 @@ function allowed(file, token, target) {
         if (!target.endsWith('_interface.h')) return dirname(file) === dirname(target);
         return fixtureUsers.get(target.replace(appTest, '$1'))?.test(file.replace(appTest, '$1'));
     }
-    const driver = /^test\/integration\/app-softpc\/((?:win32\/)?\w+)_smoke\.c$/.exec(file);
+    const driver = /^test\/integration\/app-softpc\/(\w+)_smoke\.c$/.exec(file);
     if (driver && hostDrivers.get(target)?.test(driver[1])) return true;
     const service = adapter.exec(target)?.[1];
     if (service) return adapter.exec(file)?.[1] === service ||
         (['src/exe-nxvm/config.c', 'test/app-softpc/product/config_smoke.c'].includes(file) && dependency === 'lib/ini/ini_interface.h') ||
         (file === app + 'product/extensions.c' && dependency === 'emulator/snapshot/snapshot_interface.h');
+    if (!test && file.startsWith(app) && /^(emulator|ibmpc-product|x86-debug)$/.test(to) &&
+        !productContracts.has(dependency)) return false;
     if (adapter.test(file)) {
         if (from === 'lib') return /^src\/lib\/types\/[^/]+_interface\.h$/.test(target);
         return /^src\/(lib\/storage|emulator\/machine)\/[^/]+_interface\.h$/.test(target) ||
@@ -322,6 +334,13 @@ export function checkBoundary({ root, key, files, commands }, release = true) {
         let text = contents.get(file);
         if (text === undefined) {
             text = logicalSource(files.get(file));
+            if (/^src\/app-softpc\/(?:(?:product|machine|compat)\/.*\.[ch]|sb_config_interface\.h)$/.test(file)) {
+                if (/\b(?:fopen|freopen|_wfopen|CreateFile[AW]|lib_c_fopen|lib_win32_wfopen|lib_win32_create_file_[aw])\s*\(/.test(text))
+                    fail('file access bypasses Storage');
+                if (/\/(product|compat)\/[^/]+\.c$/.test(file) &&
+                    /\b(?:kvm_(?:window|console)_destroy|lib_console_broker_destroy)\s*\(/.test(text))
+                    fail('teardown bypasses Emulator presentation');
+            }
             if (/^src\/(emulator|ibmpc-product)\//.test(file)) {
                 const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
                 if (/\b(?:lib_bool\s+(?:keep_mouse_capture_on_unfocus|full_screen)|kvm_types_window_content_policy\s+content_policy|kvm_types_session_selection\s+display)\s*;/.test(code))

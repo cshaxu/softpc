@@ -92,3 +92,44 @@ The first review rejected the changed input list after staging the driver reloca
 | L2 | 0 | 0 | 38.665 | 16.523 |
 
 Small run-2201-9017 passed 234/234 in 20.879 s. Full run-2269-5357 passed 254/254 in 35.278 s. Publication took 0.871 and 0.935 s. Full local supervisor took 18.837 s. Lib Broker took 0.437 s and KVM Broker 1.431 s. VGA SPC486 and SPC386 took 2.866 and 2.833 s. Both scopes used 737e869380ec2286143bcc8824c2e257edfca29b90ff6d93de47871aac6d1a06. Both destinations verified host ba87f0b89290c9b5a0d3ae91c327658b395d08cd6e011814ec9cef5ea2b25be1 and DLL d38d8283f4815036f52581bab96e863a931ff20461426be593bbdad2aed69c38 stamped Dec 31 2026 15:36:36 with configuration and media preserved.
+
+## P6 through P11 shared import
+
+SoftPC b955b968 to the public trees from NXVM 70fbdb6bd7c745eba8939e8bf1d1ac211b80b065, last shared changes 8c2f70f342 and 6753d40ef4. No cross-repository build dependency.
+
+1. Performance. Three private desktop drivers each passed ten launches. Minimum, median and maximum milliseconds were 381/391/410 for Lib Broker, 174/188/211 for KVM Broker and 205/219/223 for KVM frontend. Full delivery measured 628, 313 and 371 ms. No product runtime change. No guarantee against rare host delays.
+2. Complexity. Across changed test C translation units, count one per function plus if, for, while, case, ternary and logical operators after excluding literals, directives and comments. Functions 86 to 84, complexity 236 to 239, peak 17 to 18 in frontend main. Each driver must reject an unsafe launch. The common native check covers the flag, desktop, visibility and exclusive process ownership. Production unchanged.
+3. Ownership. Six packages supply their own naming, symbol and test policies. SoftPC selects the full set. Lib supplies generic traversal. The importing repository owns its own failure probes. The three drivers use one private console object. Job shutdown, locks, timeouts, frame checks and handle accounting remain.
+4. Simplicity. Public diff with rename detection +375/-2302. Integration +45/-21, tools, root and CI +167/-147. No extra backend, executable, cache or thread. Retired duplicate console allocation and removed stale scanner exemptions.
+5. Dependencies. Compared SHA-256 for all 440 working files and Git blob IDs for the staged trees. All twelve directories match. Production C/H and exports unchanged. Both direct native linkage to gdi32 and a Machine source claim on Lib input failed with their intended diagnostics. The initial source probe omitted its required root and source, then ran with both supplied. Local gates check authorized links and reject foreign console consumers. Nine bad launches returned 125 before touching console state.
+6. Correspondence. Old and new registered name sets differ only by 14 checker exercises. Lib removed three manufactured DAG cases and four layout, registration and boundary self-tests. KVM removed two self-tests, Emulator one, Debug and PC Product two negative cases each. Real layout, includes, links, registration, owner, manifest and corpus checks remain. These artificial invalid inputs no longer run daily. No functional registration removed. Standalone in-place MinGW x86 Release built the GNU closure and passed 128/128 in 7.82 s. Both embedded inventories matched it by exact name. Lib 49, KVM 29, Emulator 23, host 5, Debug 11, PC Product 11.
+7. Execution. The initial three-driver and gate run passed 21/22. Two links to retired scripts now target their historical revision. Final runs include all 19 checks, four slots, private desktops, six desktop and two native audio cases in full. Stage measurement follows P5. Hosted CI was not executed locally.
+8. Symmetry. Both brokers and frontend share one explicit launch and ownership contract. The remaining desktop drivers use the existing path. CI builds in place, retaining the five MSVC packages and selecting all six under GNU for the host link options. The independent package selector is explicit. No change to Linux implementations or XP.
+
+| Stage | Small count | Slot s | Wall s | Full count | Slot s | Wall s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Configure and build | 11 | 8.490 | 4.327 | 8 | 4.534 | 3.308 |
+| Inventory, prepare and checks | 19 | 16.816 | 5.364 | 19 | 15.256 | 4.797 |
+| L0 | 128 | 15.887 | 4.398 | 128 | 13.024 | 3.522 |
+| L1 | 73 | 15.465 | 4.022 | 73 | 14.441 | 5.131 |
+| L2 | 0 | 0 | 0 | 20 | 40.826 | 18.036 |
+
+Small run-20080-5214 passed 220/220 in 21.466 s including two modal test compilations and one additional link. Full run-20152-12303 passed 240/240 in 35.036 s. The combined local supervisor took 20.301 s with overlapping L1 and L2. Restart took 18.03 s and package 13.13 s. Two-destination publication took 1.066 and 0.881 s. Times exclude the shared Git handoff. These are single samples.
+
+Input digest 850c4403392bfe280bad69c3aeba7f64c185b9ff9d499172b7cd9cdb19a0027e matched. Final host e318af29588a9b3b52a1da82b77f4c08868554dda1231a8bff6ed0fa97b2afff and DLL e563b1f4a8f177802d58dfdde391a05a6ca424d1ede98b5ad11389472efef8b9 verified at both destinations with fresh timestamps and both INIs and guest media preserved.
+
+## S51 P12 outer adapters
+
+Same P11 package trees and production code. Both runs used four slots, private desktops and all repository self-tests. The 19 checks, 128 shared tests and 93 local tests in the full run matched the previous names exactly. Small omitted only the 20 integration cases.
+
+| Stage | Small slots (s) | Small wall (s) | Full slots (s) | Full wall (s) |
+| --- | ---: | ---: | ---: | ---: |
+| Configure and build | 5.618 | 4.008 | 5.369 | 3.792 |
+| Inventory, prepare and checks | 16.733 | 5.342 | 16.803 | 5.251 |
+| L0 | 14.051 | 3.798 | 15.747 | 4.218 |
+| L1 | 17.024 | 4.412 | 17.025 | 6.137 |
+| L2 | 0 | 0 | 40.371 | 17.319 |
+
+Small run-23643-781 passed 220/220 in 20.859 s. Full run-23711-29890 passed 240/240 in 36.519 s. L1 and L2 overlapped within 19.871 s. Publication took 0.943 and 0.952 s. Full host ad1838e7d887b2b0c91fe8608b69bda34c9de5efa9489de6226307969e698b0a and DLL 34b6cc67e341b7d866b7989a0be50198391cf6994f0e474208bd0188fd2dab63 passed both publication checks.
+
+Review covered eight areas. The three boundary checks used 1.899 slot seconds versus 1.957 before, with no demonstrated end-to-end speedup. Script branch and loop tokens including logical operators fell from 473 to 457 across changed CMake and JS files, a structural proxy only. CI and scripts removed 109 net lines. The outer scanner skips the last layer with no possible outward edge and reads Lib and KVM vocabulary in its existing pass. The compile database resolver owns App permissions, Storage access and teardown, with four extra negatives. Dependency examples exercise the same rule in memory for source and test. CI keeps standalone Lib configuration and runs its manifest and tests inside the shared suites, eliminating the extra MSVC build and test pass. The hosted workflow was reviewed locally only.

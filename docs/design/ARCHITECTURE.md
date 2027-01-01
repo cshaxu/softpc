@@ -374,9 +374,9 @@ only its test interface to authorized outer consumers. KVM uses Lib lifetime
 fault injection and the Broker display fixture. The registration and
 verification tools in `test/lib/support` assemble L0 without the backend,
 firmware or media. On Windows with the MinGW toolchain, configure with
-`cmake -S test/lib/support -B build/shared -G Ninja`, build with
-`cmake --build build/shared` and run `ctest --test-dir build/shared -j4`.
-The standalone runner registers each present package in dependency order.
+`cmake -S test/lib/support -B build/shared -G Ninja "-DLIB_TEST_PACKAGES=lib,kvm,emulator,exe-nxvm,x86-debug,ibmpc-product"`, build with
+`cmake --build build/shared --parallel 4` and run `ctest --test-dir build/shared -j4`.
+The standalone runner defaults to Lib. For full L0 the repository selects all six packages in dependency order and collects their naming and symbol policies.
 Both source and test directories are required for each selected package.
 Package targets declare their dependencies. The importing repository owns
 required package lists, layer selection and full coverage. To test the host alone,
@@ -384,8 +384,7 @@ configure `test/exe-nxvm` in a separate build directory, build the
 `shared-exe-nxvm-tests` target and run CTest there. Use the original source tree
 with separate binary directories and inspect the actual build dependencies.
 
-SoftPC's checked-in `lib/` corpus is the shared-library source of truth. NXVM
-adopts it exactly; no runtime or build dependency crosses repositories.
+The six packages synchronize verbatim between SoftPC and NXVM. Each repository builds its own local copy. The importing test launcher provides an exclusive hidden console on a private desktop for both Broker drivers and the KVM frontend.
 
 `lib/types` defines copied scalar, status and input values and external
 declarations. `lib/base` provides synchronization, clocks and native input

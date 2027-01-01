@@ -8,13 +8,14 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, unlinkSync, wri
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mediaInputs } from '../handoff.mjs';
-import { baseOwner, plan, reconcile, request, selection, selectChecks, layers } from '../coverage.mjs';
+import { plan, reconcile, request, selection, selectChecks, layers } from '../coverage.mjs';
 
 const gates = ['checks/xp_mirror', 'checks/xp_mirror/selftest', 'checks/qualification'];
 assert.deepEqual(selectChecks(gates, ['src/app-softpc/machine/debug.c']), gates.slice(0, 1));
 assert.deepEqual(selectChecks(gates, ['tools/checks/xp_mirror.cmake']), gates.slice(0, 2));
 assert.deepEqual(selectChecks(gates, ['tools/Publish.cmake']), [gates[0], gates[2]]);
-assert.deepEqual(selectChecks(gates, ['CMakeLists.txt']), gates);
+for (const path of ['CMakeLists.txt', 'tools/checks/fixture_check.cmake', 'src/lib/verify_diagnostic.cmake'])
+    assert.deepEqual(selectChecks(gates, [path]), gates);
 for (const path of ['CMakePresets.json', 'tools/coverage.mjs', 'tools/qualify.mjs'])
     assert.deepEqual(selectChecks(gates, [path]), [gates[0], gates[2]]);
 assert.deepEqual(selectChecks(gates, ['cmake/VmBackend.cmake']), [gates[0]]);
@@ -34,12 +35,6 @@ assert.deepEqual(selectChecks(scoped, [], true), templates);
 assert.deepEqual(selectChecks(scoped, ['src/app-softpc/cvidc/new/a.tpl']), templates);
 assert.deepEqual(selectChecks(scoped, ['docs/etc/evidence/softpc/m9-t101-s15-units.tsv']), templates);
 assert.deepEqual(selectChecks(scoped, ['README.md', 'CMakeLists.txt']), scoped);
-
-const layoutTest = 'lib.types-layout-selftest';
-assert.equal(baseOwner(true, [layoutTest]), 'configure');
-assert.equal(baseOwner(true, []), 'configure');
-assert.equal(baseOwner(false, [layoutTest]), layoutTest);
-assert.equal(baseOwner(false, [layoutTest + '-extra']), 'checks/standalone_source_boundary');
 
 assert.throws(() => request('test', 'publish', []));
 assert.throws(() => request('delivery', 'medium', []));

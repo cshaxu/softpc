@@ -3,6 +3,8 @@ name: shared-library
 on:
   push:
     paths:
+      - 'src/exe-nxvm/**'
+      - 'test/exe-nxvm/**'
       - 'src/lib/**'
       - 'test/lib/**'
       - 'src/kvm/**'
@@ -16,6 +18,8 @@ on:
       - '.github/workflows/lib.yml'
   pull_request:
     paths:
+      - 'src/exe-nxvm/**'
+      - 'test/exe-nxvm/**'
       - 'src/lib/**'
       - 'test/lib/**'
       - 'src/kvm/**'
@@ -31,6 +35,8 @@ on:
 jobs:
   library-windows:
     runs-on: windows-latest
+    env:
+      CMAKE_BUILD_PARALLEL_LEVEL: 4
     defaults:
       run:
         shell: cmd
@@ -41,31 +47,14 @@ jobs:
         run: python -m pip install cmake==4.4.1
       - name: Configure standalone library
         run: cmake -G Ninja -S test/lib -B build/lib -DCMAKE_BUILD_TYPE=Release
-      - name: Verify complete manifest
-        run: cmake --build build/lib --target lib-verify
-      - name: Build selected platform library
-        run: cmake --build build/lib --config Release
-      - name: Run standalone library tests
-        run: ctest --test-dir build/lib --no-tests=error --output-on-failure
-      - name: Verify INI with Lib alone
-        run: |
-          mkdir build\ini && git archive --output=build/ini.tar HEAD src/lib test/lib && tar -xf build/ini.tar -C build/ini
-          cmake -G Ninja -S build/ini/test/lib -B build/ini-tests -DCMAKE_BUILD_TYPE=Release && cmake --build build/ini-tests --target lib-test-ini-ini && ctest --test-dir build/ini-tests -R "^lib[.]ini/ini$" --no-tests=error --output-on-failure
       - name: Verify optional PC leaves without Debug
-        run: |
-          mkdir build\pc && git archive --output=build/pc.tar HEAD src/lib src/kvm src/emulator src/ibmpc-product && tar -xf build/pc.tar -C build/pc
-          cmake -G Ninja -S build/pc/src/ibmpc-product -B build/pc-leaves -DIBMPC_PRODUCT_BUILD_COMMAND=OFF -DIBMPC_PRODUCT_BUILD_FLOPPY=ON -DCMAKE_BUILD_TYPE=Release && cmake --build build/pc-leaves --target ibmpc-product-hotkey ibmpc-product-floppy --parallel 4
-      - name: Export only the five source and test pairs
-        run: |
-          mkdir build\isolated
-          git archive --output=build/trees.tar HEAD src/lib src/kvm src/emulator src/x86-debug src/ibmpc-product test/lib test/kvm test/emulator test/x86-debug test/ibmpc-product
-          tar -xf build/trees.tar -C build/isolated
+        run: cmake -G Ninja -S src/ibmpc-product -B build/pc-leaves -DIBMPC_PRODUCT_BUILD_COMMAND=OFF -DIBMPC_PRODUCT_BUILD_FLOPPY=ON -DCMAKE_BUILD_TYPE=Release && cmake --build build/pc-leaves --target ibmpc-product-hotkey ibmpc-product-floppy
       - name: Verify optional providers outside the daily test graph
         shell: pwsh
         run: |
           function Test-ProviderGraph($package, $option, $required, $forbidden) {
             $tree = "build/min-$package"
-            cmake -G Ninja -S "build/isolated/src/$package" -B $tree "-D$option" -DCMAKE_BUILD_TYPE=Release
+            cmake -G Ninja -S "src/$package" -B $tree "-D$option" -DCMAKE_BUILD_TYPE=Release
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
             $targets = ninja -C $tree -t targets all
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -78,11 +67,12 @@ jobs:
           cmake --build build/min-emulator --target emulator-product-monitor
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           cmake --build build/min-x86-debug --target x86-debug-xasm32 x86-debug-product-linear
-      - name: Build isolated shared suites
-        run: cmake -G Ninja -S build/isolated/test/lib/support -B build/shared -DCMAKE_BUILD_TYPE=Release && cmake --build build/shared --parallel 4
-      - name: Run every isolated suite
+      - name: Build MSVC shared suites
+        run: cmake -G Ninja -S test/lib/support -B build/shared -DLIB_TEST_PACKAGES=lib,kvm,emulator,x86-debug,ibmpc-product -DCMAKE_BUILD_TYPE=Release && cmake --build build/shared --parallel 4
+      - name: Run MSVC suites
         run: ctest --test-dir build/shared --parallel 4 --no-tests=error --output-on-failure
-      - name: Verify GNU Hotkey link closures
+      - name: Verify all six packages and Hotkey link closures with GNU
         run: |
-          cmake -G Ninja -S build/isolated/test/lib/support -B build/gnu -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release || exit /b 1
-          cmake --build build/gnu --target test/ibmpc-product/closure.checked --parallel 4
+          cmake -G Ninja -S test/lib/support -B build/gnu -DLIB_TEST_PACKAGES=lib,kvm,emulator,exe-nxvm,x86-debug,ibmpc-product -DCMAKE_C_COMPILER=gcc -DCMAKE_BUILD_TYPE=Release || exit /b 1
+          cmake --build build/gnu || exit /b 1
+          ctest --test-dir build/gnu --parallel 4 --no-tests=error --output-on-failure

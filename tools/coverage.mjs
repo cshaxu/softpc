@@ -31,7 +31,7 @@ const toolTests = new Map([
 export function selectChecks(checks, changes, allTools = false) {
     if (!changes.some(path => /[.]md$/i.test(path)))
         checks = checks.filter(name => name !== 'checks/documentation_links' && name !== 'checks/documentation_governance');
-    if (allTools || changes.some(path => /^(?:CMakeLists\.txt$|tools\/checks\/fixture_check\.cmake$|(?:src|test)\/lib\/(?:support\/)?verify_diagnostic\.cmake$)/.test(path)))
+    if (allTools || changes.some(path => /^(?:CMakeLists\.txt$|tools\/checks\/fixture_check\.cmake$|src\/lib\/verify_diagnostic\.cmake$)/.test(path)))
         return checks;
     return checks.filter(name => !toolTests.has(name) || changes.some(path => toolTests.get(name).test(path)));
 }
@@ -122,12 +122,6 @@ export function plan(tests, scope, names, owners = layers) {
     if (scope === 'small' || scope === 'unit') groups.integration = [];
     if (scope === 'integration') return { ...groups, checks: [], unit: [] };
     return groups;
-}
-
-// The configured Lib provider lists are valid only for this invocation.
-export function baseOwner(configured, shared) {
-    if (configured) return 'configure';
-    return shared.includes('lib.types-layout-selftest') ? 'lib.types-layout-selftest' : 'checks/standalone_source_boundary';
 }
 
 export function reconcile(expected, xml) {

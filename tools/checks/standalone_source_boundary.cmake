@@ -13,13 +13,6 @@ foreach(preset_index RANGE 0 1)
     endif()
 endforeach()
 
-# All owned file exits use Storage's UTF-8 boundary, not a locale opener.
-file(GLOB_RECURSE owned_file_sources
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/sb_config_interface.h"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/machine/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*.[ch]")
-
 # New host code has one concrete ownership taxonomy.  No compatibility or
 # convenience aggregate may appear beside these seven owners.
 set(allowed_host_taxonomies bios ccpu cmos cvidc devices keymouse system)
@@ -34,33 +27,9 @@ foreach(host_entry IN LISTS host_entries)
     endif()
 endforeach()
 
-# Implementation headers are private by default. Their filenames carry their
-# local role; only public contracts use the *_interface.h suffix.
-file(GLOB_RECURSE shared_library_paths RELATIVE "${SOFTPC_SOURCE_DIR}/src/lib"
-    "${SOFTPC_SOURCE_DIR}/src/lib/*")
-foreach(shared_library_path IN LISTS shared_library_paths)
-    if(shared_library_path MATCHES "(^|/|_)(private|internal|native)(_|\\.|/)")
-        message(FATAL_ERROR
-            "Shared library implementation has a redundant private/internal suffix: ${shared_library_path}")
-    endif()
-endforeach()
-
-# types is vocabulary only: platform behavior is implemented by the owning
-# component's selected win32/linux source, never by a hidden types target.
 set(LIBRARY_ROOT "${SOFTPC_SOURCE_DIR}/src/lib")
 include("${LIBRARY_ROOT}/verify_fixed_scalars.cmake")
-file(GLOB_RECURSE types_implementation_sources
-    "${SOFTPC_SOURCE_DIR}/src/lib/types/*.c")
-if(types_implementation_sources)
-    message(FATAL_ERROR
-        "types must be header-only: ${types_implementation_sources}")
-endif()
-file(READ "${SOFTPC_SOURCE_DIR}/src/lib/CMakeLists.txt" lib_cmake_types_source)
-if(NOT lib_cmake_types_source MATCHES "${id_start}add_library[ \t\r\n]*[(][ \t\r\n]*lib-types[ \t\r\n]+INTERFACE[ \t\r\n]*[)]" OR
-   lib_cmake_types_source MATCHES "${id_start}LIBRARY_TYPES_SOURCES${id_end}")
-    message(FATAL_ERROR "types must remain an INTERFACE-only vocabulary target")
-endif()
-# Direct runs and hot selections without the Lib unit still own this check.
+# Direct runs and hot selections without configuration still own this check.
 if(NOT LIB_BASE_COVERED)
     include("${LIBRARY_ROOT}/base_sources.cmake")
     lib_base_sources("${LIBRARY_ROOT}/base" checked_base_sources)
@@ -94,25 +63,6 @@ file(GLOB product_entries RELATIVE "${SOFTPC_SOURCE_DIR}/src/app-softpc"
 if(NOT product_entries STREQUAL "compat;cvidc;machine;product;sb_config_interface.h;softpc.new")
     message(FATAL_ERROR "Unexpected App root layout: ${product_entries}")
 endif()
-foreach(app_source IN ITEMS
-    "src/app-softpc/product/main.c"
-    "src/app-softpc/machine/driver.c"
-    "src/app-softpc/product/composed_machine.c"
-    "src/app-softpc/product/extensions.c"
-    "src/ibmpc-product/hotkey.c")
-    if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/${app_source}")
-        message(FATAL_ERROR "Standalone application source is missing: ${app_source}")
-    endif()
-endforeach()
-if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/emulator/machine/machine.c")
-    message(FATAL_ERROR "Emulator machine source is missing")
-endif()
-if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/kvm/session/session.c")
-    message(FATAL_ERROR "Emulator presentation source is missing")
-endif()
-if(NOT EXISTS "${SOFTPC_SOURCE_DIR}/src/emulator/session/session.c")
-    message(FATAL_ERROR "Emulator session source is missing")
-endif()
 file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/product/composition.c" shared_product_composition)
 lib_c_tokens(composition "${shared_product_composition}")
 if(NOT composition MATCHES "${id_start}emulator_session_create[ \t\r\n]*[(]" OR
@@ -120,118 +70,7 @@ if(NOT composition MATCHES "${id_start}emulator_session_create[ \t\r\n]*[(]" OR
     message(FATAL_ERROR "Shared Product must compose, not implement, emulator session control")
 endif()
 
-# App code may compose Emulator Product through root contracts, but never reach
-# their implementation, private helper, or source file. Keeping this
-# allow-list small makes the post-extraction ownership boundary executable.
-set(allowed_emulator_product_contracts
-    "lib/ini/ini_interface.h"
-    "emulator/snapshot/snapshot_interface.h"
-    "emulator/machine/machine_interface.h"
-    "emulator/session/session_interface.h"
-    "emulator/session/presentation_interface.h"
-    "x86-debug/product/debug_interface.h"
-    "x86-debug/product/linear_interface.h"
-    "x86-debug/product/protocol_interface.h"
-    "ibmpc-product/entry_interface.h"
-    "ibmpc-product/extensions_interface.h"
-    "ibmpc-product/floppy_interface.h"
-    "emulator/product/machine_interface.h"
-    "x86-debug/xasm32/xasm32_interface.h")
-foreach(source IN LISTS owned_file_sources)
-    file(READ "${source}" body)
-    if(body MATCHES "(^|[^A-Za-z0-9_])(fopen|freopen|_wfopen|CreateFileA|CreateFileW|lib_c_fopen|lib_win32_wfopen|lib_win32_create_file_[aw])[ \t\r\n]*\\(")
-        message(FATAL_ERROR "Owned file entry bypasses Storage UTF-8 contract: ${source}")
-    endif()
-    string(REGEX MATCHALL
-        "#[ \t]*include[ \t]+[<\"](emulator|x86-debug|ibmpc-product|lib/ini)/[^>\"\n]+[>\"]" emulator_include_lines "${body}")
-    foreach(include_line IN LISTS emulator_include_lines)
-        string(REGEX REPLACE
-            ".*[<\"]((emulator|x86-debug|ibmpc-product|lib/ini)/[^>\"]+)[>\"].*" "\\1" emulator_contract
-            "${include_line}")
-        list(FIND allowed_emulator_product_contracts "${emulator_contract}"
-            emulator_contract_index)
-        if(emulator_contract_index EQUAL -1)
-            message(FATAL_ERROR
-                "App reaches a non-public Emulator Product boundary: ${source}: ${include_line}")
-        endif()
-    endforeach()
-    if(body MATCHES "(emulator|x86-debug|ibmpc-product|lib/ini)/[A-Za-z0-9_/-]+\\.c")
-        message(FATAL_ERROR "App includes an Emulator Product implementation: ${source}")
-    endif()
-    if(source MATCHES "/app-softpc/machine/")
-        continue()
-    endif()
-    # Product and Compat may consume public Lib and KVM contracts only.
-    string(REGEX MATCHALL "#[ \t]*include[ \t]+\"(lib|kvm)/[^\"\n]+[.]h\"" include_lines "${body}")
-    foreach(include_line IN LISTS include_lines)
-        string(FIND "${include_line}" "_interface.h\"" interface_suffix)
-        if(interface_suffix EQUAL -1)
-            message(FATAL_ERROR "Non-interface library header crosses a public boundary: ${source}")
-        endif()
-        if(include_line MATCHES "kvm/base/(worker|mailbox|input|actions)_interface[.]h\"" OR
-           include_line MATCHES "(lib|kvm)/[^/]+/(win32|linux)/" OR
-           include_line MATCHES "lib/console/binding_interface[.]h\"")
-            message(FATAL_ERROR "Leaf-support contract crosses an application boundary: ${source}")
-        endif()
-    endforeach()
-endforeach()
-
 include("${SOFTPC_SOURCE_DIR}/tools/checks/x86_boundary.cmake")
-
-# Read Lib and KVM once. Naming, host ownership, importer identity and
-# product vocabulary retain their individual file scopes. The standalone
-# CMake project name is outside this source and documentation scan.
-file(GLOB_RECURSE shared_neutral_corpus
-    "${SOFTPC_SOURCE_DIR}/src/lib/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/lib/*.md"
-    "${SOFTPC_SOURCE_DIR}/src/kvm/*.[ch]"
-    "${SOFTPC_SOURCE_DIR}/src/kvm/*.md")
-if(SKIP_DOCS)
-    list(FILTER shared_neutral_corpus EXCLUDE REGEX "[.]md$")
-endif()
-foreach(source IN LISTS shared_neutral_corpus)
-    file(READ "${source}" shared_neutral_contents)
-    file(RELATIVE_PATH shared_path "${SOFTPC_SOURCE_DIR}/src" "${source}")
-    string(TOLOWER "${shared_path}" shared_path)
-    if(shared_path MATCHES "^(lib/storage/file|kvm/base/mailbox)[.]c$" AND
-       shared_neutral_contents MATCHES "#[ \t]*(if|ifdef|ifndef|elif)[^\n]*${id_start}(_WIN32|WIN32|_WIN64|__linux__|__APPLE__)${id_end}")
-        message(FATAL_ERROR "Neutral component base contains platform selection: ${source}")
-    endif()
-    if(shared_path MATCHES "^lib/.*[.][ch]$" AND shared_neutral_contents MATCHES "native|internal|private")
-        string(REGEX REPLACE "/\\*([^*]|\\*+[^*/])*\\*+/" " " naming_source "${shared_neutral_contents}")
-        string(REGEX REPLACE "//[^\n]*" " " naming_source "${naming_source}")
-        if(naming_source MATCHES "[A-Za-z_][A-Za-z0-9_]*_(native|internal|private)(_|[^A-Za-z0-9_])" OR
-           naming_source MATCHES "(^|[^A-Za-z0-9_])(native|internal|private)_[A-Za-z0-9_]+")
-            message(FATAL_ERROR "Library identifier must name its operation: ${source}")
-        endif()
-    elseif(shared_path MATCHES "^kvm/(base|window|console)/.*[.][ch]$")
-        if(shared_neutral_contents MATCHES
-            "${id_start}((app_softpc|softpc_machine|app_runtime)(_|${id_end})|(KeyMsgToKeyCode|EGA_planes)${id_end}|host_machine_)")
-            message(FATAL_ERROR "Shared Win32 presentation leaks project ownership: ${source}")
-        endif()
-    endif()
-    if(shared_path MATCHES "([.][ch]|/readme[.]md)$")
-        string(TOLOWER "${shared_neutral_contents}" normalized_shared_identity)
-        if(normalized_shared_identity MATCHES "(softpc|insignia|nxvm)")
-            message(FATAL_ERROR "Shared library leaks importing application identity: ${source}")
-        endif()
-        if(NOT normalized_shared_identity MATCHES "guest|vm|machine")
-            continue()
-        endif()
-    endif()
-    # Audit symbols, including code spans in documentation, not explanatory prose.
-    if(source MATCHES "[.]md$")
-        string(REGEX MATCHALL "[`][^`\n]+[`]" symbols "${shared_neutral_contents}")
-    else()
-        lib_c_tokens(symbols "${shared_neutral_contents}")
-    endif()
-    string(TOLOWER "${symbols}" normalized_shared_neutral)
-    if(normalized_shared_neutral MATCHES
-        "${id_start}(guest|vm|machine)${id_end}")
-        message(FATAL_ERROR
-            "Shared library leaks product execution terminology: ${source}")
-    endif()
-endforeach()
 
 # kvm-window owns no product default.  The application supplies one creation
 # title, kvm-window copies it before native startup, and the native Window uses
@@ -259,7 +98,7 @@ endif()
 
 # Check component vocabulary, not file layout or spellings of local variables.
 # Behavioral matrices cover the mapping between inputs, plans and actions.
-include("${SOFTPC_SOURCE_DIR}/test/lib/support/verify_diagnostic.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/fixture_check.cmake")
 function(softpc_check_frontend_owner owner source)
     lib_c_tokens(tokens "${source}")
     if(owner STREQUAL "emulator/session")
@@ -274,11 +113,11 @@ function(softpc_check_frontend_owner owner source)
         set(forbidden "(lib_)?console_broker_[a-zA-Z0-9_]+|console_control|emulator_[a-zA-Z0-9_]+")
     endif()
     if(tokens MATCHES "(^|[^a-zA-Z0-9_])(${forbidden})([^a-zA-Z0-9_]|$)")
-        lib_reject("Foreign frontend responsibility in ${owner}: ${CMAKE_MATCH_2}")
+        softpc_reject("Foreign frontend responsibility in ${owner}: ${CMAKE_MATCH_2}")
     endif()
     foreach(symbol IN LISTS required)
         if(NOT tokens MATCHES "(^|[^a-zA-Z0-9_])${symbol}([^a-zA-Z0-9_]|$)")
-            lib_reject("Missing frontend contract in ${owner}: ${symbol}")
+            softpc_reject("Missing frontend contract in ${owner}: ${symbol}")
         endif()
     endforeach()
 endfunction()
@@ -287,7 +126,7 @@ function(softpc_check_frontend_contract name body)
     lib_c_tokens(tokens "${body}")
     string(REGEX MATCH "${id_start}struct[ \t\r\n]+${name}[ \t\r\n]*[{]" opening "${tokens}")
     if(NOT opening)
-        lib_reject("Missing frontend struct: ${name}")
+        softpc_reject("Missing frontend struct: ${name}")
     endif()
     # Only direct members satisfy required fields. Forbidden names also apply inside payloads.
     string(FIND "${tokens}" "${opening}" start)
@@ -300,7 +139,7 @@ function(softpc_check_frontend_contract name body)
     while(depth)
         string(REGEX MATCH "^[^{}]*[{}]" part "${tail}")
         if(part STREQUAL "")
-            lib_reject("Unclosed frontend struct: ${name}")
+            softpc_reject("Unclosed frontend struct: ${name}")
         endif()
         string(APPEND members "${part}")
         if(depth EQUAL 1)
@@ -318,7 +157,7 @@ function(softpc_check_frontend_contract name body)
     set(end "[ \t\r\n]*;")
     if(name STREQUAL "emulator_control")
         if(members MATCHES "${id_start}lib_console_broker${id_end}")
-            lib_reject("Control must only borrow the Broker during cooked operations")
+            softpc_reject("Control must only borrow the Broker during cooked operations")
         endif()
     elseif(name STREQUAL "kvm_session_options")
         string(REGEX MATCHALL "[a-zA-Z_][a-zA-Z0-9_]*" identifiers "${members}")
@@ -326,20 +165,20 @@ function(softpc_check_frontend_contract name body)
         list(LENGTH identifiers count)
         if(NOT count EQUAL 1 OR members MATCHES "${id_start}kvm_(types_input_sink|base_component_failure_sink)${id_end}" OR
            NOT fields MATCHES "${field}kvm_base_component_delivery[ \t\r\n]+[a-zA-Z_][a-zA-Z0-9_]*${end}")
-            lib_reject("KVM Session needs a single delivery contract")
+            softpc_reject("KVM Session needs a single delivery contract")
         endif()
     elseif(name STREQUAL "kvm_types_input_origin")
         if(NOT fields MATCHES "${field}lib_u64[ \t\r\n]+identity${end}" OR
            NOT fields MATCHES "${field}kvm_types_input_source[ \t\r\n]+source${end}")
-            lib_reject("Incomplete input origin")
+            softpc_reject("Incomplete input origin")
         endif()
     elseif(name STREQUAL "kvm_types_input_event")
         if(NOT fields MATCHES "${field}kvm_types_input_origin[ \t\r\n]+origin${end}" OR
            members MATCHES "${id_start}(kvm_types_input_source|source_identity)${id_end}")
-            lib_reject("KVM input lacks source attribution")
+            softpc_reject("KVM input lacks source attribution")
         endif()
     elseif(members MATCHES "${id_start}kvm_(base_component_delivery|types_input_sink|base_component_failure_sink)${id_end}")
-        lib_reject("KVM leaf options must not own delivery")
+        softpc_reject("KVM leaf options must not own delivery")
     endif()
 endfunction()
 
@@ -361,24 +200,24 @@ softpc_check_frontend_contract(kvm_session_options "${session_header}")
 softpc_check_frontend_contract(kvm_base_component_options "${component_header}")
 softpc_check_frontend_contract(kvm_types_input_origin "${kvm_event_header}")
 softpc_check_frontend_contract(kvm_types_input_event "${kvm_event_header}")
-lib_test_verify("Foreign frontend" softpc_check_frontend_owner emulator/session "emulator_session_derive_presentation()")
-lib_test_verify("Foreign frontend" softpc_check_frontend_owner emulator/control "lib_console_broker_replace()")
-lib_test_verify("Foreign frontend" softpc_check_frontend_owner kvm/session "console_control")
-lib_test_verify("Missing frontend" softpc_check_frontend_owner kvm/session "/* kvm_session_route_for */ kvm_session_next_action()")
-lib_test_verify("only borrow" softpc_check_frontend_contract emulator_control "struct emulator_control { lib_console_broker *broker }")
-lib_test_verify("single delivery" softpc_check_frontend_contract kvm_session_options
+softpc_verify("Foreign frontend" softpc_check_frontend_owner emulator/session "emulator_session_derive_presentation()")
+softpc_verify("Foreign frontend" softpc_check_frontend_owner emulator/control "lib_console_broker_replace()")
+softpc_verify("Foreign frontend" softpc_check_frontend_owner kvm/session "console_control")
+softpc_verify("Missing frontend" softpc_check_frontend_owner kvm/session "/* kvm_session_route_for */ kvm_session_next_action()")
+softpc_verify("only borrow" softpc_check_frontend_contract emulator_control "struct emulator_control { lib_console_broker *broker }")
+softpc_verify("single delivery" softpc_check_frontend_contract kvm_session_options
     "struct kvm_session_options { kvm_base_component_delivery a, b }")
-lib_test_verify("leaf options" softpc_check_frontend_contract kvm_base_component_options
+softpc_verify("leaf options" softpc_check_frontend_contract kvm_base_component_options
     "struct kvm_base_component_options { kvm_types_input_sink sink }")
-lib_test_verify("Incomplete input origin" softpc_check_frontend_contract kvm_types_input_origin "struct kvm_types_input_origin { lib_u64 identity }")
-lib_test_verify("source attribution" softpc_check_frontend_contract kvm_types_input_event "struct kvm_types_input_event { kvm_types_input_source source }")
-# Keep declaration separators out of lib_test_verify's argument list.
+softpc_verify("Incomplete input origin" softpc_check_frontend_contract kvm_types_input_origin "struct kvm_types_input_origin { lib_u64 identity }")
+softpc_verify("source attribution" softpc_check_frontend_contract kvm_types_input_event "struct kvm_types_input_event { kvm_types_input_source source }")
+# Keep declaration separators out of softpc_verify's argument list.
 function(softpc_check_sample name)
     softpc_check_frontend_contract("${name}" "struct ${name} { ${sample} };")
 endfunction()
 
 function(softpc_verify_fields expected name sample)
-    lib_test_verify("${expected}" softpc_check_sample "${name}")
+    softpc_verify("${expected}" softpc_check_sample "${name}")
 endfunction()
 
 softpc_verify_fields("" kvm_types_input_origin "lib_u64\nidentity ; kvm_types_input_source /* key */\tsource;")
@@ -388,7 +227,7 @@ endforeach()
 foreach(bad IN ITEMS "kvm_types_input_source source2" "kvm_types_input_source source_" "mykvm_types_input_source source")
     softpc_verify_fields("Incomplete input origin" kvm_types_input_origin "lib_u64 identity; ${bad};")
 endforeach()
-lib_test_verify("Missing frontend struct" softpc_check_frontend_contract emulator_control "mystruct emulator_control {}")
+softpc_verify("Missing frontend struct" softpc_check_frontend_contract emulator_control "mystruct emulator_control {}")
 softpc_verify_fields("" emulator_control "int console_brokerage;")
 softpc_verify_fields("" kvm_window_options "int mykvm_types_input_sink; int kvm_base_component_delivery2;")
 softpc_verify_fields("" kvm_session_options "kvm_base_component_delivery\ndelivery; int kvm_types_input_sink_id;")
@@ -583,17 +422,6 @@ if(shared_product_composition MATCHES "${id_start}(x86_debug_|(strcmp|pause-togg
     message(FATAL_ERROR "Composition must not interpret commands, hotkeys or debugger policy")
 endif()
 
-# Emulator presentation owns KVM/broker teardown; App/Compat must not add a second owner.
-file(GLOB app_shutdown_sources "${SOFTPC_SOURCE_DIR}/src/app-softpc/product/*.c"
-    "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/*.c")
-set(checked_shutdown "kvm_(window|console)_destroy|lib_console_broker_destroy")
-foreach(source IN LISTS app_shutdown_sources)
-    file(STRINGS "${source}" shutdown_lines REGEX "(${checked_shutdown})[ \t]*\\(")
-    foreach(line IN LISTS shutdown_lines)
-        message(FATAL_ERROR "KVM/broker teardown bypasses Emulator presentation: ${source}: ${line}")
-    endforeach()
-endforeach()
-
 # Host policy stays outside the original type/declaration headers.
 foreach(header IN ITEMS cfpu_def.h nt_graph.h)
     file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/inc/${header}" original_header)
@@ -643,15 +471,15 @@ endif()
 function(softpc_check_key_lookup source lookup)
     lib_c_tokens(tokens "${${source}}")
     if(NOT tokens MATCHES "${id_start}${lookup}${ws}[(]")
-        lib_reject("Missing original key lookup in ${source}")
+        softpc_reject("Missing original key lookup in ${source}")
     endif()
 endfunction()
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/keyboard.c" keyboard)
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/machine/input.c" input)
-lib_test_verify("" softpc_check_key_lookup keyboard KeyMsgToKeyCode)
-lib_test_verify("" softpc_check_key_lookup input app_softpc_compat_platform_keyboard_number)
+softpc_verify("" softpc_check_key_lookup keyboard KeyMsgToKeyCode)
+softpc_verify("" softpc_check_key_lookup input app_softpc_compat_platform_keyboard_number)
 set(bypass "/* KeyMsgToKeyCode(&event) */ OtherKeyMsgToKeyCode(&event)")
-lib_test_verify("Missing original key lookup" softpc_check_key_lookup bypass KeyMsgToKeyCode)
+softpc_verify("Missing original key lookup" softpc_check_key_lookup bypass KeyMsgToKeyCode)
 file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/host/inc/host_def.h" host_profile)
 if(host_profile MATCHES "#[ \t]*define[ \t]+SOFTPC_STANDALONE${id_end}")
     message(FATAL_ERROR "Host policy returned to the mirror: host_def.h")

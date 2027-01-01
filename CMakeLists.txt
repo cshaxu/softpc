@@ -62,6 +62,8 @@ enable_testing()
 add_subdirectory(src/emulator)
 add_subdirectory(src/x86-debug)
 add_subdirectory(src/ibmpc-product)
+include(test/lib/support/policies.cmake)
+lib_test_policies(lib kvm emulator exe-nxvm x86-debug ibmpc-product)
 add_subdirectory(test/lib)
 add_subdirectory(test/kvm)
 add_subdirectory(test/emulator)
@@ -737,7 +739,6 @@ add_test(NAME "checks/documentation_governance/selftest"
     COMMAND "${CMAKE_COMMAND}" -DSELF_TEST=ON
         "-DSELF_TEST_ROOT=${CMAKE_BINARY_DIR}/documentation-governance-selftest" -P
         "${CMAKE_SOURCE_DIR}/tools/Verify-DocumentationGovernance.cmake")
-# lib.manifest owns Lib integrity. standalone_source_boundary checks path naming.
 add_test(NAME "checks/xp_mirror"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P
         "${CMAKE_SOURCE_DIR}/tools/checks/xp_mirror.cmake")
@@ -750,8 +751,7 @@ add_test(NAME "checks/inward_component_boundaries"
         "${CMAKE_SOURCE_DIR}/tools/checks/inward_component_boundaries.cmake")
 set_tests_properties("checks/inward_component_boundaries" PROPERTIES LABELS "checks")
 add_test(NAME "checks/inward_component_boundaries/selftest"
-    COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}"
-        "-DSELF_TEST_ROOT=${CMAKE_BINARY_DIR}/inward-component-boundaries-selftest" -P
+    COMMAND "${CMAKE_COMMAND}" -P
         "${CMAKE_SOURCE_DIR}/tools/checks/inward_component_boundaries_selftest.cmake")
 set_tests_properties("checks/inward_component_boundaries/selftest" PROPERTIES LABELS "checks")
 
@@ -1013,11 +1013,11 @@ function(softpc_host_test name resource lock)
     string(REPLACE "_" "-" stem "${name}")
     set(target integration-app-softpc-test-${stem}-smoke)
     set(case integration/app-softpc/${name}_smoke)
-    if(name STREQUAL "lib_console_broker_display")
+    add_executable(${target} test/${case}.c)
+    if(resource STREQUAL "console")
+        set(resource desktop)
         set(console_arg --private-console)
-        add_executable(${target} test/integration/app-softpc/win32/${name}_smoke.c)
-    else()
-        add_executable(${target} test/${case}.c)
+        target_link_libraries(${target} PRIVATE integration-app-softpc-test-private-console)
     endif()
     target_link_libraries(${target} PRIVATE ${ARGN})
     softpc_host_test_options(${target})
@@ -1030,15 +1030,18 @@ function(softpc_host_test name resource lock)
     set_tests_properties(${case} PROPERTIES LABELS "${resource}" RESOURCE_LOCK "${lock}" TIMEOUT 30)
 endfunction()
 
+add_library(integration-app-softpc-test-private-console OBJECT test/integration/app-softpc/win32/private_console.c)
+softpc_host_test_options(integration-app-softpc-test-private-console)
+target_link_libraries(integration-app-softpc-test-private-console PRIVATE lib-types)
 add_library(integration-app-softpc-test-broker-display OBJECT
     test/lib/console-broker/display.c test/lib/console/win32/display.c)
 softpc_host_test_options(integration-app-softpc-test-broker-display)
 target_link_libraries(integration-app-softpc-test-broker-display PRIVATE lib-console)
-softpc_host_test(lib_console_broker_display desktop native_desktop
+softpc_host_test(lib_console_broker_display console native_desktop
     integration-app-softpc-test-broker-display lib-console)
-softpc_host_test(kvm_console_broker_display desktop native_desktop
+softpc_host_test(kvm_console_broker_display console native_desktop
     integration-app-softpc-test-broker-display lib-console-broker kvm-console)
-softpc_host_test(kvm_frontend desktop native_desktop kvm-session lib-console-broker)
+softpc_host_test(kvm_frontend console native_desktop kvm-session lib-console-broker)
 softpc_host_test(kvm_window_modal desktop native_desktop kvm-window)
 softpc_host_test(kvm_window_retirement desktop native_desktop kvm-window)
 lib_window_test_fixture(integration-app-softpc-test-kvm-frontend-smoke desktop)
@@ -1070,6 +1073,10 @@ set_tests_properties("integration/app-softpc/package_smoke" PROPERTIES
     WORKING_DIRECTORY "${SOFTPC_OUTPUT_DIRECTORY}")
 
 set(SOFTPC_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
+get_target_property(types_kind lib-types TYPE)
+if(NOT types_kind STREQUAL "INTERFACE_LIBRARY")
+    message(FATAL_ERROR "lib-types must remain an interface target")
+endif()
 include(tools/checks/build_ownership.cmake)
 add_custom_target(build-integration-tests)
 set(REPOSITORY_TEST_WORK "${CMAKE_BINARY_DIR}/test-work")

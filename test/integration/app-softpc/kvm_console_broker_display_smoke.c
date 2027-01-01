@@ -1,3 +1,4 @@
+#include "private_console_interface.h"
 #include "lib/types/test_interface.h"
 #include "kvm/console/console_interface.h"
 #include "../../lib/console-broker/display_interface.h"
@@ -17,8 +18,9 @@ static lib_bool integration_app_softpc_test_restore_input(void *context, const k
 static void integration_app_softpc_test_restore_failure(void *context, lib_u64 source, lib_status status)
 { (void)context; (void)source; (void)status; lib_test_assert(0); }
 
-int main(void)
+int main(int argc, char **argv)
 {
+    if (!integration_app_softpc_test_private_console(argc, argv)) return 125;
     lib_console *cooked;
     kvm_console *console;
     kvm_base_frame_exchange *frames;

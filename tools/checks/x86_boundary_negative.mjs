@@ -44,8 +44,9 @@ try {
     write('test/integration/app-softpc/display.c', '#include <kvm/base/publisher_interface.h>');
     write('test/lib/window/desktop_interface.h', '');
     write('test/lib/console-broker/display_interface.h', '');
-    write('test/integration/app-softpc/win32/lib_console_broker_display_smoke.c',
-        '#include "../../../lib/console-broker/display_interface.h"');
+    write('test/integration/app-softpc/private_console_interface.h', '');
+    write('test/integration/app-softpc/lib_console_broker_display_smoke.c',
+        '#include "../../lib/console-broker/display_interface.h"\n#include "private_console_interface.h"');
     write('test/integration/app-softpc/kvm_frontend_smoke.c',
         '#include "../../lib/window/desktop_interface.h"\n#include "kvm/session/session_interface.h"');
     write('src/app-softpc/compat/device.h', '/* private */\n');
@@ -111,6 +112,10 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
     // Exercise disk discovery above, then mutate inputs in memory and run every check.
     fixture = readBoundary(root, databasePath);
     const suffix = '#ifdef _WIN32\n#define EXE_NXVM_TEST_SUFFIX ".dll"\n#endif\n';
+    reject('src/app-softpc/product/probe.c', '#include <emulator/session/unlisted_interface.h>');
+    reject('src/app-softpc/product/probe.c', '#include <lib/storage/win32/file_interface.h>');
+    reject('src/app-softpc/compat/probe.c', 'fopen /* direct */ ("a", "r");', /bypasses Storage/);
+    reject('src/app-softpc/product/probe.c', 'lib_console_broker_destroy\n(b);', /teardown bypasses/);
     reject('test/exe-nxvm/config.c', suffix + 'Sleep(1);', /native operation Sleep/);
     reject('test/exe-nxvm/probe.c', suffix, /native operation _WIN32/);
     write('test/exe-nxvm/config.c', suffix);
@@ -120,6 +125,8 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
     reject('test/exe-nxvm/probe.c', '#include "x86-debug/product/debug_interface.h"', /debug_interface/);
     reject('test/exe-nxvm/probe.c', '#include "ibmpc-product/entry_interface.h"', /entry_interface/);
     write('src/lib/base/sync.h', 'void lib_base_signal(void);');
+    reject('test/integration/app-softpc/kvm_window_modal_smoke.c',
+        '#include "private_console_interface.h"', /private_console_interface/);
     reject('test/integration/app-softpc/win32/kvm_console_broker_display_smoke.c',
         '#include "../../../lib/console-broker/display_interface.h"', /display_interface/);
     reject('test/integration/app-softpc/kvm_window_retirement_smoke.c',

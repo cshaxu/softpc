@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { handoff, inputRoots, mediaInputs } from './handoff.mjs';
-import { baseOwner, plan, reconcile, request, selection, selectChecks, layers } from './coverage.mjs';
+import { plan, reconcile, request, selection, selectChecks, layers } from './coverage.mjs';
 import { buildTimestamp } from './checks/build_timestamp.mjs';
 import { publishTests, loadTests } from './test_package.mjs';
 import { prepare, queue, verifyStarts } from './test_queue.mjs';
@@ -145,8 +145,6 @@ async function suite(name, directory, selected) {
     const args = ['--test-dir', directory, '--tests-from-file', path('.txt'),
         '-j', String(buildPreset.jobs), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
     const options = { windowsHide: true, maxBuffer: 32 << 20 };
-    options.env = { ...process.env, LIB_TEST_CONFIGURED_ROOT: name === 'L0' && report.baseOwner === 'configure'
-        ? resolve('src/lib').replaceAll('\\', '/') : '' };
     const { stdout: output } = await execute('ctest.exe', args, options).catch(error => {
         writeFileSync(path('.log'), error.stdout || error.message);
         throw error;
@@ -167,15 +165,11 @@ async function tests(groups, published, raw) {
     const checks = raw.filter(t => groups.checks.includes(t.name)).map(t => ({
         name: t.name, command: [...t.command], props: Object.fromEntries(t.properties.map(p => [p.name, p.value]))
     }));
-    report.baseOwner = baseOwner('configure' in report.seconds, shared);
     if (checks.length) {
         const boundary = checks.find(t => t.name === 'checks/standalone_source_boundary');
-        if (report.baseOwner !== boundary.name) boundary.command.splice(1, 0, '-DLIB_BASE_COVERED=ON');
-        if (!groups.checks.includes('checks/documentation_links')) {
-            for (const check of checks)
-                if (check === boundary || check.name === 'checks/inward_component_boundaries')
-                    check.command.splice(1, 0, '-DSKIP_DOCS=ON');
-        }
+        if ('configure' in report.seconds) boundary.command.splice(1, 0, '-DLIB_BASE_COVERED=ON');
+        if (!groups.checks.includes('checks/documentation_links'))
+            checks.find(t => t.name === 'checks/inward_component_boundaries').command.splice(1, 0, '-DSKIP_DOCS=ON');
     }
     assert.equal(shared.length + app.size, groups.unit.length + groups.integration.length, 'Incomplete plan');
     write('queue.json', jobs.map(({ name, level }) => ({ name, level })));

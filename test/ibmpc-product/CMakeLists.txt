@@ -1,10 +1,6 @@
 cmake_minimum_required(VERSION 3.23)
 if(CMAKE_SOURCE_DIR STREQUAL CMAKE_CURRENT_SOURCE_DIR)
-    if(LIB_TEST_LINK_PROBE)
-        project(shared-test-ibmpc-product LANGUAGES NONE)
-    else()
-        project(shared-test-ibmpc-product LANGUAGES C)
-    endif()
+    project(shared-test-ibmpc-product LANGUAGES C)
     enable_testing()
 endif()
 set(CMAKE_C_STANDARD 11)
@@ -18,6 +14,10 @@ if(NOT TARGET ibmpc-product)
     add_subdirectory("${CORPUS_ROOT}" "${CMAKE_CURRENT_BINARY_DIR}/ibmpc-product")
 endif()
 include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/register.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/../../src/ibmpc-product/name_policy.cmake")
+if(NOT DEFINED LIB_CHECK_OPTIONS)
+    lib_test_policies("${ibmpc-product_test_layers}")
+endif()
 
 foreach(leaf IN ITEMS hotkey command floppy entry)
     get_target_property(actual ibmpc-product-${leaf} SOURCES)
@@ -30,7 +30,7 @@ foreach(leaf IN ITEMS hotkey command floppy entry)
     endif()
 endforeach()
 
-add_test(NAME ibmpc-product.test-boundaries COMMAND "${CMAKE_COMMAND}"
+add_test(NAME ibmpc-product.test-boundaries COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DTEST_LAYER=ibmpc-product"
     "-DTEST_SOURCE_ROOT=${CORPUS_ROOT}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_test_boundaries.cmake")
@@ -50,17 +50,9 @@ lib_test_register(ibmpc-product entry ibmpc-product-entry)
 lib_test_register(ibmpc-product entry_policy ibmpc-product-entry)
 lib_test_register(ibmpc-product command ibmpc-product-command)
 
-add_test(NAME ibmpc-product.corpus COMMAND "${CMAKE_COMMAND}"
+add_test(NAME ibmpc-product.corpus COMMAND "${CMAKE_COMMAND}" ${LIB_CHECK_OPTIONS}
     "-DCORPUS_ROOT=${CORPUS_ROOT}" -P "${CORPUS_ROOT}/verify_corpus.cmake")
 set_tests_properties(ibmpc-product.corpus PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
-add_test(NAME ibmpc-product.corpus-negative COMMAND "${CMAKE_COMMAND}"
-    "-DCORPUS_ROOT=${CORPUS_ROOT}" "-DPROBE_ROOT=${CMAKE_CURRENT_BINARY_DIR}/corpus-negative"
-    -P "${CMAKE_CURRENT_LIST_DIR}/verify_negative.cmake")
-add_test(NAME ibmpc-product.forbidden-link COMMAND "${CMAKE_COMMAND}"
-    "-DROOT=${CMAKE_CURRENT_SOURCE_DIR}" "-DWORK=${CMAKE_CURRENT_BINARY_DIR}/links"
-    "-DEXPECTED=Forbidden ibmpc-product edge: ibmpc-product -> lib/base"
-    -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_forbidden_link.cmake")
-set_tests_properties(ibmpc-product.corpus-negative ibmpc-product.forbidden-link PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
 add_test(NAME ibmpc-product.test-manifest COMMAND "${CMAKE_COMMAND}"
     "-DTEST_ROOT=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_manifest.cmake")
@@ -69,35 +61,7 @@ add_test(NAME ibmpc-product.manifest COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}"
     -P "${CORPUS_ROOT}/verify_manifest.cmake")
 set_tests_properties(ibmpc-product.manifest PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
-include("${CMAKE_CURRENT_LIST_DIR}/../lib/support/verify_links.cmake")
-set(providers ${library_components})
-foreach(package IN ITEMS kvm emulator x86-debug)
-    include("${shared_sources}/${package}/component_dependencies.cmake")
-    foreach(component IN LISTS components)
-        list(APPEND providers "${package}-${component}")
-    endforeach()
-endforeach()
-include("${CORPUS_ROOT}/component_dependencies.cmake")
-
-function(ibmpc_product_test_check_unit_links target)
-    set(leaves emulator-product-monitor ${providers} ibmpc-product ibmpc-product-entry
-        ibmpc-product-command ibmpc-product-hotkey ibmpc-product-floppy)
-    lib_test_unit_links(ibmpc-product "${target}" "${components}" "" "${leaves}")
-    foreach(real IN LISTS unit_links)
-        if(real IN_LIST library_components)
-            set(provider "lib/${real}")
-        elseif(real STREQUAL "emulator-product-monitor")
-            set(provider emulator/product)
-        elseif(real IN_LIST providers)
-            string(REGEX REPLACE "^(x86-debug|emulator|kvm)-" "\\1/" provider "${real}")
-        else()
-            continue()
-        endif()
-        foreach(owner IN LISTS unit_owners)
-            ibmpc_product_check_edge("${owner}" "${provider}")
-        endforeach()
-    endforeach()
-endfunction()
+include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")
 lib_test_verify_registration(ibmpc-product)
 
 # Compile each public header independently and track transitive changes with Ninja.

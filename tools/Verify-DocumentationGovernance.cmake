@@ -1,8 +1,8 @@
 # Repository-local documentation and active-task governance gate.
 
-include("${CMAKE_CURRENT_LIST_DIR}/../src/lib/verify_diagnostic.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/checks/fixture_check.cmake")
 function(softpc_fail message_text)
-    lib_reject("Documentation governance: ${message_text}")
+    softpc_reject("Documentation governance: ${message_text}")
 endfunction()
 
 function(softpc_require_file root relative_path)
@@ -347,11 +347,10 @@ function(softpc_expect_fixture SOFTPC_SOURCE_DIR expected_success)
     if(expected_success)
         set(expected "")
     endif()
-    lib_test_verify("${expected}" softpc_validate_repository "${SOFTPC_SOURCE_DIR}")
+    softpc_verify("${expected}" softpc_validate_repository "${SOFTPC_SOURCE_DIR}")
 endfunction()
 
 if(SELF_TEST)
-    include("${CMAKE_CURRENT_LIST_DIR}/../test/lib/support/verify_diagnostic.cmake")
     if(NOT DEFINED SELF_TEST_ROOT)
         softpc_fail("SELF_TEST_ROOT is required for verifier self-tests")
     endif()
@@ -431,7 +430,7 @@ if(SELF_TEST)
     softpc_expect_fixture("${SELF_TEST_ROOT}/approved-reopen" TRUE)
     string(REPLACE "same S1." "same S10." wrong_step "${reopen_packet}")
     softpc_write_fixture("${SELF_TEST_ROOT}/wrong-step" "${wrong_step}" "${queue}" "${todo}")
-    lib_test_verify("must continue with the next S identifier" softpc_validate_repository "${SELF_TEST_ROOT}/wrong-step")
+    softpc_verify("must continue with the next S identifier" softpc_validate_repository "${SELF_TEST_ROOT}/wrong-step")
     string(REGEX REPLACE "## M9 T1 S2 Packet.*" "" waiting_state "${continuation_packet}")
     string(REPLACE "M9 T1 S2 is active."
         "No implementation subtask is active.\nOpen task awaiting owner: T1."
