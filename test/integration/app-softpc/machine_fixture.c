@@ -6,7 +6,7 @@ lib_bool integration_app_softpc_test_machine_fixture_create(app_softpc_machine *
     emulator_machine_driver driver;
     if (out_test == NULL) return LIB_FALSE;
     *out_test = (integration_app_softpc_test_machine_fixture) { 0 };
-    if (app_softpc_machine_vm_driver_create(&out_test->driver, machine) != LIB_STATUS_OK)
+    if (app_softpc_machine_vm_driver_create(machine, &out_test->driver) != LIB_STATUS_OK)
         return LIB_FALSE;
     app_softpc_machine_vm_driver_describe(out_test->driver, &driver);
     if (kvm_base_publisher_initialize(&out_test->publisher) == LIB_STATUS_OK) {

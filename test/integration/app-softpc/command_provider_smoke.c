@@ -944,7 +944,7 @@ int main(void)
     assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET, &events.stopped) == LIB_STATUS_OK);
     app_softpc_test_write_idle_sector(path);
     assert(app_softpc_machine_create(&options, &product) == APP_SOFTPC_MACHINE_OK);
-    assert(app_softpc_machine_vm_driver_create(&adapter, product) == LIB_STATUS_OK);
+    assert(app_softpc_machine_vm_driver_create(product, &adapter) == LIB_STATUS_OK);
     app_softpc_machine_vm_driver_describe(adapter, &driver);
     integration_app_softpc_test_observed_product = product;
     assert(lib_base_sync_event_create(LIB_BASE_SYNC_EVENT_AUTO_RESET,

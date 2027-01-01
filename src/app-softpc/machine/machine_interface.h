@@ -17,7 +17,7 @@ typedef enum app_softpc_machine_result {
 } app_softpc_machine_result;
 
 app_softpc_machine_result app_softpc_machine_create(const app_softpc_machine_options *options,
-    app_softpc_machine **machine_out);
+    app_softpc_machine **out_machine);
 app_softpc_machine_result app_softpc_machine_reset(app_softpc_machine *machine);
 lib_u32 app_softpc_machine_memory_bytes(const app_softpc_machine *machine);
 /* Run continuously until the existing lifecycle requests an outer exit. */

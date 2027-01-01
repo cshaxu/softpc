@@ -31,16 +31,16 @@ int app_softpc_machine_presentation_take_text_dirty(const app_softpc_machine *ma
  * first two bytes, followed by the original renderer's padding.  The caller
  * must not mutate the surface or retain it after machine destruction. */
 lib_status app_softpc_machine_presentation_text(const app_softpc_machine *machine,
-    const void **cells_out, lib_u32 *columns_out, lib_u32 *rows_out,
-    lib_u32 *stride_out, lib_u32 *cell_bytes_out, lib_bool *available);
+    const void **out_cells, lib_u32 *out_columns, lib_u32 *out_rows,
+    lib_u32 *out_stride, lib_u32 *out_cell_bytes, lib_bool *out_available);
 
 /* The original VGA attribute controller may select a second character map
    through attribute bit 3.  Presentation consumers need both loaded maps;
    they must not substitute a host font for either one. Each glyph occupies
    its original 32-byte slot, with unused rows zeroed. */
 int app_softpc_machine_presentation_fonts(const app_softpc_machine *machine,
-    lib_u8 primary[256u * 32u], lib_u8 secondary[256u * 32u],
-    lib_u32 *height_out, lib_u32 *attribute_select_out);
+    lib_u8 out_primary[256u * 32u], lib_u8 out_secondary[256u * 32u],
+    lib_u32 *out_height, lib_u32 *out_attribute_select);
 
 /* Paused-executor debugger preflight; no partial write on invalid ranges. */
 lib_status app_softpc_machine_debug_memory(void *context, lib_u32 address,

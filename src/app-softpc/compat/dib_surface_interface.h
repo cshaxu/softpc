@@ -17,8 +17,8 @@ int app_softpc_compat_standalone_dib_init(void);
 int softpc_standalone_text_prepare(unsigned long columns, unsigned long rows);
 /* Surface queries require all output addresses. They report whether the
  * painter has installed backing storage. */
-int app_softpc_compat_standalone_dib_surface(const void **bits_out, const void **info_out,
-    unsigned long *width_out, unsigned long *height_out);
+int app_softpc_compat_standalone_dib_surface(const void **out_bits, const void **out_info,
+    unsigned long *out_width, unsigned long *out_height);
 /* Bind the DIB allocated by original nt_graph::CreateSpcDIB to standalone
  * pixel storage.  The original header remains the painter contract; a
  * separate 8-bit indexed header is published to the frontend. Indexed writers

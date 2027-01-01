@@ -793,7 +793,7 @@ static void app_softpc_machine_test_verify_driver_geometry(app_softpc_machine *m
     kvm_types_window_frame_storage *frame = lib_allocate_zero(1u, sizeof(*frame));
     unsigned index;
     assert(frame != NULL);
-    assert(app_softpc_machine_vm_driver_create(&adapter, machine) == LIB_STATUS_OK);
+    assert(app_softpc_machine_vm_driver_create(machine, &adapter) == LIB_STATUS_OK);
     app_softpc_machine_vm_driver_describe(adapter, &driver);
     for (index = 0; index < sizeof(modes) / sizeof(modes[0]); ++index) {
         const lib_u8 *bits;

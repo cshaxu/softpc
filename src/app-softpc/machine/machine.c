@@ -23,7 +23,6 @@ extern void gfi_init(void);
 extern void *Gdp;
 extern void *setup_global_data_ptr(void);
 extern void setup_vga_globals(void);
-extern void app_softpc_compat_ccpu_install_video_vector(void);
 extern void reset(void);
 extern void (*ica_clear_int_func)(unsigned long adapter, unsigned long line);
 extern int soft_reset;
@@ -83,11 +82,11 @@ static int app_softpc_machine_probe_floppy(const char *path, lib_storage_medium_
 }
 
 app_softpc_machine_result app_softpc_machine_create(const app_softpc_machine_options *options,
-    app_softpc_machine **machine_out)
+    app_softpc_machine **out_machine)
 {
     app_softpc_machine *machine;
-    if (machine_out != NULL) *machine_out = NULL;
-    if (options == NULL || machine_out == NULL ||
+    if (out_machine != NULL) *out_machine = NULL;
+    if (options == NULL || out_machine == NULL ||
         options->floppy_mode > LIB_STORAGE_MEDIUM_OVERLAY ||
         options->hard_disk_mode > LIB_STORAGE_MEDIUM_OVERLAY)
         return APP_SOFTPC_MACHINE_INVALID_ARGUMENT;
@@ -108,7 +107,7 @@ app_softpc_machine_result app_softpc_machine_create(const app_softpc_machine_opt
         lib_release(machine);
         return APP_SOFTPC_MACHINE_IO_ERROR;
     }
-    *machine_out = machine;
+    *out_machine = machine;
     return APP_SOFTPC_MACHINE_OK;
 }
 
@@ -347,35 +346,36 @@ int app_softpc_machine_presentation_take_text_dirty(const app_softpc_machine *ma
 }
 
 lib_status app_softpc_machine_presentation_text(const app_softpc_machine *machine,
-    const void **cells_out, lib_u32 *columns_out, lib_u32 *rows_out,
-    lib_u32 *stride_out, lib_u32 *cell_bytes_out, lib_bool *available)
+    const void **out_cells, lib_u32 *out_columns, lib_u32 *out_rows,
+    lib_u32 *out_stride, lib_u32 *out_cell_bytes, lib_bool *out_available)
 {
     unsigned long columns;
     unsigned long rows;
     unsigned long stride;
     unsigned long cell_bytes;
     unsigned long visible_columns, visible_rows;
-    *available = LIB_FALSE;
+    *out_available = LIB_FALSE;
     if (!machine->reset || !app_softpc_compat_platform_presentation_text_extent(
             &visible_columns, &visible_rows)) return LIB_STATUS_OK;
-    if (!app_softpc_compat_standalone_text_surface(cells_out,
+    if (!app_softpc_compat_standalone_text_surface(out_cells,
             &columns, &rows, &stride, &cell_bytes)) return LIB_STATUS_NO_MEMORY;
     /* A newly selected geometry is not a frame until its painter wrote it. */
     if (columns != visible_columns || rows != visible_rows) return LIB_STATUS_OK;
-    *columns_out = (lib_u32)columns;
-    *rows_out = (lib_u32)rows;
-    *stride_out = (lib_u32)stride;
-    *cell_bytes_out = (lib_u32)cell_bytes;
-    *available = LIB_TRUE;
+    *out_columns = (lib_u32)columns;
+    *out_rows = (lib_u32)rows;
+    *out_stride = (lib_u32)stride;
+    *out_cell_bytes = (lib_u32)cell_bytes;
+    *out_available = LIB_TRUE;
     return LIB_STATUS_OK;
 }
 
 int app_softpc_machine_presentation_fonts(const app_softpc_machine *machine,
-    lib_u8 primary[256u * 32u], lib_u8 secondary[256u * 32u],
-    lib_u32 *height_out, lib_u32 *attribute_select_out)
+    lib_u8 out_primary[256u * 32u], lib_u8 out_secondary[256u * 32u],
+    lib_u32 *out_height, lib_u32 *out_attribute_select)
 {
     return machine->reset &&
-        app_softpc_compat_platform_presentation_fonts(primary, secondary, height_out, attribute_select_out);
+        app_softpc_compat_platform_presentation_fonts(out_primary, out_secondary,
+            out_height, out_attribute_select);
 }
 
 app_softpc_machine_result app_softpc_machine_destroy(app_softpc_machine *machine)

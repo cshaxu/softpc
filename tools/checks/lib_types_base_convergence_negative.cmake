@@ -1,7 +1,7 @@
 include("${CMAKE_CURRENT_LIST_DIR}/lib_types_base_convergence.cmake")
 
 set(app src/app-softpc/product/probe.c)
-softpc_verify("" softpc_check_convergence "${app}" "#include \"lib/types/scalar_interface.h\"\nlib_u32 n")
+softpc_verify("" softpc_check_convergence "${app}" "#include \"lib/types/scalar_interface.h\"\nlib_u32 n /* lib_atomic_load */")
 set(bypass "#include <string.h>\nstrlen(\"x\")")
 softpc_verify("direct standard header" softpc_check_convergence "${app}" "${bypass}")
 softpc_verify("" softpc_check_convergence src/app-softpc/softpc.new/legacy.c "${bypass}")

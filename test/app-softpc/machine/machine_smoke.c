@@ -710,7 +710,7 @@ static void app_softpc_machine_test_debug_requests(app_softpc_machine *machine)
         {sizeof(request), 0, 0}, {sizeof(request), sizeof(result) - 1u, 0},
         {sizeof(request), sizeof(result), X86_DEBUG_BYTES + 1u}
     };
-    assert(app_softpc_machine_vm_driver_create(&adapter, machine) == LIB_STATUS_OK);
+    assert(app_softpc_machine_vm_driver_create(machine, &adapter) == LIB_STATUS_OK);
     app_softpc_machine_vm_driver_describe(adapter, &driver);
     for (lib_size i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
         request.bytes = invalid[i].bytes;

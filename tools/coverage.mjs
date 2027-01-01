@@ -25,8 +25,8 @@ const toolTests = new Map([
     ['checks/documentation_governance/selftest', /^tools\/Verify-DocumentationGovernance\./],
     ['checks/build_ownership_negative', /^(?:tools\/layers\.txt|(?:tools|test\/integration)\/.*\.cmake|src\/lib\/verify_system_links\.)/],
     ['checks/x86_boundary_negative', /^tools\/checks\/(?:x86_boundary[_.]|app_bindings\.txt$)/],
-    ['checks/inward_component_boundaries/selftest', /^tools\/(?:layers\.txt$|checks\/inward_component_(?:boundaries[_.]|frontend\.))/],
-    ['checks/lib_types_base_convergence_negative', /^(?:tools\/checks\/(?:lib_types_base_convergence[_.]|standalone_source_boundary\.)|src\/lib\/verify_vocabulary\.)/],
+    ['checks/inward_component_boundaries/selftest', /^(?:tools\/(?:layers\.txt$|checks\/inward_component_(?:boundaries[_.]|frontend\.))|src\/lib\/verify_fixed_scalars\.cmake$)/],
+    ['checks/lib_types_base_convergence_negative', /^(?:tools\/checks\/(?:lib_types_base_convergence[_.]|standalone_source_boundary\.)|src\/lib\/verify_(?:vocabulary|fixed_scalars)\.cmake$)/],
     ['checks/xp_mirror/selftest', /^tools\/checks\/xp_mirror[_.]/]
 ]);
 

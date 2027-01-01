@@ -19,8 +19,8 @@ void app_softpc_compat_copy_palette(lib_u32 *out_palette, lib_size count);
 
 void app_softpc_compat_standalone_text_release(void);
 int app_softpc_compat_standalone_text_take_dirty(void);
-int app_softpc_compat_standalone_text_surface(const void **cells_out,
-    unsigned long *columns_out, unsigned long *rows_out,
-    unsigned long *stride_out, unsigned long *cell_bytes_out);
+int app_softpc_compat_standalone_text_surface(const void **out_cells,
+    unsigned long *out_columns, unsigned long *out_rows,
+    unsigned long *out_stride, unsigned long *out_cell_bytes);
 
 #endif

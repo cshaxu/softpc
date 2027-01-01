@@ -7,8 +7,8 @@
 /* Internal non-owning wrapper for serialized low-level tests; production
  * acquires machine/audio ownership only through app_softpc_machine_vm_create.
  * Both arguments are required. The caller owns the live machine. */
-lib_status app_softpc_machine_vm_driver_create(app_softpc_machine_vm_driver **out_driver,
-    app_softpc_machine *machine);
+lib_status app_softpc_machine_vm_driver_create(app_softpc_machine *machine,
+    app_softpc_machine_vm_driver **out_driver);
 void app_softpc_machine_vm_driver_destroy(app_softpc_machine_vm_driver *driver);
 
 #endif

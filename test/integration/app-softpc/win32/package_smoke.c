@@ -121,10 +121,10 @@ static int integration_app_softpc_win32_test_package_read_viewport(HANDLE output
     return 1;
 }
 
-static int integration_app_softpc_win32_test_package_screen_contains(HANDLE output, const char *needle)
+static int integration_app_softpc_win32_test_package_screen_contains(const char *needle)
 {
     int succeeded;
-    if (output == INVALID_HANDLE_VALUE || needle == NULL) return 0;
+    HANDLE output;
     /* Reopen the active buffer, not a saved cooked-history handle. */
     output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
         FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0u, NULL);
@@ -199,12 +199,12 @@ static void integration_app_softpc_win32_test_package_report_last_screen(void)
     }
 }
 
-static int integration_app_softpc_win32_test_package_wait_for_text(HANDLE output, const char *needle,
+static int integration_app_softpc_win32_test_package_wait_for_text(const char *needle,
     DWORD timeout_ms)
 {
     lib_u64 deadline = app_softpc_test_clock_milliseconds() + timeout_ms;
     do {
-        if (integration_app_softpc_win32_test_package_screen_contains(output, needle)) return 1;
+        if (integration_app_softpc_win32_test_package_screen_contains(needle)) return 1;
         app_softpc_test_sleep_milliseconds(20u);
     } while (app_softpc_test_clock_milliseconds() < deadline);
     return 0;
@@ -398,35 +398,35 @@ static int integration_app_softpc_win32_test_package_debug_execution(HANDLE inpu
         integration_app_softpc_win32_test_package_wait_debug_prompt(output) &&
         integration_app_softpc_win32_test_package_send_text(input, "e 0:500 fa 90 90 90 90 eb fe\r") &&
         integration_app_softpc_win32_test_package_send_text(input, "g 0:500 0:501\r") &&
-        integration_app_softpc_win32_test_package_wait_for_text(output, "IP=0501", 5000u) &&
+        integration_app_softpc_win32_test_package_wait_for_text("IP=0501", 5000u) &&
         integration_app_softpc_win32_test_package_send_text(input, "t 2\r") &&
-        integration_app_softpc_win32_test_package_wait_for_text(output, "IP=0503", 5000u) &&
+        integration_app_softpc_win32_test_package_wait_for_text("IP=0503", 5000u) &&
         integration_app_softpc_win32_test_package_send_text(input, "xw e 504\r") &&
         integration_app_softpc_win32_test_package_send_text(input, "g\r") &&
-        integration_app_softpc_win32_test_package_wait_for_text(output, "Watch-execute hit: Lin=00000504", 5000u) &&
+        integration_app_softpc_win32_test_package_wait_for_text("Watch-execute hit: Lin=00000504", 5000u) &&
         integration_app_softpc_win32_test_package_send_text(input, "xw u\r") &&
-        integration_app_softpc_win32_test_package_wait_for_text(output, "All watch points removed.", 5000u) &&
+        integration_app_softpc_win32_test_package_wait_for_text("All watch points removed.", 5000u) &&
         integration_app_softpc_win32_test_package_send_text(input, "q\r");
 }
 
-static int integration_app_softpc_win32_test_package_window_reload(DWORD pid, HANDLE input, HANDLE output)
+static int integration_app_softpc_win32_test_package_window_reload(DWORD pid, HANDLE input)
 {
     return integration_app_softpc_win32_test_package_send_text(input, "save ui-test.spcs\r") &&
-        integration_app_softpc_win32_test_package_wait_for_text(output, "Machine saved and paused.", 15000u) &&
+        integration_app_softpc_win32_test_package_wait_for_text("Machine saved and paused.", 15000u) &&
         integration_app_softpc_win32_test_package_send_text(input, "reset\r") &&
-        integration_app_softpc_win32_test_package_wait_for_text(output, "Machine reset and paused.", 5000u) &&
+        integration_app_softpc_win32_test_package_wait_for_text("Machine reset and paused.", 5000u) &&
         integration_app_softpc_win32_test_package_wait_window(pid, "Paused") &&
         integration_app_softpc_win32_test_package_send_text(input, "stop\r") &&
         integration_app_softpc_win32_test_package_wait_window(pid, NULL) &&
         integration_app_softpc_win32_test_package_send_text(input, "load ui-test.spcs\r") &&
-        integration_app_softpc_win32_test_package_wait_for_text(output, "Machine loaded and paused.", 15000u) &&
+        integration_app_softpc_win32_test_package_wait_for_text("Machine loaded and paused.", 15000u) &&
         integration_app_softpc_win32_test_package_send_text(input, "resume\r") &&
         integration_app_softpc_win32_test_package_wait_window(pid, "Running") &&
         integration_app_softpc_win32_test_package_send_text(input, "pause\r") &&
         integration_app_softpc_win32_test_package_wait_window(pid, "Paused");
 }
 
-static int integration_app_softpc_win32_test_package_switch_views(DWORD pid, HANDLE input, HANDLE output)
+static int integration_app_softpc_win32_test_package_switch_views(DWORD pid, HANDLE input)
 {
     MONITORINFO monitor = { sizeof(monitor) };
     if (!integration_app_softpc_win32_test_package_select_window(pid, input)) return 0;
@@ -453,17 +453,17 @@ static int integration_app_softpc_win32_test_package_switch_views(DWORD pid, HAN
 static int integration_app_softpc_win32_test_package_window_restart(PROCESS_INFORMATION *process, HANDLE input, HANDLE output)
 {
     DWORD pid = process->dwProcessId;
-    if (!integration_app_softpc_win32_test_package_switch_views(pid, input, output)) return 0;
+    if (!integration_app_softpc_win32_test_package_switch_views(pid, input)) return 0;
     if (!integration_app_softpc_win32_test_package_send_text(input, "pause\r") ||
-        !integration_app_softpc_win32_test_package_wait_for_text(output, "Machine paused.", 5000u) ||
+        !integration_app_softpc_win32_test_package_wait_for_text("Machine paused.", 5000u) ||
         !integration_app_softpc_win32_test_package_wait_window(pid, "Paused")) return 0;
-    if (!integration_app_softpc_win32_test_package_window_reload(pid, input, output)) return 0;
+    if (!integration_app_softpc_win32_test_package_window_reload(pid, input)) return 0;
     if (!integration_app_softpc_win32_test_package_debug_execution(input, output)) return 0;
     if (!integration_app_softpc_win32_test_package_send_text(input, "stop\r") ||
-        !integration_app_softpc_win32_test_package_wait_for_text(output, "Machine stopped.", 5000u) ||
+        !integration_app_softpc_win32_test_package_wait_for_text("Machine stopped.", 5000u) ||
         !integration_app_softpc_win32_test_package_wait_window(pid, NULL)) return 0;
     if (!integration_app_softpc_win32_test_package_send_text(input, "start\r") ||
-        !integration_app_softpc_win32_test_package_wait_for_text(output, "Machine started.", 10000u) ||
+        !integration_app_softpc_win32_test_package_wait_for_text("Machine started.", 10000u) ||
         !integration_app_softpc_win32_test_package_wait_window(pid, "Running")) return 0;
     /* A fresh monitor command proves input has been rearmed after restart. */
     return integration_app_softpc_win32_test_package_send_text(input, "pause\r") &&
@@ -513,9 +513,9 @@ static int integration_app_softpc_win32_test_start_monitor(PROCESS_INFORMATION *
     if (!integration_app_softpc_win32_test_package_send_text(input, "debug\r") ||
         !integration_app_softpc_win32_test_package_wait_debug_prompt(output) ||
         !integration_app_softpc_win32_test_package_send_text(input, "r\r") ||
-        !integration_app_softpc_win32_test_package_wait_for_text(output, "Machine must be paused", 5000u) ||
+        !integration_app_softpc_win32_test_package_wait_for_text("Machine must be paused", 5000u) ||
         !integration_app_softpc_win32_test_package_send_text(input, "?\r") ||
-        !integration_app_softpc_win32_test_package_wait_for_text(output, "debug32", 5000u) ||
+        !integration_app_softpc_win32_test_package_wait_for_text("debug32", 5000u) ||
         !integration_app_softpc_win32_test_package_send_text(input, "q\r") ||
         !integration_app_softpc_win32_test_package_wait_monitor_prompt(output, process->hProcess, 5000u)) return 17;
     /* Exercise the first raw takeover in a compact child Console. */
@@ -545,7 +545,7 @@ static int integration_app_softpc_win32_test_restart_console(PROCESS_INFORMATION
        the former VM Console was still Current. */
     if (!integration_app_softpc_win32_test_package_wait_monitor_prompt(output, process->hProcess, 5000u)) return 7;
     if (!integration_app_softpc_win32_test_package_send_text(input, "stop\r")) return 8;
-    if (!integration_app_softpc_win32_test_package_wait_for_text(output, "Machine stopped.", 5000u)) return 9;
+    if (!integration_app_softpc_win32_test_package_wait_for_text("Machine stopped.", 5000u)) return 9;
     /* The monitor may have resized since the compact first boot. Fit the
        viewport inside both buffers before restoring the debugger grid. */
     CONSOLE_SCREEN_BUFFER_INFO info;
@@ -569,32 +569,11 @@ static int integration_app_softpc_win32_test_restart_console(PROCESS_INFORMATION
 }
 
 static int integration_app_softpc_win32_test_verify_package_monitor_restart(PROCESS_INFORMATION *process,
-    int *out_stage, DWORD *out_error)
+    DWORD *out_error)
 {
-    HANDLE input = INVALID_HANDLE_VALUE;
-    HANDLE output = INVALID_HANDLE_VALUE;
-    lib_u64 deadline;
-    int stage = 0;
+    HANDLE input, output;
+    int stage;
 
-    DWORD attach_error = ERROR_SUCCESS;
-    (void)FreeConsole();
-    deadline = app_softpc_test_clock_milliseconds() + 5000u;
-    do {
-        if (AttachConsole(process->dwProcessId)) { attach_error = ERROR_SUCCESS; break; }
-        attach_error = GetLastError();
-        if (WaitForSingleObject(process->hProcess, 0u) == WAIT_OBJECT_0)
-            break;
-        app_softpc_test_sleep_milliseconds(20u);
-    } while (app_softpc_test_clock_milliseconds() < deadline);
-    if (GetConsoleCP() == 0u) {
-        *out_error = GetLastError();
-        fprintf(stderr, "console attach pid=%lu error=%lu wait=%lu\n", process->dwProcessId,
-            attach_error, WaitForSingleObject(process->hProcess, 0u));
-        stage = 1;
-        goto done;
-    }
-    /* Hide only our Console, not the child's first KVM ShowWindow call. */
-    ShowWindow(GetConsoleWindow(), SW_HIDE);
     input = CreateFileA("CONIN$", GENERIC_READ | GENERIC_WRITE,
         FILE_SHARE_READ | FILE_SHARE_WRITE, NULL, OPEN_EXISTING, 0u, NULL);
     output = CreateFileA("CONOUT$", GENERIC_READ | GENERIC_WRITE,
@@ -605,20 +584,15 @@ static int integration_app_softpc_win32_test_verify_package_monitor_restart(PROC
     stage = integration_app_softpc_win32_test_prepare_console(output);
     if (!stage) stage = integration_app_softpc_win32_test_start_monitor(process, input, output);
     if (!stage) stage = integration_app_softpc_win32_test_restart_console(process, input, output);
-    if (!stage) {
-        if (!integration_app_softpc_win32_test_package_window_restart(process, input, output)) stage = 16;
-        remove(SOFTPC_PACKAGE_DIRECTORY "/ui-test.spcs");
-    }
+    if (!stage && !integration_app_softpc_win32_test_package_window_restart(process, input, output)) stage = 16;
 done:
-    *out_stage = stage;
     if (stage) {
-        if (stage != 1) *out_error = GetLastError();
+        *out_error = GetLastError();
         (void)integration_app_softpc_win32_test_package_read_buffer();
     }
     if (input != INVALID_HANDLE_VALUE) CloseHandle(input);
     if (output != INVALID_HANDLE_VALUE) CloseHandle(output);
-    (void)FreeConsole();
-    return stage == 0;
+    return stage;
 }
 
 int main(void)
@@ -627,23 +601,29 @@ int main(void)
     PROCESS_INFORMATION process = { 0 };
     DWORD wait_result;
     DWORD error = ERROR_SUCCESS;
-    int stage = 0;
+    int stage;
 
     if (!integration_app_softpc_win32_test_verify_fixed_ini()) {
         fputs("softpc-package-smoke: invalid fixed package configuration\n", stderr);
         return 1;
     }
-    /* NULL command line is intentional: the package has no CLI surface. */
-    /* STARTF_USESHOWWINDOW/SW_HIDE would also hide the first KVM Window.
-       The attached test hides only its own Console instead. */
+    /* Give the child our private console from the outset. STARTF_USESHOWWINDOW
+       would also hide the first KVM Window. The package has no CLI surface. */
+    (void)FreeConsole();
+    if (!AllocConsole()) {
+        fprintf(stderr, "softpc-package-smoke: AllocConsole failed: %lu\n", GetLastError());
+        return 1;
+    }
+    ShowWindow(GetConsoleWindow(), SW_HIDE);
     if (!CreateProcessA(SOFTPC_PACKAGE_EXECUTABLE, NULL, NULL, NULL, FALSE,
-            CREATE_NEW_CONSOLE, NULL, SOFTPC_PACKAGE_DIRECTORY, &startup,
+            0u, NULL, SOFTPC_PACKAGE_DIRECTORY, &startup,
             &process)) {
         fprintf(stderr, "softpc-package-smoke: CreateProcess failed: %lu\n",
             (unsigned long)GetLastError());
         return 1;
     }
-    if (!integration_app_softpc_win32_test_verify_package_monitor_restart(&process, &stage, &error)) {
+    stage = integration_app_softpc_win32_test_verify_package_monitor_restart(&process, &error);
+    if (stage) {
         DWORD child_exit = STILL_ACTIVE;
         (void)GetExitCodeProcess(process.hProcess, &child_exit);
         fprintf(stderr, "softpc-package-smoke: configured monitor pause-stop-start route failed (stage=%d error=%lu)\n",
@@ -651,15 +631,11 @@ int main(void)
         fprintf(stderr, "softpc-package-smoke: child exit=0x%08lx (0x00000103 means still running)\n",
             (unsigned long)child_exit);
         integration_app_softpc_win32_test_package_report_last_screen();
-        TerminateProcess(process.hProcess, 1u);
-        (void)WaitForSingleObject(process.hProcess, 5000u);
-        CloseHandle(process.hThread);
-        CloseHandle(process.hProcess);
-        return 1;
     }
-    TerminateProcess(process.hProcess, 0u);
+    TerminateProcess(process.hProcess, stage ? 1u : 0u);
     wait_result = WaitForSingleObject(process.hProcess, 5000u);
     CloseHandle(process.hThread);
     CloseHandle(process.hProcess);
-    return wait_result == WAIT_OBJECT_0 ? 0 : 1;
+    if (!stage || stage == 16) remove(SOFTPC_PACKAGE_DIRECTORY "/ui-test.spcs");
+    return !stage && wait_result == WAIT_OBJECT_0 ? 0 : 1;
 }

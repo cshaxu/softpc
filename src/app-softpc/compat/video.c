@@ -57,8 +57,8 @@ lib_u8 app_softpc_compat_platform_text_underline(lib_u8 attribute)
         (attribute & UL_ATTR_MASK) == UL_ATTR;
 }
 
-int app_softpc_compat_platform_presentation_text_extent(unsigned long *columns_out,
-    unsigned long *rows_out)
+int app_softpc_compat_platform_presentation_text_extent(unsigned long *out_columns,
+    unsigned long *out_rows)
 {
     extern int now_width, now_height;
     if (get_display_disabled() || get_mode_change_required() ||
@@ -67,27 +67,27 @@ int app_softpc_compat_platform_presentation_text_extent(unsigned long *columns_o
     /* textResize commits these dimensions for the selected text painter.
        Live controller registers may already describe the next graphics mode
        while the renderer still presents the preceding text surface. */
-    *columns_out = (unsigned long)now_width;
-    *rows_out = (unsigned long)now_height;
+    *out_columns = (unsigned long)now_width;
+    *out_rows = (unsigned long)now_height;
     return 1;
 }
 
-int app_softpc_compat_platform_presentation_fonts(lib_u8 *primary, lib_u8 *secondary,
-                                       lib_u32 *height_out, lib_u32 *attribute_select_out)
+int app_softpc_compat_platform_presentation_fonts(lib_u8 *out_primary, lib_u8 *out_secondary,
+                                       lib_u32 *out_height, lib_u32 *out_attribute_select)
 {
     static const unsigned long font_offsets[8] = {
         0u, 0x4000u, 0x8000u, 0xc000u, 0x2000u, 0x6000u, 0xa000u, 0xe000u};
     unsigned long height;
     unsigned long character, bank;
-    lib_u8 *fonts[] = {primary, secondary};
+    lib_u8 *fonts[] = {out_primary, out_secondary};
     unsigned long indices[2];
 
     if (EGA_planes == NULL) return 0;
     height = get_char_height();
     indices[0] = get_prim_font_index() & 7u;
     indices[1] = get_sec_font_index() & 7u;
-    *height_out = height;
-    *attribute_select_out = get_attrib_font_select() ? 1u : 0u;
+    *out_height = height;
+    *out_attribute_select = get_attrib_font_select() ? 1u : 0u;
     /* Preserve unsupported metadata for the receiving frame validator. No
        glyph may be copied beyond the fixed destination bank. Zero means the
        existing default height, not an unsupported font. */
@@ -105,7 +105,7 @@ int app_softpc_compat_platform_presentation_fonts(lib_u8 *primary, lib_u8 *secon
             }
         }
     }
-    if (banks == 1u) lib_memory_copy(secondary, primary, 256u * FONT_MAX_HEIGHT);
+    if (banks == 1u) lib_memory_copy(out_secondary, out_primary, 256u * FONT_MAX_HEIGHT);
     return 1;
 }
 

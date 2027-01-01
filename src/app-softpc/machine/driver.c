@@ -90,7 +90,7 @@ lib_status app_softpc_machine_vm_create(const app_softpc_machine_options *option
     }
     status = app_softpc_compat_platform_audio_start();
     if (status == LIB_STATUS_OK)
-        status = app_softpc_machine_vm_driver_create(out_driver, machine);
+        status = app_softpc_machine_vm_driver_create(machine, out_driver);
     if (status == LIB_STATUS_OK) return status;
     if (app_softpc_compat_platform_audio_shutdown() != LIB_STATUS_OK)
         return LIB_STATUS_IO_ERROR;
@@ -410,8 +410,8 @@ static lib_status app_softpc_machine_vm_driver_write_state(void *opaque,
     return LIB_STATUS_OK;
 }
 
-lib_status app_softpc_machine_vm_driver_create(app_softpc_machine_vm_driver **out_driver,
-    app_softpc_machine *machine)
+lib_status app_softpc_machine_vm_driver_create(app_softpc_machine *machine,
+    app_softpc_machine_vm_driver **out_driver)
 {
     app_softpc_machine_vm_driver *driver;
     *out_driver = NULL;

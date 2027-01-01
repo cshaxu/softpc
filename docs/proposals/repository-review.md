@@ -17,4 +17,22 @@ The baseline inventory has 1,193 tracked paths under src (854), test (283), tool
 7. Execution. Invoking selectChecks with only src/lib/verify_fixed_scalars.cmake selected neither the inward selftest nor convergence negatives. The former consumes lib_c_tokens directly and the latter reaches it via verify_vocabulary. Cover the dependency especially for inward comment and identifier probes. Include an unrelated-change exclusion. Real positive scans still run. No evidence justifies merging publication, rollback or handoff checks across mutation boundaries.
 8. Regularity. Four App headers use 17 output names ending in _out across machine.h, machine_interface.h, surface_interface.h and dib_surface_interface.h. Align project-owned names with out_ and move the driver creation output after its input in driver_interface.h and callers. Preserve external signatures and avoid mirror changes.
 
-Recommended order is test diagnostics, targeted selector coverage, then App interface consistency and incidental cleanup. Keep the [existing deferred items](../states/TODO.md) separate. No implementation authorized.
+Recommended order is test diagnostics, targeted selector coverage, then App interface consistency and incidental cleanup. Keep the [existing deferred items](../states/TODO.md) separate. P1 was read-only.
+
+## P2 through P6 delivery
+
+Owner approved these corrections except PCM. Scope reverts to frozen after this delivery.
+
+- P2. On a private desktop, 24 real package starts all returned error 6 before successful attachment at 312–516 ms. Holding the primary thread for 5.3 s twice left the process live at the old deadline with wait 258 and error 6. Continuing the isolated probe succeeded at 5.812 and 5.657 s. The original complete driver reproduced stage 1 with that delay. This isolates a test deadline before console availability. S53 did not record enough to identify why the two historical starts stalled.
+- The driver now allocates its private console first. The normal console child inherits it without any attach loop, process startup flags or product changes. Hide only that console. Keep the monitor prompt check and all guest, window, debugger and restart assertions. Both delayed complete trials passed (16.52 and 16.11 s), including the final version. Three normal final trials passed (11.05, 10.79 and 11.00 s). No artificial delay ships. Active viewport reads reopen CONOUT$ without passing a stale handle. Stage errors are saved before diagnostics and cleanup.
+- P3. A fixed scalars tokenizer change now selects both actual consumers' negative suites. The exact-path control rejects a .bak suffix and excludes unrelated checks. The comment probe exercises token handling through the vocabulary checker.
+- P4. Compat CCPU owns the video installer declaration used by both sides. Removed the hand declaration and its binding exemption. Aligned 17 App output names and the private driver constructor with its callers. No XP, PCM, exported ABI or guest execution changes.
+- P5. Removed a duplicate unknown selector assertion and the unused EMULATOR_TEST_ROOT branch. Emulator test portability remains under its own test boundary. Updated its production checker manifest.
+
+## P6 quality review
+
+Performance and execution efficiency. No product algorithm change or speedup claim. Four-slot private desktop full run-892-22305 passed 238/238 with all selftests requested. Non-hot total 76.851 s including two verified publications. Build took 165.931 slot seconds and 45.988 elapsed (115 steps, 80 objects, 30 links, archive fan-out warning). Setup used 1.340/1.340, L0 128 used 15.474/5.868, repository checks 17 used 16.595/11.932, L1 73 used 25.802/8.963 and L2 20 used 42.156/19.337 slot/elapsed seconds. Groups overlap. The full package test took 15.23 s.
+
+Complexity and simplicity. Same P1 branch screen on changed C files, production 90 functions 368 to 368 peak 16, tests 151 functions 873 to 871 peak 37. Package monitor verification fell from 15 to 10. Its main rose from 5 to 10 to own allocation and the single shared shutdown path. Production C/H +58/-56 and test C/H +46/-70. No extra persistent state.
+
+Ownership, dependencies, test correspondence and regularity. P2 owns the process fixture at L2. P3 protects both selector edges without unconditional work. P4 keeps the Compat interface inward and updates direct unit and integration callers. P5 preserves independent test checks. No new dependency, platform exception or duplicate implementation.

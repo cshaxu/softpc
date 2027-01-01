@@ -341,14 +341,14 @@ BOOL app_softpc_compat_standalone_dib_damage(const SMALL_RECT *rect, BOOL body)
     return TRUE;
 }
 
-int app_softpc_compat_standalone_dib_surface(const void **bits_out, const void **info_out,
-    unsigned long *width_out, unsigned long *height_out)
+int app_softpc_compat_standalone_dib_surface(const void **out_bits, const void **out_info,
+    unsigned long *out_width, unsigned long *out_height)
 {
     if (app_softpc_compat_dib.info == NULL) return 0;
-    *bits_out = app_softpc_compat_dib.bits;
-    *info_out = app_softpc_compat_dib.info;
-    *width_out = app_softpc_compat_dib.width;
-    *height_out = app_softpc_compat_dib.height;
+    *out_bits = app_softpc_compat_dib.bits;
+    *out_info = app_softpc_compat_dib.info;
+    *out_width = app_softpc_compat_dib.width;
+    *out_height = app_softpc_compat_dib.height;
     return 1;
 }
 
@@ -392,16 +392,16 @@ lib_status app_softpc_compat_take_graphics(app_softpc_compat_indexed_surface *su
     return LIB_STATUS_OK;
 }
 
-int app_softpc_compat_standalone_text_surface(const void **cells_out,
-    unsigned long *columns_out, unsigned long *rows_out,
-    unsigned long *stride_out, unsigned long *cell_bytes_out)
+int app_softpc_compat_standalone_text_surface(const void **out_cells,
+    unsigned long *out_columns, unsigned long *out_rows,
+    unsigned long *out_stride, unsigned long *out_cell_bytes)
 {
     if (textBuffer == NULL) return 0;
-    *cells_out = textBuffer;
-    *columns_out = app_softpc_compat_text_columns;
-    *rows_out = app_softpc_compat_text_rows;
-    *stride_out = app_softpc_compat_text_columns;
-    *cell_bytes_out = APP_SOFTPC_COMPAT_TEXT_CELL_BYTES;
+    *out_cells = textBuffer;
+    *out_columns = app_softpc_compat_text_columns;
+    *out_rows = app_softpc_compat_text_rows;
+    *out_stride = app_softpc_compat_text_columns;
+    *out_cell_bytes = APP_SOFTPC_COMPAT_TEXT_CELL_BYTES;
     return 1;
 }
 

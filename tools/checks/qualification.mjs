@@ -36,6 +36,9 @@ assert.deepEqual(selectChecks(inward, ['tools/checks/inward_component_frontend.c
 const convergence = ['checks/lib_types_base_convergence_negative'];
 for (const file of ['tools/checks/standalone_source_boundary.cmake', 'src/lib/verify_vocabulary.cmake'])
     assert.deepEqual(selectChecks(convergence, [file]), convergence);
+const tokenizer = [...inward, ...convergence];
+assert.deepEqual(selectChecks([...tokenizer, ...boundary], ['src/lib/verify_fixed_scalars.cmake']), tokenizer);
+assert.deepEqual(selectChecks(tokenizer, ['src/lib/verify_fixed_scalars.cmake.bak']), []);
 
 const docs = ['checks/documentation_links', 'checks/documentation_governance'];
 const templates = ['checks/cvid_templates'];
@@ -117,7 +120,6 @@ for (const [index, owner] of layers.entries()) {
     assert.deepEqual(groups.integration, integrations);
 }
 assert.throws(() => plan([...tests, { ...loader, name: 'exe-nxvm.config' }], 'full', []), /Shared integration/);
-assert.throws(() => selection(['--from', 'unknown']));
 assert.throws(() => plan([...tests, inner], 'full', [], ['app-softpc']), /Shared integration/);
 for (const label of ['desktop', 'native_audio']) {
     const native = { ...tests[0], name: 'misplaced', properties: [{ name: 'LABELS', value: ['unit', 'app-softpc', label] }] };

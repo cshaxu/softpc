@@ -1,3 +1,4 @@
+#include "lifecycle_interface.h"
 #include "mirror_types_interface.h"
 #include "host_def.h"
 #include "xt.h"
