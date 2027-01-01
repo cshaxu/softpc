@@ -39,3 +39,21 @@ External Default create/show/foreground hooks and 671 process snapshots through 
 6. Correspondence. Retained 128/73/20 cases and 17 gates. Product errors, first window, physical geometry and graceful exits exercised separately.
 7. Execution. Host reuse through Ninja, no per-case compilation. Evidence includes failed controls and failed full attempt.
 8. Consistency. One console and job owner across both repositories. No special product switches or parallel legacy implementation.
+
+
+## Warm repeat on 89e6e5bc
+
+Run 18308-32325 passed 226/226 in 25.228 s. Standard hot selection, four slots,
+isolated desktop. Slot / wall seconds for build 3.179 / 1.796, foundation
+0.401 / 0.401, L0 128 cases 7.588 / 4.581, L1 73 cases 15.439 / 5.658,
+five repository checks 5.273 / 3.693 and L2 20 cases 41.518 / 17.425.
+Both destinations verified, INI unchanged.
+
+Independent default-desktop WinEvent observation recorded WindowsTerminal.exe
+PID 9304 in foreground at +17.492 s, visible SHOW at +17.517 and +17.550,
+Explorer foreground at +17.672. This does not establish uninterrupted
+visibility or an error dialog. OpenConsole and Terminal had service parent
+2116. The geometry process was alive, the windowless probe had not started
+and other tests overlapped. No initiating client identified. No clean-focus
+claim. Process and desktop sampling through five seconds after exit found
+no surviving test process or probe desktop (23 distinct probe desktops).
