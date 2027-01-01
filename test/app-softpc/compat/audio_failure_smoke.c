@@ -32,7 +32,11 @@ static lib_bool app_softpc_compat_test_fake_task_cancelled(const lib_base_sync_t
 { (void)task; return app_softpc_compat_test_cancelled; }
 
 static lib_status app_softpc_compat_test_fake_request_cancel(lib_base_sync_task *task)
-{ assert(task != NULL); app_softpc_compat_test_cancelled = LIB_TRUE; return LIB_STATUS_OK; }
+{
+    assert(task != NULL && !app_softpc_compat_test_cancelled);
+    app_softpc_compat_test_cancelled = LIB_TRUE;
+    return LIB_STATUS_OK;
+}
 
 static unsigned app_softpc_compat_test_clears;
 static unsigned app_softpc_compat_test_flushes;
@@ -45,9 +49,9 @@ static unsigned app_softpc_compat_test_stream_create_step;
 static unsigned app_softpc_compat_test_task_create_step;
 static unsigned app_softpc_compat_test_signals;
 static unsigned app_softpc_compat_test_cancel_waits;
-static unsigned app_softpc_compat_test_task_destroys;
+static unsigned app_softpc_compat_test_task_reaps;
 static unsigned app_softpc_compat_test_stream_destroys;
-static int app_softpc_compat_test_shutdown_failure;
+static lib_status app_softpc_compat_test_reap_status;
 static lib_u32 app_softpc_compat_test_last_frame_count;
 static lib_i16 app_softpc_compat_test_first_sample[2];
 static char app_softpc_compat_test_event_storage;
@@ -108,12 +112,13 @@ static lib_status app_softpc_compat_test_fake_task_create(lib_base_sync_task_ent
     return LIB_STATUS_OK;
 }
 
-static lib_status app_softpc_compat_test_fake_task_destroy(lib_base_sync_task *task)
+static lib_status app_softpc_compat_test_fake_task_reap(lib_base_sync_task *task, lib_bool wait)
 {
-    assert(task == (lib_base_sync_task *)&app_softpc_compat_test_task_storage);
-    assert(app_softpc_compat_test_cancelled && app_softpc_compat_test_cancel_waits == app_softpc_compat_test_task_destroys + 1u);
-    ++app_softpc_compat_test_task_destroys;
-    return app_softpc_compat_test_shutdown_failure ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
+    assert(wait && task == (lib_base_sync_task *)&app_softpc_compat_test_task_storage);
+    assert(app_softpc_compat_test_cancelled && app_softpc_compat_test_cancel_waits == app_softpc_compat_test_task_reaps + 1u);
+    app_softpc_compat_test_cancelled = LIB_FALSE;
+    ++app_softpc_compat_test_task_reaps;
+    return app_softpc_compat_test_reap_status;
 }
 
 static lib_status app_softpc_compat_test_fake_stream_destroy(lib_audio_pcm_stream **stream)
@@ -247,7 +252,7 @@ static lib_status app_softpc_compat_test_fake_query(lib_audio_pcm_stream *stream
 #define lib_base_sync_mutex_unlock app_softpc_compat_test_fake_mutex_unlock
 #define lib_base_sync_event_create app_softpc_compat_test_fake_event_create
 #define lib_base_sync_task_create app_softpc_compat_test_fake_task_create
-#define lib_base_sync_task_destroy app_softpc_compat_test_fake_task_destroy
+#define lib_base_sync_task_reap app_softpc_compat_test_fake_task_reap
 #define lib_base_sync_wait_any app_softpc_compat_test_fake_wait
 #define lib_base_sync_event_reset app_softpc_compat_test_fake_reset
 #define lib_base_sync_event_signal app_softpc_compat_test_fake_signal
@@ -265,7 +270,7 @@ static lib_status app_softpc_compat_test_fake_query(lib_audio_pcm_stream *stream
 #undef lib_base_sync_event_reset
 #undef lib_base_sync_wait_any
 #undef lib_base_sync_task_create
-#undef lib_base_sync_task_destroy
+#undef lib_base_sync_task_reap
 #undef lib_base_sync_event_create
 #undef lib_audio_pcm_stream_clear
 #undef lib_audio_pcm_stream_flush
@@ -435,14 +440,14 @@ int main(void)
     app_softpc_compat_test_check_tone_transitions();
     app_softpc_compat_test_check_worker_faults();
 
-    app_softpc_compat_test_shutdown_failure = 1;
-    app_softpc_compat_test_cancel_waits = app_softpc_compat_test_task_destroys = app_softpc_compat_test_stream_destroys = app_softpc_compat_test_signals = 0u;
+    app_softpc_compat_test_reap_status = LIB_STATUS_INTERNAL_ERROR;
+    app_softpc_compat_test_cancel_waits = app_softpc_compat_test_task_reaps = app_softpc_compat_test_stream_destroys = app_softpc_compat_test_signals = 0u;
     assert(app_softpc_compat_platform_audio_shutdown() == LIB_STATUS_IO_ERROR);
     assert(app_softpc_compat_speaker.task != NULL && app_softpc_compat_speaker.stream != NULL &&
-        app_softpc_compat_test_task_destroys == 1u && app_softpc_compat_test_stream_destroys == 0u);
-    app_softpc_compat_test_shutdown_failure = 0;
+        app_softpc_compat_test_task_reaps == 1u && app_softpc_compat_test_stream_destroys == 0u);
+    app_softpc_compat_test_reap_status = LIB_STATUS_IO_ERROR;
     assert(app_softpc_compat_platform_audio_shutdown() == LIB_STATUS_OK);
     assert(app_softpc_compat_speaker.task == NULL && app_softpc_compat_speaker.stream == NULL &&
-        app_softpc_compat_test_task_destroys == 2u && app_softpc_compat_test_stream_destroys == 1u && app_softpc_compat_test_signals == 0u);
+        app_softpc_compat_test_task_reaps == 2u && app_softpc_compat_test_stream_destroys == 1u && app_softpc_compat_test_signals == 0u);
     return 0;
 }

@@ -2,8 +2,7 @@
 #include "extensions_interface.h"
 #include "composed_machine_interface.h"
 #include "ibmpc-product/entry_interface.h"
-
-#include <stdio.h>
+#include "lib/types/file_interface.h"
 
 static lib_status app_softpc_product_configure(void *context, emulator_machine *machine,
     emulator_session_command_provider *command, kvm_base_hotkey_registry *hotkeys)
@@ -30,16 +29,16 @@ static lib_i32 app_softpc_product_launch(const nxvm_backend_request *request)
         .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY
     };
     if (request->argc != 1) {
-        fprintf(stderr, "softpc: command-line arguments are not supported\n");
+        lib_c_fprintf(lib_c_stderr, "softpc: command-line arguments are not supported\n");
         return 2;
     }
     if (!app_softpc_product_load_startup_config(request, &config) ||
         !app_softpc_product_resolve_paths(&config, request->directory)) {
-        fprintf(stderr, "softpc: invalid [softpc] settings in '%snxvm.ini'\n", request->directory);
+        lib_c_fprintf(lib_c_stderr, "softpc: invalid [softpc] settings in '%snxvm.ini'\n", request->directory);
         return 1;
     }
     if (app_softpc_product_compose_machine(&config, &machine) != LIB_STATUS_OK) {
-        fprintf(stderr, "softpc: cannot compose machine\n");
+        lib_c_fprintf(lib_c_stderr, "softpc: cannot compose machine\n");
         return 1;
     }
     return product->run(product->host, &(nxvm_backend_definition){

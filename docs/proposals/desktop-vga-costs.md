@@ -157,3 +157,23 @@ P18 selects unit owners from the actual requested layers and checks the host loa
 Small run-30311-27235 passed 220/220 in 23.646 s with 16 build steps. Full run-30389-23053 passed 240/240 in 35.642 s with eight steps. Four slots, isolated desktop, all self-tests, overlapping L1/L2 wall 19.246 s, dual publication 0.944 / 0.947 s. Same input digest ced4b8e083b7329e88ddf2704b0729fe302a06c5adb819b19c57c6f9a26166f8, fresh product pair and unchanged INIs and media. Timings exclude Git. Independent in-place six-package verification passed the identical 128 tests in 8.34 s.
 
 Eight-area review covered measured test performance, lexical C complexity (79 to 73, peak 16 unchanged), package responsibilities, simplicity (four test sources 602 to 533 lines), narrower links, preserved behavior coverage, execution costs and symmetric owner checks. Script branch and logical tokens stayed at 462. Production sources and XP unchanged.
+
+## S51 P13 and P14 final verification after P21
+
+Owner approved both changes on 878ae6f7. P15 stays unchanged. PCM and Speaker now cancel once per shutdown attempt, wake their own waiters and reap with blocking join. INTERNAL_ERROR retains the worker and resources for retry and maps to IO_ERROR. A handle close failure after retirement consumes the task as before. Startup cleanup still uses destroy where no earlier cancellation occurred.
+
+Both extended fixtures rejected the old shutdown paths in isolation. PCM missed the injected join failure and the Speaker probe caught destroy after cancellation. The new tests exercise retained ownership followed by consumed ownership on retry. The existing lifetime test remains. Product diagnostics use Lib Types CRT names. The first full attempt rejected out_path before input name in lib.types-layout. Preserved the existing parameter name and ABI order and documented the output buffer. All four focused checks then passed.
+
+Four slots, isolated desktops, full run-32365-5006 passed 240/240 in 66.703 s including packaging and dual publication. Independent in-place six-package CTest passed the same 128 names in 8.11 s.
+
+| Phase | Count | Slot seconds | Wall seconds |
+| --- | ---: | ---: | ---: |
+| Configure and cached build | 148 steps | 63.211 | 18.334 |
+| Setup, inventory and checks | 19 | 17.694 | 5.675 |
+| L0 | 128 | 33.961 | 10.154 |
+| L1 | 73 | 37.733 | 13.587 |
+| L2 | 20 | 43.249 | 19.727 |
+
+Ninja command durations plus configure, CTest durations plus serial preparation and observed first-start to last-finish spans. L1 and L2 overlap in a 28.562 s queue. Public header rebuild included. No runtime speedup claimed.
+
+Eight checks covered resource ownership on both outcomes, unchanged audio work and no extra cancellation, unchanged production lexical complexity (231, peak 16), four production files at 868 lines before and after, existing fixtures extended by 27 lines (CC 246 to 253, peak 21), single Base synchronization dependency, unchanged ABI and XP sources, and symmetric shutdown and diagnostic conventions. Public packages refrozen pending owner acceptance.

@@ -197,10 +197,9 @@ lib_status app_softpc_compat_platform_audio_shutdown(void)
            event; clear the producer request before joining it. */
         app_softpc_compat_speaker_stop_request();
         (void)lib_audio_pcm_stream_cancel_wait(app_softpc_compat_speaker.stream);
-        status = lib_base_sync_task_destroy(app_softpc_compat_speaker.task);
-        if (status != LIB_STATUS_OK) {
+        if (lib_base_sync_task_reap(app_softpc_compat_speaker.task, LIB_TRUE) == LIB_STATUS_INTERNAL_ERROR) {
             fputs("softpcvm: cannot join audio worker\n", stderr);
-            return status; /* Retain global resources until a successful join. */
+            return LIB_STATUS_IO_ERROR; /* Retain global resources until a successful join. */
         }
         app_softpc_compat_speaker.task = NULL;
     }

@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T107 S51 P13 through P21 review at 5e18070c. Test and gate candidate verified. Production decisions pending owner approval. Public packages refrozen.
+T107 S51 P13 through P21 review at 5e18070c. Test and gate delivery 878ae6f7 verified. Owner approved P13 and P14. Full verification complete, awaiting owner acceptance. P15 unchanged. Public packages refrozen.
 
 ## M9 T107 S51 Packet
 
@@ -16,7 +16,7 @@ T107 S51 P13 through P21 review at 5e18070c. Test and gate candidate verified. P
 | Candidate Proposal | [Desktop and VGA timing](../proposals/desktop-vga-costs.md) |
 | Files And ABI Surface | Six shared packages, local CI, tests, scripts and records. No product ABI change. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | In-place independent 128/128, small 220/220, full 240/240. See proposal for P5 baseline and P11, P12 and P21 evidence. |
+| Verification | In-place independent 128/128, small 220/220, full 240/240. See proposal for P5 baseline and P11, P12, P21 and final P13/P14 evidence. |
 | Expected Markers | Passing assertions, phase timings and cost attribution. |
 | Asset Needs | Coordinator owns build/s51-check, build/s51-config, build/s51-sym and qualification runs. Four slots maximum, 120 s inactivity stop per probe, 2 GiB scratch limit. |
 | Reporting Requirements | Separate measured causes, uncertainty and potential savings. |
