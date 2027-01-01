@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { layers } from '../coverage.mjs';
-import { buildWork, recordPerformance } from '../performance.mjs';
+import { buildWork, hotFull, recordPerformance } from '../performance.mjs';
 
 const rows = [
     '21\t28\t0\tsrc/exe-nxvm/libnxvm32.dll.a\t3',
@@ -12,24 +12,35 @@ const rows = [
 const app = ['app-softpc'];
 assert.throws(() => buildWork(app, rows.slice(0, 2)), /Missing Ninja/);
 const work = buildWork(app, rows);
+// Keep one command even if an intervening record separates its outputs.
+assert.deepEqual(buildWork(app, [rows[0], rows[2], rows[1], ...rows.slice(3)]), work);
 assert.deepEqual(work, { steps: 3, objects: 1, links: 1, archives: 0, slot: 0.027 });
 for (const output of ['src/lib/liblib-base.a', 'test/kvm/test.exe', 'src/exe-nxvm/config.c.obj'])
     assert.throws(() => buildWork(app, ['1\t3\t0\t' + output + '\t4', ...rows]), /Unexpected inner rebuild/);
 
+const full = { owners: layers, operation: 'full' };
+assert(hotFull(full, true));
+assert(!hotFull(full, false));
+assert(!hotFull({ ...full, owners: app }, true));
+assert(!hotFull({ ...full, operation: 'small' }, true));
+
 const report = {
-    entry: 'delivery', operation: 'full', owners: layers, omittedChecks: [],
+    performance: { hot: true, copied: 1 }, omittedChecks: [], stages: { checks: 1, L1: 1 },
     buildWork: { ...work, objects: 2, links: 3 },
-    seconds: { build: 3, checks: 5, inventory: 0.25, L0: 4, local: 24, L1: 6, L2: 21 },
-    wallSeconds: 38
+    seconds: { build: 3, inventory: 0.25, prepare: 0 }, wallSeconds: 38
 };
-const phases = { checks: [{ name: 'gate', time: 1 }], L0: [{ name: 'unit', time: 2 }], L1: [{ name: 'app', time: 25 }], L2: [{ name: 'guest', time: 16 }] };
-recordPerformance(report, phases, 1);
-assert.equal(report.performance.timings.checks.slot, 1.25);
-assert.equal(report.performance.timings.checks.wall, 5.25);
-assert.equal(report.performance.warnings.length, 2);
-for (const partial of [{ owners: app }, { omittedChecks: ['gate'] }, { operation: 'small' }, { buildWork: work }]) {
-    const sample = { ...report, ...partial };
-    recordPerformance(sample, phases, 1);
-    assert.equal(sample.performance.hot, false);
-    assert.deepEqual(sample.performance.warnings, []);
-}
+const phases = { checks: { count: 1, first: 0, last: 5000, slot: 1 }, L1: { count: 1, first: 0, last: 25000, slot: 25 } };
+recordPerformance(report, phases);
+const { timings, warnings } = report.performance;
+assert.equal(timings.checks.slot, 1.25);
+assert.equal(timings.checks.wall, 5.25);
+assert.equal(warnings.length, 2);
+report.buildWork.objects = 5;
+report.buildWork.links = 20;
+report.performance.copied = 7;
+report.omittedChecks = ['gate'];
+recordPerformance(report, phases);
+assert.deepEqual(report.performance.warnings, ['Unexpected work on a hot build', 'Hot full run exceeds 30 s budget']);
+report.performance.hot = false;
+recordPerformance(report, phases);
+assert.deepEqual(report.performance.warnings, []);

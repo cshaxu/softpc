@@ -1,4 +1,4 @@
-import { recordBuild, recordPerformance } from './performance.mjs';
+import { hotFull, recordBuild, recordPerformance } from './performance.mjs';
 import assert from 'node:assert/strict';
 import { promisify } from 'node:util';
 import { execFile, execFileSync } from 'node:child_process';
@@ -11,14 +11,14 @@ import { buildTimestamp } from './checks/build_timestamp.mjs';
 import { publishTests, loadTests, currentGraph } from './test_package.mjs';
 import { prepare, queue, verifyStarts } from './test_queue.mjs';
 
-const phases = { checks: [], L0: [], L1: [], L2: [] };
+let phases;
 const execute = promisify(execFile);
 const { RUN_DIR: run, CONFIGURE: preset } = process.env;
 const [entry, ...argv] = process.argv.slice(2);
 const { args: [operation = 'full', ...args], owners } = selection(argv);
 const delivery = entry === 'delivery';
 const destinations = [resolve('assets/binary'), 'O:/assets/softpc-win95'];
-const report = { entry, operation, args, owners, node: process.version, seconds: {} };
+const report = { entry, operation, args, owners, node: process.version, performance: { hot: false, copied: 0 }, seconds: {} };
 // entry.cmd creates a fresh evidence directory before tool discovery.
 const started = statSync(run).birthtimeMs;
 report.seconds.preflight = (Date.now() - started) / 1000;
@@ -92,7 +92,9 @@ async function checkInner() {
 }
 
 async function build(sharedOnly = false) {
-    if (!delivery || !currentGraph(tree, report.inputs)) {
+    const reuse = delivery && currentGraph(tree, report.inputs);
+    report.performance.hot = hotFull(report, reuse);
+    if (!reuse) {
         await stage('configure', () => cmake('configure', '--preset', preset,
             '-DSOFTPC_NODE_EXECUTABLE:FILEPATH=' + process.execPath));
     } else {
@@ -148,8 +150,7 @@ function mediaDigests(media) {
 
 async function suite(directory, levels) {
     const path = suffix => join(run, 'suite' + suffix);
-    const selected = [...levels.keys()];
-    writeFileSync(path('.txt'), selected.join('\n') + '\n');
+    writeFileSync(path('.txt'), [...levels.keys()].join('\n') + '\n');
     const args = ['--test-dir', directory, '--tests-from-file', path('.txt'),
         '-j', String(buildPreset.jobs), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
     const task = execute('ctest.exe', args, { windowsHide: true, maxBuffer: 32 << 20 });
@@ -169,15 +170,8 @@ async function suite(directory, levels) {
     });
     writeFileSync(path('.log'), output);
     console.log(output);
-    const launch = verifyStarts(levels, starts);
-    for (const item of reconcile(selected, read(path('.xml')))) {
-        item.start = launch.get(item.name);
-        phases[levels.get(item.name)].push(item);
-    }
-    for (const [level, items] of Object.entries(phases)) {
-        if (items.length) report.seconds[level] = (Math.max(...items.map(i => i.start + 1000 * i.time)) -
-            Math.min(...items.map(i => i.start))) / 1000;
-    }
+    verifyStarts(levels, starts);
+    return reconcile(levels, read(path('.xml')));
 }
 
 async function tests(groups, published, raw) {
@@ -197,14 +191,14 @@ async function tests(groups, published, raw) {
     }
     write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
     const local = [...jobs, ...checks];
-    const levels = new Map([...jobs.map(j => [j.name, j.level]),
-        ...shared.map(name => [name, 'L0']), ...checks.map(j => [j.name, 'checks'])]);
+    const levels = new Map([...jobs.map(j => [j.name, { level: j.level }]),
+        ...shared.map(name => [name, { level: 'L0' }]), ...checks.map(j => [j.name, { level: 'checks' }])]);
     assert.equal(levels.size, groups.unit.length + groups.integration.length + checks.length, 'Incomplete plan');
     if (local.length) {
         const dirs = shared.length ? report.owners.slice(0, -1).map(k => join(tree, 'test', k)) : [];
         await stage('prepare', () => prepare(local, run, report.product, dirs));
     }
-    await stage('queue', () => suite(local.length ? run : tree, levels));
+    phases = await stage('queue', () => suite(local.length ? run : tree, levels));
     report.passed = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]));
     report.stages = { checks: checks.length, L0: shared.length, L1: groups.unit.length - shared.length,
         L2: groups.integration.length };
@@ -254,26 +248,29 @@ function identity() {
 }
 
 async function prepareTests(previous) {
-    if (previous) {
-        const raw = await stage('inventory', inventory);
-        write('inventory.json', raw.tests);
-        return { raw, published: loadTests(tree, run, report.owners, identity(), raw) };
-    }
-    if (entry === 'test' && existsSync('assets/test/manifest.json')) {
+    if (previous || (entry === 'test' && existsSync('assets/test/manifest.json'))) {
         try {
-            report.product = product();
-            const raw = inventory();
-            const published = loadTests(tree, run, owners, identity(), raw);
-            write('inventory.json', raw.tests);
+            if (!previous) report.product = product();
+            const raw = await stage('inventory', inventory);
+            const published = loadTests(tree, run, report.owners, identity(), raw);
             return { raw, published };
         } catch (error) {
+            if (previous || !['ENOENT', 'ERR_ASSERTION'].includes(error.code)) throw error;
             console.log('Refreshing test package:', error.message.split('\n')[0]);
         }
     }
     report.product = await build();
-    const raw = await stage('inventory', inventory);
-    write('inventory.json', raw.tests);
-    return { raw };
+    return { raw: await stage('inventory', inventory) };
+}
+
+function selectGates(groups) {
+    const changes = command('git', ['status', '--porcelain=v1', '--no-renames', '-z', '-uall', '--',
+        ...inputRoots, 'docs', ':(icase)*.md']).split('\0').filter(Boolean).map(record => record.slice(3));
+    const selected = selectChecks(groups.checks, changes,
+        process.env.CI || process.env.SOFTPC_ALL_SELFTESTS === '1');
+    report.omittedChecks = groups.checks.filter(name => !selected.includes(name));
+    if (report.omittedChecks.length) console.log('Unchanged checks omitted:', report.omittedChecks);
+    groups.checks = selected;
 }
 
 async function main() {
@@ -289,20 +286,13 @@ async function main() {
         return assert.equal(await stage('recheck', inputs), report.inputs, 'Build inputs changed');
     }
     const { raw, published: reused } = await prepareTests(previous);
+    write('inventory.json', raw.tests);
     if (reused && !previous && owners.length !== layers.length) await checkInner();
     const buildOnly = scope === 'build' || entry === 'package';
     const groups = plan(raw.tests, buildOnly ? 'full' : scope, names, report.owners);
-    if (!buildOnly && groups.checks.length) {
-        const changes = command('git', ['status', '--porcelain=v1', '--no-renames', '-z', '-uall', '--',
-            ...inputRoots, 'docs', ':(icase)*.md']).split('\0').filter(Boolean).map(record => record.slice(3));
-        const selected = selectChecks(groups.checks, changes,
-            process.env.CI || process.env.SOFTPC_ALL_SELFTESTS === '1');
-        report.omittedChecks = groups.checks.filter(name => !selected.includes(name));
-        if (report.omittedChecks.length) console.log('Unchanged checks omitted:', report.omittedChecks);
-        groups.checks = selected;
-    }
+    if (!buildOnly && groups.checks.length) selectGates(groups);
     const published = reused ?? await stage('package', () => publishTests(tree, raw, run, report.owners, identity()));
-    report.copied = published.copied ?? 0;
+    report.performance.copied = published.copied;
     if (scope === 'build') return;
     if (entry === 'package') {
         if (scope === 'all') await stage('publish', () => publish(destinations.slice(0, 1)));
@@ -334,19 +324,19 @@ try {
     } else if (delivery && ['review', 'commit', 'push'].includes(operation))
         await stage(operation, () => transfer(operation, args));
     else await main();
-    if (report.stages) {
-        report.wallSeconds = (Date.now() - started) / 1000;
-        recordPerformance(report, phases, report.copied ?? 0);
+    report.wallSeconds = (Date.now() - started) / 1000;
+    if (phases) {
+        recordPerformance(report, phases);
         console.log('Performance', JSON.stringify(report.performance));
     }
     report.ok = true;
 } catch (error) {
     if (error.stdout) writeFileSync(join(run, 'failure.log'), error.stdout);
+    report.wallSeconds = (Date.now() - started) / 1000;
     report.failure = error.message;
     console.error(error.message, error.stdout?.toString().slice(-2000) ?? '');
     process.exitCode = error.status || Number(error.code) || 1;
 } finally {
-    report.wallSeconds = (Date.now() - started) / 1000;
     console.log(operation, 'wall time', report.wallSeconds, 's');
     write('report.json', report);
 }

@@ -60,16 +60,14 @@ export function prepare(jobs, run, product, sharedDirs) {
     writeFileSync(join(run, 'CTestTestfile.cmake'), lines.join('\n') + '\n');
 }
 
-export function verifyStarts(levels, starts) {
+export function verifyStarts(plan, starts) {
     let integration = false;
-    const launch = new Map();
     for (const [name, time] of starts) {
-        assert(levels.has(name) && !launch.has(name), 'Unexpected start: ' + name);
-        launch.set(name, time);
-        const level = levels.get(name);
-        if (level === 'L2') integration = true;
-        if (level === 'L1') assert(!integration, 'Out-of-order start: ' + name);
+        const item = plan.get(name);
+        assert(item && item.start === undefined, 'Unexpected start: ' + name);
+        item.start = time;
+        if (item.level === 'L2') integration = true;
+        if (item.level === 'L1') assert(!integration, 'Out-of-order start: ' + name);
     }
-    assert.equal(launch.size, levels.size, 'Incomplete start sequence');
-    return launch;
+    assert.equal(starts.length, plan.size, 'Incomplete start sequence');
 }

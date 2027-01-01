@@ -54,12 +54,8 @@ export function currentGraph(tree, inputs) {
     const packageTime = lstatSync(file, { throwIfNoEntry: false })?.mtimeMs;
     if (!packageTime || !['CMakeCache.txt', 'build.ninja'].every(name =>
         lstatSync(join(tree, name), { throwIfNoEntry: false })?.mtimeMs < packageTime)) return false;
-    try {
-        const previous = JSON.parse(readFileSync(file, 'utf8')).inputs;
-        return previous.startsWith(inputs + ':') && previous.endsWith(':' + process.execPath + ':' + process.version);
-    } catch {
-        return false;
-    }
+    const previous = JSON.parse(readFileSync(file, 'utf8')).inputs;
+    return previous.startsWith(inputs + ':') && previous.endsWith(':' + process.execPath + ':' + process.version);
 }
 
 export function publishTests(tree, inventory, run, owners, inputs) {
@@ -105,5 +101,5 @@ export function loadTests(tree, run, owners, inputs, inventory) {
         assert.equal(digest(readFileSync(join('assets/test', name))), expected, 'Stale test executable: ' + name);
     }
     record(run, bytes, sources.size, 0);
-    return { tests };
+    return { tests, copied: 0 };
 }

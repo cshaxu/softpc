@@ -131,18 +131,25 @@ export function plan(tests, scope, names, owners = layers) {
     return groups;
 }
 
-export function reconcile(expected, xml) {
-    const actual = [];
-    const times = [];
+// Consume each started case exactly once. JUnit order can differ from launch order.
+export function reconcile(pending, xml) {
+    assert(!/<(?:skipped|failure|error)\b/.test(xml) && xml.includes('</testsuite>'), 'Invalid test report');
+    const phases = {};
     for (const [tag] of xml.matchAll(/<testcase\b[^>]*>/g)) {
         assert(/\sstatus="run"/.test(tag), tag);
         const name = tag.match(/\sname="([^"]+)"/)[1];
-        actual.push(name);
         const time = Number(tag.match(/\stime="([^"]+)"/)?.[1]);
         assert(Number.isFinite(time) && time >= 0, tag);
-        times.push({ name, time });
+        const item = pending.get(name);
+        assert(pending.delete(name), 'Unexpected result: ' + name);
+        const { level, start } = item;
+        const phase = phases[level] ??= { count: 0, slot: 0, first: start, last: start };
+        ++phase.count;
+        phase.slot += time;
+        phase.first = Math.min(phase.first, start);
+        phase.last = Math.max(phase.last, start + 1000 * time);
+        if (!phase.peak || time > phase.peak.time) phase.peak = { name, time };
     }
-    assert(!/<(?:skipped|failure|error)\b/.test(xml) && xml.includes('</testsuite>'), 'Invalid test report');
-    assert.deepEqual(actual.sort(), [...expected].sort(), 'CTest execution differs from plan');
-    return times;
+    assert.equal(pending.size, 0, 'Incomplete test report');
+    return phases;
 }

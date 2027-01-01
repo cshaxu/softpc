@@ -159,3 +159,60 @@ Both INIs and the guest image passed the preservation checks.
 8. Consistency. Both platform providers follow the same ownership split.
    Shared and local results use one timing definition and separate owners.
    Linux native execution was outside the Windows verification.
+
+## P12 through P15 review against 9f7a32bb
+
+P12 decides hot eligibility from the build graph before compilation.
+Extra objects, links, archives or copies now raise warnings without changing
+the classification. The 30 s budget still applies with omitted gates.
+Only comparable complete runs use the relative stage budgets.
+
+P13 consumes the launch plan by name and aggregates verified JUnit results
+once. P14 distinguishes missing or stale inputs from unreadable or malformed
+graph metadata. Isolated access denial and malformed JSON now surface.
+Missing graph files still allow setup. Retain bounded reverse log reads and
+nonadjacent output grouping. Five log sections over 2,881 rows agreed with
+the previous accounting. Adjacent grouping alone added eight spurious
+steps and 10.345 slot seconds in a 1,718-row section.
+
+### P15 consecutive full deliveries
+
+Four slots, isolated desktops, same 240 names each time, no gates omitted,
+no warnings. The configuration refresh took 30.917 s and was classified
+separately. Values below are slot seconds / elapsed seconds. Overlapping
+phase spans cannot be summed. Total includes orchestration and publication.
+
+| Phase | 11493-3691 | 11582-31754 | 11676-15778 |
+| --- | --- | --- | --- |
+| Build | 3.187 / 1.702 | 3.352 / 1.810 | 3.355 / 1.748 |
+| Foundation 19 | 16.035 / 11.388 | 16.440 / 11.548 | 18.201 / 12.378 |
+| L0 128 | 16.078 / 5.707 | 16.280 / 5.633 | 15.781 / 5.266 |
+| L1 73 | 16.900 / 6.158 | 17.034 / 6.122 | 16.867 / 6.069 |
+| L2 20 | 39.842 / 17.180 | 39.593 / 16.901 | 40.414 / 17.448 |
+| Publication wall | 0.911 | 0.998 | 0.997 |
+| Total wall | 27.767 | 28.097 | 28.498 |
+
+Final published SHA-256 values for both release directories
+
+- nxvm32.exe 8d9c7925058ad9cf85d7dd2920834800a880dd580ee7e0b94d8d79aeaece3fcf
+- softpc32.dll 8ac1117bfd6bbbed808203806709ebd494529ab774740dec8ad3a5e176597d35
+
+### Eight review areas
+
+1. Performance. In-memory replay of the refresh XML and actual launch
+   order with fixed synthetic intervals returned identical stage metrics.
+   Six alternating batches of 150 averaged runs gave median per-run costs
+   of 1.195 and 0.722 ms. Whole-run gains cannot be attributed to this alone.
+2. Complexity. Five orchestration scripts moved from 239 to 238 by a
+   lexical decision estimate, peak 25 to 22. No additional persistent state.
+3. Ownership. The graph determines reuse, the queue verifies starts and
+   coverage reconciles results. Publication owns the copy count.
+4. Size. Five scripts moved from 776 to 775 lines. Two checks grew from
+   318 to 338 lines to cover failure paths and alert classification.
+5. Dependencies. No new packages, cache, production or public tree edits.
+6. Coverage. Existing self-tests check missing and duplicate results,
+   unordered completion, launch order, partial checks and excess build work.
+7. Efficiency. One plan replaces repeated sorting, maps and phase scans.
+   The final restart test took 17.213 s and remains the longest case.
+8. Consistency. All levels share one timing and validation path. Three
+   consecutive hot observations meet the target under this host load.

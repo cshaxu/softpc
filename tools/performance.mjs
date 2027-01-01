@@ -23,23 +23,23 @@ function* tail(path) {
     }
 }
 
-// Each output of one Ninja edge shares start, end and command hash.
-// Read in reverse so the primary output supersedes any import library.
-export function buildWork(owners, reversed) {
+// Reverse order keeps the primary output and charges each Ninja edge once.
+function latestBuild(reversed) {
     const commands = new Map();
-    let boundary = false;
     for (const line of reversed) {
         if (!line) continue;
         const [start, end, , file, hash] = line.split('\t');
         commands.set(start + '/' + end + '/' + hash, { file, ms: end - start });
-        boundary = file.endsWith('/cmake.verify_globs');
-        if (boundary) break;
+        if (file.endsWith('/cmake.verify_globs')) return commands;
     }
-    assert(boundary, 'Missing Ninja build boundary');
+    assert.fail('Missing Ninja build boundary');
+}
+
+export function buildWork(owners, reversed) {
+    const commands = latestBuild(reversed);
     const work = { steps: commands.size, objects: 0, links: 0, archives: 0, slot: 0 };
-    let ms = 0;
-    for (const { file, ms: duration } of commands.values()) {
-        ms += duration;
+    for (const { file, ms } of commands.values()) {
+        work.slot += ms;
         if (file.endsWith('.obj')) ++work.objects;
         else if (/\.(exe|dll)$/.test(file)) ++work.links;
         else if (file.endsWith('.a')) ++work.archives;
@@ -48,12 +48,17 @@ export function buildWork(owners, reversed) {
         if (layers.includes(owner) && !owners.includes(owner))
             assert.equal(file, 'src/exe-nxvm/CMakeFiles/exe-nxvm.dir/main.c.obj', 'Unexpected inner rebuild: ' + file);
     }
-    work.slot = ms / 1000;
+    work.slot /= 1000;
     return work;
 }
 
 export function recordBuild(report, tree) {
     report.buildWork = buildWork(report.owners, tail(join(tree, '.ninja_log')));
+}
+
+// Classify the invocation before Ninja runs. Excess work is evidence, not an exclusion.
+export function hotFull(report, reuse) {
+    return reuse && report.operation === 'full' && report.owners.length === layers.length;
 }
 
 const seconds = n => Number(n.toFixed(3));
@@ -62,31 +67,34 @@ const seconds = n => Number(n.toFixed(3));
 // Phase walls overlap in the common queue. Compare cumulative work by class.
 const baseline = { build: 4.096, checks: 16.808, L0: 15.338, L1: 16.861, L2: 40.285, total: 36.352 };
 
-export function recordPerformance(report, phases, copied) {
-    const { buildWork: work, seconds: s, wallSeconds: total } = report;
-    const hot = report.entry === 'delivery' && report.operation === 'full' &&
-        report.owners.length === layers.length && !report.omittedChecks.length &&
-        work?.objects === 2 && work.links === 3 && !work.archives && copied <= 1;
-    const timings = {};
-    const configure = s.configure ?? 0;
-    const setup = (s.inventory ?? 0) + (s.prepare ?? 0);
-    if (work) timings.build = { ...work, slot: seconds(work.slot + configure), wall: seconds(configure + s.build) };
-    for (const [stage, cases] of Object.entries(phases)) {
-        if (!cases.length) continue;
-        const extra = stage === 'checks' ? setup : 0;
-        const slot = cases.reduce((sum, item) => sum + item.time, extra);
-        const peak = cases.reduce((a, b) => a.time > b.time ? a : b);
-        timings[stage] = { count: cases.length, slot: seconds(slot), wall: seconds(s[stage] + extra), peak: { name: peak.name, time: peak.time } };
-    }
+function warningsFor(report, timings) {
+    const { buildWork: work, wallSeconds: total, performance: { hot, copied } } = report;
     const warnings = [];
     if (work?.links > 3 && work.archives)
         warnings.push('Check archive fan-out (' + work.links + ' executable or DLL links)');
-    if (hot) {
-        if (total >= 30) warnings.push('Hot full run exceeds 30 s budget');
+    if (!hot) return warnings;
+    if (work.objects > 2 || work.links > 3 || work.archives || copied > 1)
+        warnings.push('Unexpected work on a hot build');
+    if (total >= 30) warnings.push('Hot full run exceeds 30 s budget');
+    if (!report.omittedChecks.length) {
         const observed = { build: timings.build.wall, total };
-        for (const stage of Object.keys(phases)) observed[stage] = timings[stage].slot;
+        for (const stage of Object.keys(report.stages)) observed[stage] = timings[stage].slot;
         for (const [stage, value] of Object.entries(observed))
             if (value > 1.2 * baseline[stage]) warnings.push(stage + ' exceeds S52 reference by over 20%');
     }
-    report.performance = { hot, copied, timings, warnings };
+    return warnings;
+}
+
+export function recordPerformance(report, phases) {
+    const { buildWork: work, seconds: s } = report;
+    const timings = {};
+    const configure = s.configure ?? 0;
+    if (work) timings.build = { ...work, slot: seconds(work.slot + configure), wall: seconds(configure + s.build) };
+    for (const [stage, { count, first, last, slot, peak }] of Object.entries(phases)) {
+        const extra = stage === 'checks' ? s.inventory + s.prepare : 0;
+        s[stage] = (last - first) / 1000;
+        timings[stage] = { count, slot: seconds(slot + extra), wall: seconds(s[stage] + extra), peak };
+    }
+    report.performance.timings = timings;
+    report.performance.warnings = warningsFor(report, timings);
 }

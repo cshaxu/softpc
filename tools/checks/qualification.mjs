@@ -91,11 +91,17 @@ for (const label of ['desktop', 'native_audio']) {
 }
 assert.throws(() => plan([...tests, { name: 'unknown', properties: [{ name: 'LABELS', value: ['unit'] }] }], 'full', []));
 const result = '<testsuite><testcase name="gate" status="run" time="0.1"/></testsuite>';
-assert.deepEqual(reconcile(['gate'], result), [{ name: 'gate', time: 0.1 }]);
-assert.throws(() => reconcile(['gate'], result.replace('0.1', 'unknown')));
-assert.throws(() => reconcile(small, result));
-assert.throws(() => reconcile(['gate'], result.replace('run', 'notrun')));
-assert.throws(() => reconcile(['gate'], result.replace('/>', '><failure/></testcase>')));
+const pair = new Map([['gate', { level: 'checks', start: 1000 }], ['other', { level: 'checks', start: 0 }]]);
+const unordered = result.replace('</testsuite>', '<testcase name="other" status="run" time="0.5"/></testsuite>');
+assert.deepEqual(reconcile(pair, unordered).checks,
+    { count: 2, slot: 0.6, first: 0, last: 1100, peak: { name: 'other', time: 0.5 } });
+const pending = () => new Map([['gate', { level: 'checks', start: 0 }]]);
+assert.deepEqual(reconcile(pending(), result).checks,
+    { count: 1, slot: 0.1, first: 0, last: 100, peak: { name: 'gate', time: 0.1 } });
+for (const bad of [result.replace('0.1', 'unknown'), result.replace('run', 'notrun'),
+    result.replace('/>', '><failure/></testcase>'), result.replace('gate', 'unknown'),
+    result + result, '<testsuite></testsuite>'])
+    assert.throws(() => reconcile(pending(), bad));
 
 // Explicit levels are sets. CLI order cannot move an integration before a unit.
 const levelPlan = (...args) => {
@@ -115,14 +121,13 @@ const appTests = tests.filter(t => t.name !== 'gate');
 const jobs = queue([...appTests].reverse(), plan(tests, 'full', [], ['app-softpc']));
 assert.deepEqual(jobs.map(j => j.level), ['L1', 'L1', 'L2', 'L2', 'L2']);
 assert.throws(() => queue(units, levelPlan('L0')), /lib/);
-const levels = new Map(jobs.map(j => [j.name, j.level]));
-levels.set('public', 'L0');
-const starts = [...levels.keys()].map(name => [name, 0]);
-verifyStarts(levels, starts);
-assert.throws(() => verifyStarts(levels, starts.slice(1)), /Incomplete/);
-assert.throws(() => verifyStarts(levels, [...starts, ['foreign']]), /Unexpected/);
-assert.throws(() => verifyStarts(levels, [...starts, starts[0]]), /Unexpected/);
-assert.throws(() => verifyStarts(levels, starts.reverse()), /Out-of-order/);
+const launchPlan = () => new Map([...jobs.map(j => [j.name, { level: j.level }]), ['public', { level: 'L0' }]]);
+const starts = [...launchPlan().keys()].map(name => [name, 0]);
+verifyStarts(launchPlan(), starts);
+assert.throws(() => verifyStarts(launchPlan(), starts.slice(1)), /Incomplete/);
+assert.throws(() => verifyStarts(launchPlan(), [...starts, ['foreign', 0]]), /Unexpected/);
+assert.throws(() => verifyStarts(launchPlan(), [...starts, starts[0]]), /Unexpected/);
+assert.throws(() => verifyStarts(launchPlan(), starts.reverse()), /Out-of-order/);
 for (const test of [...tests, units[0]]) {
     const multi = { ...test, properties: [...test.properties, { name: 'PROCESSORS', value: 2 }] };
     assert.throws(() => plan([multi], 'full', []), /Expected one slot/);
@@ -166,13 +171,17 @@ try {
     const installed = publish();
     assert(currentGraph('bin', 'inputs'));
     assert(!currentGraph('bin', 'different'));
+    const reused = load();
+    assert.equal(reused.copied, 0);
+    assert.deepEqual(reused.tests, installed.tests);
+    writeFileSync('assets/test/manifest.json', '{');
+    assert.throws(() => currentGraph('bin', 'inputs'), SyntaxError);
     utimesSync('bin/build.ninja', 1, Date.now() / 1000 + 60);
     assert(!currentGraph('bin', 'inputs'));
     unlinkSync('bin/build.ninja');
     assert(!currentGraph('bin', 'inputs'));
     assert.equal(installed.copied, 1);
     assert.equal(installed.tests.length, 2);
-    assert.deepEqual(load().tests, installed.tests);
     assert.equal(installed.tests[1].command[1], '-DPROGRAM=' + installed.tests[0].command[0]);
     assert.match(installed.tests[0].command[0], /assets\/test\/app-softpc\/test\.exe$/);
     publish();
@@ -183,7 +192,7 @@ try {
     writeFileSync(installed.tests[0].command[0], 'altered');
     assert.throws(() => load(), /Stale test executable/);
     publish();
-    assert.deepEqual(load().tests, installed.tests);
+    assert.deepEqual(load(), reused);
     raw.tests.pop();
     assert.throws(() => load(), /inventory changed/);
 } finally {
