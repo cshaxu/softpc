@@ -2,27 +2,27 @@
 
 ## Current Work
 
-T107 S56 P1 shared import audit completed. Awaiting owner review. Shared packages remain frozen.
+T107 S56 P2 verified and awaiting owner acceptance. All twelve public roots are frozen again.
 
 ## M9 T107 S56 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S55 and admitted S56 for assessment only. |
-| Objective | Decide whether all twelve public roots can match NXVM verbatim. |
-| Non-goals | No import, build, release, configuration or upstream edits. |
-| Reference Baseline | SoftPC b23aecea and NXVM master 145890d0de. |
+| Admission And Approval | Owner accepted S55, admitted S56 P1 and approved the two-file import and full delivery in P2. |
+| Objective | Synchronize the workspace query and prove all twelve public roots match NXVM verbatim. |
+| Non-goals | No other source changes, product adaptations, configuration edits or upstream writes. |
+| Reference Baseline | SoftPC 414b3a61 after the b23aecea audit and NXVM master 145890d0de. |
 | Candidate Proposal | [Shared import audit](../proposals/shared-import-audit.md) |
-| Files And ABI Surface | Current packet and brief only. Inspect the host and backend contract. |
+| Files And ABI Surface | src/exe-nxvm/product.c and MANIFEST.sha256, release pair and task documents. Preserve the ABI. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md) and [documentation](../rules/DOCUMENT.md). |
-| Verification | Compare trees, working bytes and manifests, trace consumers and check documentation. Reserve full regression for an approved import. |
-| Expected Markers | Account for every path and identify any local adaptation or upstream qualification limits. |
-| Asset Needs | None. Read-only local comparison. |
-| Reporting Requirements | Report the exact source revision, changed files, risk and recommendation. |
-| Stop Conditions | Stop before importing or thawing any package. |
-| Exit Criteria | Give the owner a reproducible decision for every root. |
-| Original Owner Request | 好，验收通过，在T107准入新S，审计nxvm的最新公共12目录是否可以原样导入。 |
+| Verification | Compare raw bytes and Git trees, review consumers and run full delivery from exe-nxvm. |
+| Expected Markers | Twelve matching trees, all selected tests and gates pass, both releases verified. |
+| Asset Needs | Existing fixtures and release destinations. Preserve media and both INIs. |
+| Reporting Requirements | Record scope, eight checks, phase costs and verified remote commit. |
+| Stop Conditions | Unexpected shared changes, stale providers, failed validation or publication. |
+| Exit Criteria | Identical shared roots, full layered qualification, reviewed delivery and refreeze pending owner acceptance. |
+| Original Owner Request | 好，验收通过，在T107准入新S，审计nxvm的最新公共12目录是否可以原样导入。好，批准S56追加P2，原样导入这两个文件，复核公共十二目录完全一致，NXVM保持只读，严格落实八项质量规范，老规矩大全套。 |
 | Similar-Issue Sweep | Inspect both host and backend users, public headers, package pins, checks and test ownership. |
 
 Owner authorized [S55](../history/M9-T107-S55-launcher.md) through closure. Windows qualification complete. Shared packages frozen.
@@ -76,6 +76,8 @@ Owner accepted and closed [S25](../history/M9-T107-S25-test-driver-costs.md) at 
 Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.md) at 8d0d13b7. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
 
 ## Current Technical Baseline
+
+S56 [host synchronization](../proposals/shared-import-audit.md#p2-delivery) passed 105/105 from exe-nxvm, including both releases. All twelve public trees match NXVM 145890d0de.
 
 S55 [launcher delivery](../history/M9-T107-S55-launcher.md#p8-qualification) passed 238/238 in 30.961 s including both verified releases. See the observation limits in the record.
 
