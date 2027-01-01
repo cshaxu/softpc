@@ -2,6 +2,7 @@ get_filename_component(shared_sources "${CMAKE_CURRENT_LIST_DIR}/../../../src" A
 include("${shared_sources}/lib/component_dependencies.cmake")
 
 set(lib_capture_target lib-test-window-win32-capture)
+set(lib_keyboard_target lib-test-window-win32-keyboard)
 foreach(fixture IN ITEMS capture keyboard)
     set(lib_fixture_${fixture} "../lib/window/win32/${fixture}.c")
 endforeach()
