@@ -2,28 +2,10 @@
 
 ## Current Work
 
-T107 S54 P2 through P6 delivered for owner acceptance. Shared scope frozen again. T107 remains open.
+No implementation subtask is active.
+Open task awaiting owner: T107.
 
-## M9 T107 S54 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S53, admitted S54 and approved P2 through P6 except PCM. |
-| Objective | P2 isolate package startup before repair. P3 select related checks. P4 align App interfaces. P5 remove redundant probes. P6 review and full delivery. |
-| Non-goals | No PCM, XP mirror, product behavior, external repository or user configuration changes. |
-| Reference Baseline | 556add7d with the reviewed code at 63d63ae3. |
-| Candidate Proposal | [Independent repository audit](../proposals/repository-review.md) |
-| Files And ABI Surface | Package driver, App and consumers, repository checks, Emulator checker and manifest only. No exported ABI change. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Private desktop startup controls and run-892-22305 passed 238/238 with four slots and both publications. See the proposal for timing and limitations. |
-| Expected Markers | Findings tied to responsible owners and observable effects. |
-| Asset Needs | Coordinator owns build/s54 and delivery run directories, logs and exit codes. 120 s inactivity limit, one probe job at a time. Remove after recording. |
-| Reporting Requirements | Brief prioritized conclusions, evidence and limits. |
-| Stop Conditions | Do not change the package test without evidence. Reject weaker coverage. |
-| Exit Criteria | Full delivery, independent review and verified remote commit. Await acceptance. |
-| Original Owner Request | 好，批准S54追加P任务，按照你的建议依次整改，PCM暂缓。采用多agent并行执行，package_smoke先隔离实测找到确切原因，严格落实八项质量规范，避免过度防御，不降低有效验证覆盖。相关公共组件仅限本次整改解冻，自行设定目标持续执行到全部完成，老规矩大全套，简短汇报。 |
-| Similar-Issue Sweep | Compare producer guarantees with consumers, assertion ownership, failure paths and phase boundaries. |
+Owner accepted and closed [S54](../history/M9-T107-S54-repository-review.md) at d8448f37. Public packages remain frozen.
 
 Owner accepted and closed [S53](../history/M9-T107-S53-shared-contracts.md) at 63d63ae3. T107 remains open.
 
@@ -72,6 +54,8 @@ Owner accepted and closed [S25](../history/M9-T107-S25-test-driver-costs.md) at 
 Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.md) at 8d0d13b7. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
 
 ## Current Technical Baseline
+
+S54 [warm full delivery](../history/M9-T107-S54-repository-review.md#p7-acceptance) passed 226/226 in 25.667 s after 238/238 with forced selftests. Both releases verified.
 
 S53 [repository checks](../history/M9-T107-S53-shared-contracts.md#p16-results) with 128 public, 73 local, 17 repository and 20 integration cases. Both publications verified.
 

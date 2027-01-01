@@ -36,3 +36,7 @@ Performance and execution efficiency. No product algorithm change or speedup cla
 Complexity and simplicity. Same P1 branch screen on changed C files, production 90 functions 368 to 368 peak 16, tests 151 functions 873 to 871 peak 37. Package monitor verification fell from 15 to 10. Its main rose from 5 to 10 to own allocation and the single shared shutdown path. Production C/H +58/-56 and test C/H +46/-70. No extra persistent state.
 
 Ownership, dependencies, test correspondence and regularity. P2 owns the process fixture at L2. P3 protects both selector edges without unconditional work. P4 keeps the Compat interface inward and updates direct unit and integration callers. P5 preserves independent test checks. No new dependency, platform exception or duplicate implementation.
+
+## P7 acceptance
+
+Owner accepted d8448f37 and closed S54. T107 stays open. Ordinary four-slot private desktop warm full run-2084-13314 passed 226/226 in 25.667 s before Git. Build 3.524/1.898 slot/elapsed seconds, foundation 0.429/0.429, L0 128 tests 16.615/8.617, L1 73 units 17.760/6.428 and 5 repository checks 5.271/3.425 (combined 23.031/12.852), L2 20 tests 39.313/17.513. Overlapping groups use a common queue. Change selection omitted 12 forced selftests compared with P6. Two preceding publication cleanup interruptions (5.090 and 4.749 s) were recovered from committed journals and excluded. Both destinations verified the new host and backend with user configurations preserved.
