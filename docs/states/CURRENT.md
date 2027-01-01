@@ -2,28 +2,30 @@
 
 ## Current Work
 
-T107 S51 P13 through P21 review at 5e18070c. Test and gate delivery 878ae6f7 verified. Owner approved P13 and P14. Full verification complete, awaiting owner acceptance. P15 unchanged. Public packages refrozen.
+T107 S52 P1 through P4 investigation complete at ea7c42c0, awaiting owner review. Production, tests and build logic frozen.
 
-## M9 T107 S51 Packet
+## M9 T107 S52 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved P6 through P11 after P1 through P5. Owner added P12 to simplify local adapters. Owner authorized P13 through P21 with advance production estimates and isolated performance checks. Four slots and private desktops. |
-| Objective | P6 coverage audit, P7 import, P8 desktop integration, P9 package policies, P10 obsolete wiring, P11 delivery, P12 outer gate consolidation. P13 task retirement, P14 paths and CRT, P15 tracing, P16 config fixtures, P17 large tests, P18 registration, P19 lexical checks, P20 scan reuse, P21 verification. |
-| Non-goals | XP and external repositories remain frozen. No unrelated changes to public packages or guest behavior. |
-| Reference Baseline | b955b968, S51 P5 full 254/254. NXVM 70fbdb6bd7. |
-| Candidate Proposal | [Desktop and VGA timing](../proposals/desktop-vga-costs.md) |
-| Files And ABI Surface | Six shared packages, local CI, tests, scripts and records. No product ABI change. |
+| Admission And Approval | Owner accepted S51 and admitted S52 investigation only. |
+| Objective | P1 hot full repeats, P2 comment invalidation, P3 Base dependency scope, P4 first launch cost. |
+| Non-goals | No implementation, new cache, reduced coverage, official publication or external edits. |
+| Reference Baseline | ea7c42c0, 240/240 in 66.703 s. |
+| Candidate Proposal | [Full timing](../proposals/full-costs.md) |
+| Files And ABI Surface | Task records only. ABI unchanged. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | In-place independent 128/128, small 220/220, full 240/240. See proposal for P5 baseline and P11, P12, P21 and final P13/P14 evidence. |
-| Expected Markers | Passing assertions, phase timings and cost attribution. |
-| Asset Needs | Coordinator owns build/s51-check, build/s51-config, build/s51-sym and qualification runs. Four slots maximum, 120 s inactivity stop per probe, 2 GiB scratch limit. |
-| Reporting Requirements | Separate measured causes, uncertainty and potential savings. |
-| Stop Conditions | Fixture failure, changed baseline, or invalid measurement. |
-| Exit Criteria | Measure both tiers by stage, review eight areas and verify remote delivery. |
-| Original Owner Request | 好，验收通过，收口S50，准入T107 S51，采用多agent并行调查Console Broker偶发5秒异常和VGA脏区对齐验证的计算成本，保持生产代码、公共十二目录和XP镜像冻结，先隔离实测，找到确切原因，给我完整的调查报告和优化建议，暂不实施。随后批准 P2 至 P5，公共十二目录仅解冻必要的测试夹具及清单，实测小全套和大全套各阶段槽秒及墙钟耗时。追加 P6 至 P11 原样导入 NXVM 公共 AB 十二目录，适配外围，生产逻辑和 XP 镜像零修改，四并发隔离桌面，不降低有效覆盖。P12 清理外围重复验证和不合理适配。 |
-| Similar-Issue Sweep | Separate supervisor, console and test work. Compare full and dirty routes on both CPUs. |
+| Verification | Isolated four-slot full runs and focused probes in the existing build tree. |
+| Expected Markers | Same test names and counts, stage durations and dependency evidence. |
+| Asset Needs | Coordinator owns build/s52 and its run directories. Log and exit per run. Stop after 120 s inactivity. Preserve unrelated runs and caches. |
+| Reporting Requirements | Distinguish measured costs from projections and uncertainties. |
+| Stop Conditions | Invalid baseline, missing checks or failed probes invalidate measurements. |
+| Exit Criteria | Review four hypotheses against a stable sub-30 s goal and report. |
+| Original Owner Request | 好，验收通过，收口S51，准入T107 S52，按照你的建议采用多agent并行调查这四项问题，先隔离实测，找到确切原因，给我完整的调查报告和优化建议，暂不实施。保持四并发和隔离桌面，不增加缓存框架，不降低有效验证覆盖，目标是大全套热执行稳定在30秒以内。 |
+| Similar-Issue Sweep | Cross-check public, local and integration executables and gates. |
+
+Owner accepted and closed [S51](../history/M9-T107-S51-desktop-vga-costs.md) at ea7c42c0.
 
 Owner accepted and closed [S50](../history/M9-T107-S50-local-test-costs.md) at a18a9c42.
 
@@ -67,7 +69,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-S50 at a18a9c42 passed 234/234 small and 254/254 full.
+S51 at ea7c42c0 passed 240/240 full and 128/128 standalone.
 
 S49 [full delivery](../history/M9-T107-S49-foundation-costs.md) at 886d63dd, 254/254 in 35.741 s before Git.
 

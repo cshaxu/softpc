@@ -1,0 +1,53 @@
+# Full verification costs
+
+## T107 S52 P1 repeatability
+
+Baseline ea7c42c0 after [S51](../history/M9-T107-S51-desktop-vga-costs.md). Read-only investigation for production, tests and build definitions. One coordinator ran the stock cached full path with all self-tests, four global slots and private desktops. In-memory module loading redirected both product destinations and the local test package to build/s52. No official deployment, guest configuration change or Git timing. The isolated destinations lack user configuration. Existing build and compiler caches stayed in place.
+
+All five runs passed the same 240 names (19 checks, 128 public, 73 local, 20 integration). Seconds below are wall times. Other time includes preflight, input checks, packaging, two sandbox publications and orchestration. One observation shim lost the promisified configure output before testing (run-2095-2769). Discarded it and fixed the observer for the last two rows.
+
+| Run | Local files emitted of 56 | Configure + build | Foundation | L0 | L1 + L2 | Total |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1550-10025 | 56 | 4.117 | 5.407 | 4.157 | 25.475 | 42.323 |
+| 1690-13455 | 1 | 4.058 | 5.303 | 4.180 | 19.863 | 36.508 |
+| 1808-7182 | 1 | 4.453 | 5.400 | 4.177 | 20.163 | 37.181 |
+| 2141-22175 | 1 | 3.851 | 5.338 | 4.094 | 19.509 | 35.939 |
+| 2258-15902 | 1 | 4.134 | 5.219 | 4.076 | 19.667 | 36.195 |
+
+Hot median 36.352 s, none under 30. Last run slot / wall seconds from configure plus unique Ninja command spans, inventory and preparation plus CTest durations, and first-start to last-result output arrival for each overlapping local level.
+
+| Phase | Slot | Wall |
+| --- | ---: | ---: |
+| Configure and cached build | 5.641 | 4.134 |
+| Foundation | 16.546 | 5.219 |
+| L0 | 15.067 | 4.076 |
+| L1 | 16.705 | 6.065 |
+| L2 | 39.987 | 17.172 |
+
+## P2 comment invalidation
+
+S51 slow run 32365-5006 used 148 unique Ninja commands. Eleven objects consumed 12.174 slot seconds, Base archive 0.245 and 131 executable links 46.903. Ten objects declare process_interface.h via Ninja deps. Two entry objects are timestamp-driven, one overlaps. The earlier attempted rename was reverted before this run. There is no surviving per-compile cache hit log. To isolate the final comment, fed old (878ae6f7) and current guarded headers via stdin ahead of the same real implementation include with Release flags and GCC -S. Identical assembly within each pair for process, Win32 module and Win32 process (SHA-256 prefixes 23715b6f1f47c1e8, 8e4cc2e5abec1da8, 7c02a1ed819c021e). Header mtime invalidates objects regardless of assembly. Archiving replaces the library and every linking target sees a newer input. No evidence for a persistent audio slowdown. Do not mask dependencies or restore timestamps.
+
+## P3 dependency granularity
+
+Ninja graph, product maps and defined symbols show 130 test EXEs plus host consume the archive. Four tests extract process functions (Base directory, host config, App config and presentation shutdown), two platform white boxes directly compile process code and the host uses module and process. The remaining 124 have no other rebuilt object input, 44.383 slot seconds, equivalent to 11.10 s at perfect four-way utilization. This is work, not predicted elapsed savings. Retain the aggregate contract and evaluate isolating process and module from core consumers in CMake. Verify both native exports and white-box tests. No benefit for unchanged hot builds. Avoid changing a common header for cosmetic edits alone.
+
+## P4 executable startup
+
+LastTest.log from S51 versus the first repeat, matching L0 names (former durations rounded to 10 ms). Relinked 87 tests fell from 19.78 to 5.164 slot seconds, other 13 binaries from 1.25 to 0.595, 28 scripts from 12.91 to 9.587. The shared variation is real. In the first two S52 runs, L1 first uses of 39 executable paths fell from 23.604 to 12.349 slot seconds. Other 34 selectors went from 6.270 to 4.514. L0 was stable. Local queue wall fell 5.612 s.
+
+Used existing Ninja link arguments and objects for three public tests, directing executable output into scratch and omitting unused import library output. Eight cycles each, serial, same path and working directory. Measured Popen creation separately from wait, each exit zero. Median milliseconds for first launch after linking, immediate repeat and existing warm executable.
+
+| Test | Create 1 / 2 / warm | Wait 1 / 2 / warm |
+| --- | --- | --- |
+| SHA256 | 69.70 / 5.23 / 5.06 | 45.61 / 44.14 / 42.75 |
+| Keyboard decode | 73.24 / 5.08 / 5.24 | 47.33 / 44.94 / 45.34 |
+| Base text | 67.04 / 5.05 / 5.03 | 40.92 / 39.31 / 39.62 |
+
+The measurable penalty is concentrated in process creation. No kernel trace identifies the responsible OS service. Historical host load cannot be reconstructed. No security exclusion or prewarming recommended.
+
+## Decision
+
+The 66.703 s run exceeded S51 P21 by 31.061 s. Configure/build explains 14.311, foundation 0.508, L0 6.136, local queue 9.316 and residual 0.790. Warm delivery has a different constraint. Restart begins at 2.38-2.40 s in the local queue, package after interactive predecessors at 5.86-5.90 s. They finish at 18.86-19.55 s. Preserve the DOS idle CPU measurement and desktop locks.
+
+Holding non-test time and measured durations fixed, replacing the entire tests stage with summed case durations divided by four gives optimistic 29.816, 30.367, 29.245 and 29.460 s. Ignores precedence and startup costs. Scheduling alone cannot guarantee 30. Next isolate configure cost, shared work in the largest gates, and the two guest paths before considering a scheduling change. Preserve all checks, L1 admission order and one global four-slot ceiling. No new cache or implementation.
