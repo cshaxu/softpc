@@ -1,4 +1,4 @@
-#include "private_console_interface.h"
+#include "tools/test-launcher/private_console_interface.h"
 #include "../../lib/window/desktop_interface.h"
 #include "kvm/session/session_interface.h"
 #include "lib/console-broker/console_interface.h"
@@ -73,7 +73,7 @@ static void integration_app_softpc_test_publish(kvm_session *kvm, kvm_base_publi
 
 int main(int argc, char **argv)
 {
-    if (!integration_app_softpc_test_private_console(argc, argv)) return 125;
+    if (!test_private_console(argc, argv)) return 125;
     kvm_session_options options = { .delivery = { .input_sink = integration_app_softpc_test_receive, .failure_sink = integration_app_softpc_test_failure } };
     kvm_session *kvm;
     lib_console_broker *broker;

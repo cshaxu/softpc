@@ -29,7 +29,7 @@ function relocate(tree, tests) {
         const command = test.command.map(arg => {
             const [define = ''] = arg.match(/^-D[^=]+=/) ?? [];
             const source = arg.slice(define.length).replaceAll('\\', '/');
-            if (!source.startsWith(prefix) || !/\.(exe|dll)$/i.test(source) || define === '-DHOST=') return arg;
+            if (!source.startsWith(prefix) || !/\.(exe|dll)$/i.test(source) || define === '-DHOST=' || source === prefix + 'test-launcher.exe') return arg;
             const path = source.slice(prefix.length);
             const name = labels.includes('exe-nxvm') ? path.replace(/^test\/integration\/exe-nxvm\//, 'exe-nxvm/') :
                 (path.startsWith('integration-') ? 'integration/' : 'app-softpc/') + path;

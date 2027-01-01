@@ -1,0 +1,5 @@
+cmake_minimum_required(VERSION 4.4.1)
+include("${CMAKE_CURRENT_LIST_DIR}/test-launcher/bootstrap.cmake")
+get_filename_component(tree "${OUTPUT}" DIRECTORY)
+test_launcher(image "${tree}/host-tools")
+file(CREATE_LINK "${image}" "${OUTPUT}")

@@ -638,16 +638,27 @@ target_link_libraries(integration-app-softpc-test-snapshot-transaction-smoke PRI
 add_test(NAME "integration/app-softpc/snapshot_transaction_smoke"
     COMMAND integration-app-softpc-test-snapshot-transaction-smoke)
 set_tests_properties("integration/app-softpc/snapshot_transaction_smoke" PROPERTIES TIMEOUT 20 LABELS "integration")
+# Build only for tests, using the host bootstrap rather than the x86 toolchain.
+set(test_launcher "${CMAKE_BINARY_DIR}/test-launcher.exe")
+add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/test-launcher.exe"
+    COMMAND "${CMAKE_COMMAND}" "-DOUTPUT=${test_launcher}" -P "${CMAKE_SOURCE_DIR}/tools/TestLauncher.cmake"
+    DEPENDS tools/TestLauncher.cmake tools/test-launcher/launcher.c
+        tools/test-launcher/bootstrap.cmake tools/test-launcher/private_console_interface.h
+    VERBATIM)
+add_custom_target(app-softpc-test-launcher DEPENDS "${test_launcher}")
+
 set(SOFTPC_SNAPSHOT_CROSS_PROCESS_WORK_DIRECTORY
     "${CMAKE_CURRENT_BINARY_DIR}/test-work/integration/app-softpc/snapshot_cross_process")
 add_test(NAME "integration/app-softpc/snapshot_cross_process"
     COMMAND "${CMAKE_COMMAND}"
+        "-DLAUNCHER=${test_launcher}"
         "-DSNAPSHOT_EXECUTABLE=$<TARGET_FILE:integration-app-softpc-test-snapshot-transaction-smoke>"
         "-DSNAPSHOT_WORKING_DIRECTORY=${SOFTPC_SNAPSHOT_CROSS_PROCESS_WORK_DIRECTORY}"
         -P "${CMAKE_SOURCE_DIR}/test/integration/app-softpc/snapshot_cross_process.cmake")
 set_tests_properties("integration/app-softpc/snapshot_cross_process" PROPERTIES TIMEOUT 30 LABELS "integration")
 add_test(NAME "integration/app-softpc/sb_archive_cross_process"
     COMMAND "${CMAKE_COMMAND}"
+        "-DLAUNCHER=${test_launcher}"
         "-DSB_EXECUTABLE=$<TARGET_FILE:app-softpc-test-device-contract-smoke>"
         -P "${CMAKE_SOURCE_DIR}/test/integration/app-softpc/sb_archive_cross_process.cmake")
 set_tests_properties("integration/app-softpc/sb_archive_cross_process" PROPERTIES TIMEOUT 30 LABELS "integration")
@@ -1004,39 +1015,34 @@ function(softpc_host_test_options target)
     endif()
 endfunction()
 
-add_executable(integration-app-softpc-test-desktop tools/desktop.c)
-
 function(softpc_host_test name resource lock)
     string(REPLACE "_" "-" stem "${name}")
     set(target integration-app-softpc-test-${stem}-smoke)
     set(case integration/app-softpc/${name}_smoke)
     add_executable(${target} test/${case}.c)
-    if(resource STREQUAL "console")
+    if(resource MATCHES "^(console|geometry)$")
+        set(console_arg "--private-${resource}")
         set(resource desktop)
-        set(console_arg --private-console)
-        target_link_libraries(${target} PRIVATE integration-app-softpc-test-private-console)
+        target_include_directories(${target} PRIVATE "${CMAKE_SOURCE_DIR}")
     endif()
     target_link_libraries(${target} PRIVATE ${ARGN})
     softpc_host_test_options(${target})
     if(resource STREQUAL "desktop")
-        add_dependencies(${target} integration-app-softpc-test-desktop)
-        add_test(NAME ${case} COMMAND integration-app-softpc-test-desktop "$<TARGET_FILE:${target}>" ${console_arg})
+        add_dependencies(${target} app-softpc-test-launcher)
+        add_test(NAME ${case} COMMAND "${test_launcher}" "$<TARGET_FILE:${target}>" ${console_arg})
     else()
         add_test(NAME ${case} COMMAND ${target})
     endif()
     set_tests_properties(${case} PROPERTIES LABELS "${resource}" RESOURCE_LOCK "${lock}" TIMEOUT 30)
 endfunction()
 
-add_library(integration-app-softpc-test-private-console OBJECT test/integration/app-softpc/win32/private_console.c)
-softpc_host_test_options(integration-app-softpc-test-private-console)
-target_link_libraries(integration-app-softpc-test-private-console PRIVATE lib-types)
 add_library(integration-app-softpc-test-broker-display OBJECT
     test/lib/console-broker/display.c test/lib/console/win32/display.c)
 softpc_host_test_options(integration-app-softpc-test-broker-display)
 target_link_libraries(integration-app-softpc-test-broker-display PRIVATE lib-console)
-softpc_host_test(lib_console_broker_display console native_desktop
+softpc_host_test(lib_console_broker_display geometry native_desktop
     integration-app-softpc-test-broker-display lib-console)
-softpc_host_test(kvm_console_broker_display console native_desktop
+softpc_host_test(kvm_console_broker_display geometry native_desktop
     integration-app-softpc-test-broker-display lib-console-broker kvm-console)
 softpc_host_test(kvm_frontend console native_desktop kvm-session lib-console-broker)
 softpc_host_test(kvm_window_modal desktop native_desktop kvm-window)
@@ -1051,7 +1057,7 @@ add_executable(integration-app-softpc-test-package-smoke test/integration/app-so
 # Use the released layout and immutable media with a disposable overlay configuration.
 file(GENERATE OUTPUT "${SOFTPC_OUTPUT_DIRECTORY}/nxvm.ini" CONTENT
     "[common]\nbackend=softpc32.dll\nconsole_control=1\n[softpc]\nfixed_disk0=\"${CMAKE_CURRENT_SOURCE_DIR}/assets/media/win31_en_installed.img\"\nfixed_disk0_mode=overlay\n" NEWLINE_STYLE LF)
-target_include_directories(integration-app-softpc-test-package-smoke PRIVATE src)
+target_include_directories(integration-app-softpc-test-package-smoke PRIVATE src "${CMAKE_SOURCE_DIR}")
 target_link_libraries(integration-app-softpc-test-package-smoke PRIVATE lib-base-core lib-storage)
 add_dependencies(integration-app-softpc-test-package-smoke exe-nxvm app-softpc-product)
 target_compile_definitions(integration-app-softpc-test-package-smoke PRIVATE
@@ -1061,8 +1067,9 @@ target_compile_definitions(integration-app-softpc-test-package-smoke PRIVATE
 if(WIN32)
     target_link_libraries(integration-app-softpc-test-package-smoke PRIVATE user32)
 endif()
-add_dependencies(integration-app-softpc-test-package-smoke integration-app-softpc-test-desktop)
-add_test(NAME "integration/app-softpc/package_smoke" COMMAND integration-app-softpc-test-desktop "${CMAKE_COMMAND}"
+add_dependencies(integration-app-softpc-test-package-smoke app-softpc-test-launcher)
+add_test(NAME "integration/app-softpc/package_smoke" COMMAND "${CMAKE_COMMAND}"
+    "-DLAUNCHER=${test_launcher}"
     "-DPROGRAM=$<TARGET_FILE:integration-app-softpc-test-package-smoke>" -P "${CMAKE_SOURCE_DIR}/tools/run_package_test.cmake")
 set_tests_properties("integration/app-softpc/package_smoke" PROPERTIES
     LABELS "integration;app-softpc;desktop;x86"
@@ -1076,6 +1083,7 @@ if(NOT types_kind STREQUAL "INTERFACE_LIBRARY")
 endif()
 include(tools/checks/build_ownership.cmake)
 add_custom_target(build-integration-tests)
+add_dependencies(build-integration-tests app-softpc-test-launcher)
 set(REPOSITORY_TEST_WORK "${CMAKE_BINARY_DIR}/test-work")
 add_subdirectory(test/exe-nxvm)
 add_subdirectory(test/integration/exe-nxvm)

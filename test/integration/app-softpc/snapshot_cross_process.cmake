@@ -23,7 +23,7 @@ foreach(suffix IN ITEMS "" "-empty")
             set(media "${snapshot_startup_media}")
         endif()
         execute_process(
-            COMMAND "${executable}" "${operation}" "${media}" "${snapshot_file}"
+            COMMAND "${LAUNCHER}" "${executable}" "${operation}" "${media}" "${snapshot_file}"
             WORKING_DIRECTORY "${SNAPSHOT_WORKING_DIRECTORY}"
             RESULT_VARIABLE result)
         if(NOT result EQUAL 0)

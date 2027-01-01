@@ -82,12 +82,17 @@ function registerProduct(name, command, labels, owner, invocations, pending) {
     assert(!invocations.has(invocation), 'Duplicate test invocation: ' + name);
     invocations.add(invocation);
     const desktop = labels.includes('desktop');
-    assert.equal(desktop, command[0].endsWith('/integration-app-softpc-test-desktop.exe'),
-        'Desktop isolation mismatch: ' + name);
-    if (desktop) pending.delete(normalize(command[0]));
+    const launch = command[0].endsWith('/test-launcher.exe');
+    const nested = command.some(arg => /^-DLAUNCHER=.+\/test-launcher\.exe$/.test(arg));
+    const packageTest = name === 'integration/app-softpc/package_smoke';
+    assert.equal(launch, desktop && !packageTest, 'Desktop isolation mismatch: ' + name);
+    assert.equal(nested, packageTest || name === 'integration/exe-nxvm/loader' ||
+        name.endsWith('_cross_process'), 'Nested isolation mismatch: ' + name);
+    assert.equal(command.includes('--private-geometry'), /\/(lib|kvm)_console_broker_display_smoke$/.test(name),
+        'Console geometry mismatch: ' + name);
     if (owner === 'exe-nxvm') return;
     const program = command.find(arg => arg.startsWith('-DPROGRAM='));
-    pending.delete(normalize(program ? program.slice(10) : command[desktop ? 1 : 0]));
+    pending.delete(normalize(program ? program.slice(10) : command[launch ? 1 : 0]));
 }
 
 function classify(tests, owners, sharedOnly, expected) {

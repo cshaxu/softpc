@@ -14,6 +14,7 @@ foreach(variant IN ITEMS backend bad-abi old-layout no-query)
 endforeach()
 add_dependencies(build-integration-tests exe-nxvm)
 add_test(NAME integration/exe-nxvm/loader COMMAND "${CMAKE_COMMAND}"
+    "-DLAUNCHER=${test_launcher}"
     "-DHOST=$<TARGET_FILE:exe-nxvm>"
     "-DBACKEND=$<TARGET_FILE:exe-nxvm-test-integration-backend>"
     "-DBAD_ABI=$<TARGET_FILE:exe-nxvm-test-integration-bad-abi>"

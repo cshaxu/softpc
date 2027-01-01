@@ -5,6 +5,8 @@
 No implementation subtask is active.
 Open task awaiting owner: T107.
 
+Owner authorized [S55](../history/M9-T107-S55-launcher.md) through closure. Windows qualification complete. Shared packages frozen.
+
 Owner accepted and closed [S54](../history/M9-T107-S54-repository-review.md) at d8448f37. Public packages remain frozen.
 
 Owner accepted and closed [S53](../history/M9-T107-S53-shared-contracts.md) at 63d63ae3. T107 remains open.
@@ -54,6 +56,8 @@ Owner accepted and closed [S25](../history/M9-T107-S25-test-driver-costs.md) at 
 Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.md) at 8d0d13b7. [S23](../history/M9-T107-S23-initial-fullscreen.md) closed under owner authorization at 20ebddec. Owner accepted [S22](../history/M9-T107-S22-dsp-reset.md) at e30acaf9.
 
 ## Current Technical Baseline
+
+S55 [launcher delivery](../history/M9-T107-S55-launcher.md#p8-qualification) passed 238/238 in 30.961 s including both verified releases. See the observation limits in the record.
 
 S54 [warm full delivery](../history/M9-T107-S54-repository-review.md#p7-acceptance) passed 226/226 in 25.667 s after 238/238 with forced selftests. Both releases verified.
 

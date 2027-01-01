@@ -32,6 +32,7 @@ function reject(name, body, reason = /x86 boundary/) {
 }
 
 try {
+    write('tools/helper.c', '/* CreateDesktopW */');
     write('src/app-softpc/machine/vm_interface.h', '#include <emulator/machine/machine_interface.h>\n');
     write('src/app-softpc/product/composed_machine.c', '#include <app-softpc/machine/vm_interface.h>\n');
     write('src/app-softpc/product/config_interface.h', '#include <lib/storage/mode_interface.h>\n');
@@ -44,9 +45,8 @@ try {
     write('test/integration/app-softpc/display.c', '#include <kvm/base/publisher_interface.h>');
     write('test/lib/window/desktop_interface.h', '');
     write('test/lib/console-broker/display_interface.h', '');
-    write('test/integration/app-softpc/private_console_interface.h', '');
     write('test/integration/app-softpc/lib_console_broker_display_smoke.c',
-        '#include "../../lib/console-broker/display_interface.h"\n#include "private_console_interface.h"');
+        '#include "../../lib/console-broker/display_interface.h"\n#include "tools/test-launcher/private_console_interface.h"');
     write('test/integration/app-softpc/kvm_frontend_smoke.c',
         '#include "../../lib/window/desktop_interface.h"\n#include "kvm/session/session_interface.h"');
     write('src/app-softpc/compat/device.h', '/* private */\n');
@@ -130,7 +130,9 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
     reject('test/exe-nxvm/probe.c', '#include "ibmpc-product/entry_interface.h"', /entry_interface/);
     write('src/lib/base/sync.h', 'void lib_base_signal(void);');
     reject('test/integration/app-softpc/kvm_window_modal_smoke.c',
-        '#include "private_console_interface.h"', /private_console_interface/);
+        '#include "tools/test-launcher/private_console_interface.h"', /private_console_interface/);
+    reject('tools/helper.c', 'CreateDesktopW();', /shared test launcher/);
+    reject('test/integration/app-softpc/win32/driver.c', 'CreateProcessW();', /shared test launcher/);
     reject('test/integration/app-softpc/win32/kvm_console_broker_display_smoke.c',
         '#include "../../../lib/console-broker/display_interface.h"', /display_interface/);
     reject('test/integration/app-softpc/kvm_window_retirement_smoke.c',

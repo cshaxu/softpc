@@ -71,18 +71,19 @@ const loader = { name: 'integration/exe-nxvm/loader', command: ['test'],
 const integrations = [desktop, audio, loader.name];
 tests.push(loader);
 {
-    const wrapper = 'bin/integration-app-softpc-test-desktop.exe';
+    const wrapper = 'bin/test-launcher.exe';
     const name = 'app-softpc/a_spc386';
     const rows = structuredClone(tests);
     rows[0].name = name;
     rows[0].command = ['unit-tests.exe', name];
     rows[2].name = 'checks/standalone_source_boundary';
     rows.push({ ...rows[2], name: 'checks/inward_component_boundaries' });
-    rows[3].command = [wrapper, '-DPROGRAM=desktop.exe'];
+    rows[3].command = [wrapper, 'desktop.exe'];
+    rows[5].command = ['cmake', '-DLAUNCHER=' + wrapper];
     rows[4].command = ['audio.exe'];
     for (const key of ['kvm.corpus', 'lib.types-layout', 'lib.manifest', 'exe-nxvm.services'])
         rows.push({ ...rows[1], name: key, properties: [{ name: 'LABELS', value: ['unit', key.split('.')[0]] }] });
-    const expected = ['unit-tests.exe', wrapper, 'desktop.exe', 'audio.exe'];
+    const expected = ['unit-tests.exe', 'desktop.exe', 'audio.exe'];
     const verify = (items, files = expected) => plan(items, 'small', [], ['app-softpc'], files);
     verify(rows);
     assert.throws(() => verify(rows.slice(0, -1)), /Missing mandatory shared check/);
@@ -91,6 +92,11 @@ tests.push(loader);
     rows[0].command[1] = 'wrong';
     assert.throws(() => verify(rows), /exact test selector/);
     rows[0].command[1] = name;
+    rows[5].command.pop();
+    assert.throws(() => verify(rows), /Nested isolation mismatch/);
+    rows[5].command.push('-DLAUNCHER=' + wrapper);
+    rows[3].command.push('--private-geometry');
+    assert.throws(() => verify(rows), /Console geometry mismatch/);
     rows[3].command.shift();
     assert.throws(() => verify(rows), /Desktop isolation mismatch/);
 }
@@ -193,7 +199,7 @@ try {
     writeFileSync('bin/test.exe', 'sample');
     const raw = { tests: [
         ...units.slice(0, -1),
-        { ...tests[0], command: [resolve('bin/test.exe')] },
+        { ...tests[0], command: [resolve('bin/test-launcher.exe'), resolve('bin/test.exe')] },
         { ...tests[1], command: ['cmake', '-DPROGRAM=' + resolve('bin/test.exe'), '-P', 'lifetime.cmake'] }
     ] };
     const stamp = ['inputs', 'host', 'dll', process.execPath, process.version].join(':');
@@ -218,14 +224,15 @@ try {
     assert(!currentGraph('bin', 'inputs'));
     assert.equal(installed.copied, 1);
     assert.equal(installed.tests.length, 2);
-    assert.equal(installed.tests[1].command[1], '-DPROGRAM=' + installed.tests[0].command[0]);
-    assert.match(installed.tests[0].command[0], /assets\/test\/app-softpc\/test\.exe$/);
+    assert.equal(installed.tests[0].command[0], resolve('bin/test-launcher.exe'));
+    assert.equal(installed.tests[1].command[1], '-DPROGRAM=' + installed.tests[0].command[1]);
+    assert.match(installed.tests[0].command[1], /assets\/test\/app-softpc\/test\.exe$/);
     publish();
     const { count, copied } = JSON.parse(readFileSync('test-package.json'));
     assert.equal(count, 1);
     assert.equal(copied, 0);
     assert.throws(() => load('changed'), /inputs changed/);
-    writeFileSync(installed.tests[0].command[0], 'altered');
+    writeFileSync(installed.tests[0].command[1], 'altered');
     assert.throws(() => load(), /Stale test executable/);
     publish();
     assert.deepEqual(load(), reused);

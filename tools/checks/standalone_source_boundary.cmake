@@ -85,6 +85,10 @@ endif()
 # Target post-build validation does not generate source files.
 string(REGEX REPLACE "add_custom_command[ \t\r\n]*\\([ \t\r\n]*target[ \t\r\n]+[a-z0-9_-]+[ \t\r\n]+post_build[^)]*\\)" ""
     normalized_build_definition "${normalized_build_definition}")
+# The host bootstrap emits a single test executable, never a source unit.
+string(REPLACE [=[add_custom_command(output "${cmake_binary_dir}/test-launcher.exe"
+    command "${cmake_command}" "-doutput=${test_launcher}" -p "${cmake_source_dir}/tools/testlauncher.cmake"]=] ""
+    normalized_build_definition "${normalized_build_definition}")
 if(normalized_build_definition MATCHES
     "(add_custom_command|python3|generated-(ccpu|cvid|device))")
     message(FATAL_ERROR "Standalone build retains other generated-source machinery")

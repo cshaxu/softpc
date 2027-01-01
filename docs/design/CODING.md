@@ -233,8 +233,12 @@ Repository gates and independent L0 tests can fill available slots while
 local tests run. Enter the original CTest package directories in place.
 Keep original work directories, properties and commands. An L0-only
 invocation remains independent. Any failed case blocks qualification.
-Desktop cases use
-`tools/desktop.c` to launch each driver on its own Windows desktop.
+The [host launcher](../../tools/test-launcher/README.md) runs CTest on a private desktop.
+A separate launcher isolates each desktop case. The two Broker geometry
+drivers need hidden native console windows. Other GUI drivers use windowless
+consoles so their first window can show normally. The loader and cross-process
+scripts pass the same launcher to each native invocation. The host bootstrap
+selects its own compiler and never ships in either product directory.
 Local cases have private run directories. CTest admits L1 application units before L2 without a
 completion barrier. Each test uses one slot. Preserve resource locks and
 timeouts. Verify application starts and exact JUnit membership per phase.
@@ -302,8 +306,10 @@ integration tests. The live restart test starts at high priority (COST 100). Kee
 idle bound unchanged under parallel load. The preset
 excludes native desktop and audio tests. To include the latter, keep an interactive
 Windows desktop or RDP session connected with the required audio/MIDI devices
-available. The native package test covers compact and normal geometry in one
-child with an overlay disk fixture. It uses the pinned headless-run v2.0.0 x64 supervisor:
+available. The native package test runs two successive children with overlay media.
+The hidden geometry child covers compact takeover and normal restart in the
+same process. The windowless console child checks the first visible KVM window
+and the GUI lifecycle. Both run under the pinned headless-run v2.0.0 x64 supervisor:
 
 ```bat
 cmake -P tools/Headless-Run.cmake

@@ -5,7 +5,7 @@
 #include "lib/storage/file_interface.h"
 #include <stdio.h>
 
-#include <windows.h>
+#include "tools/test-launcher/private_console_interface.h"
 #include <wchar.h>
 
 #ifndef SOFTPC_PACKAGE_DIRECTORY
@@ -482,7 +482,7 @@ static int integration_app_softpc_win32_test_package_window_restart(PROCESS_INFO
  * replacement, and the new cold run must all occur in the child package. */
 static int integration_app_softpc_win32_test_prepare_console(HANDLE output)
 {
-    /* This hidden test-owned Console needs room for an 80x25 raw surface.
+    /* This test-owned Console needs room for an 80x25 raw surface.
      * Narrow desktops can make the inherited font too large. Change only
      * this child's fixture font, never the user's Console or product policy. */
     COORD maximum = GetLargestConsoleWindowSize(output);
@@ -500,62 +500,71 @@ static int integration_app_softpc_win32_test_prepare_console(HANDLE output)
     return 0;
 }
 
-static int integration_app_softpc_win32_test_start_monitor(PROCESS_INFORMATION *process, HANDLE input, HANDLE output)
+static int integration_app_softpc_win32_test_start_monitor(PROCESS_INFORMATION *process, HANDLE input,
+    HANDLE output, BOOL geometry)
 {
     /* First launch includes native audio/host initialization; an online RDP
      * run took over ten seconds before this same child became ready. Give
      * startup its own fixture budget, retaining the exact prompt assertion
      * and the shorter budgets for subsequent machine/UI operations. */
     if (!integration_app_softpc_win32_test_package_wait_monitor_prompt(output, process->hProcess, 30000u)) return 3;
-    if (!integration_app_softpc_win32_test_package_check_viewport()) return 22;
-    /* Exercise the shipping CLI provider, not only the debug library link.
-       Entering before start must leave the machine stopped and permit help. */
-    if (!integration_app_softpc_win32_test_package_send_text(input, "debug\r") ||
-        !integration_app_softpc_win32_test_package_wait_debug_prompt(output) ||
-        !integration_app_softpc_win32_test_package_send_text(input, "r\r") ||
-        !integration_app_softpc_win32_test_package_wait_for_text("Machine must be paused", 5000u) ||
-        !integration_app_softpc_win32_test_package_send_text(input, "?\r") ||
-        !integration_app_softpc_win32_test_package_wait_for_text("debug32", 5000u) ||
-        !integration_app_softpc_win32_test_package_send_text(input, "q\r") ||
-        !integration_app_softpc_win32_test_package_wait_monitor_prompt(output, process->hProcess, 5000u)) return 17;
-    /* Exercise the first raw takeover in a compact child Console. */
-    SMALL_RECT viewport = {0, 0, 29, 11};
-    COORD extent = {30, 12};
-    if (!SetConsoleWindowInfo(output, TRUE, &viewport) ||
-        !SetConsoleScreenBufferSize(output, extent)) return 19;
+    if (geometry) {
+        int stage = integration_app_softpc_win32_test_prepare_console(output);
+        if (stage) return stage;
+        if (!integration_app_softpc_win32_test_package_check_viewport()) return 22;
+        /* Exercise the first raw takeover in a compact child Console. */
+        SMALL_RECT viewport = {0, 0, 29, 11};
+        COORD extent = {30, 12};
+        if (!SetConsoleWindowInfo(output, TRUE, &viewport) ||
+            !SetConsoleScreenBufferSize(output, extent)) return 19;
+    } else {
+        /* Exercise the shipping CLI provider, not only the debug library link.
+           Entering before start must leave the machine stopped and permit help. */
+        if (!integration_app_softpc_win32_test_package_send_text(input, "debug\r") ||
+            !integration_app_softpc_win32_test_package_wait_debug_prompt(output) ||
+            !integration_app_softpc_win32_test_package_send_text(input, "r\r") ||
+            !integration_app_softpc_win32_test_package_wait_for_text("Machine must be paused", 5000u) ||
+            !integration_app_softpc_win32_test_package_send_text(input, "?\r") ||
+            !integration_app_softpc_win32_test_package_wait_for_text("debug32", 5000u) ||
+            !integration_app_softpc_win32_test_package_send_text(input, "q\r") ||
+            !integration_app_softpc_win32_test_package_wait_monitor_prompt(output, process->hProcess, 5000u)) return 17;
+    }
     if (!integration_app_softpc_win32_test_package_send_text(input, "start\r")) return 4;
+    if (!integration_app_softpc_win32_test_package_wait_for_dos_prompt(1, 10000u)) return 5;
     return 0;
 }
 
-static int integration_app_softpc_win32_test_restart_console(PROCESS_INFORMATION *process, HANDLE input, HANDLE output)
+static int integration_app_softpc_win32_test_pause_console(PROCESS_INFORMATION *process, HANDLE input, HANDLE output)
 {
-    if (!integration_app_softpc_win32_test_package_wait_for_dos_prompt(1, 10000u)) return 5;
-    /* Guest text takeover requests Console focus. The test owns this
-     * Console, so hide it again after that transition; all following input
-     * and output assertions use its handles rather than visible pixels. */
-    ShowWindow(GetConsoleWindow(), SW_HIDE);
-    if (!integration_app_softpc_win32_test_package_send_text(input, "ver\r") ||
-        !integration_app_softpc_win32_test_package_wait_for_buffer_text("Version", 1, 5000u)) return 14;
-    if (!integration_app_softpc_win32_test_package_send_text(input, "cls\r") ||
-        !integration_app_softpc_win32_test_package_wait_for_buffer_text("Version", 0, 5000u)) return 15;
     if (!integration_app_softpc_win32_test_package_send_key(input, 'P', 0x19u, 'p',
             LEFT_CTRL_PRESSED | LEFT_ALT_PRESSED)) return 6;
     /* The product attaches the monitor Console only after PAUSED completion;
        the visible proof is its rearmed cooked prompt, not text written while
        the former VM Console was still Current. */
     if (!integration_app_softpc_win32_test_package_wait_monitor_prompt(output, process->hProcess, 5000u)) return 7;
+    return 0;
+}
+
+static int integration_app_softpc_win32_test_restart_console(PROCESS_INFORMATION *process, HANDLE input, HANDLE output)
+{
+    if (!integration_app_softpc_win32_test_package_send_text(input, "ver\r") ||
+        !integration_app_softpc_win32_test_package_wait_for_buffer_text("Version", 1, 5000u)) return 14;
+    if (!integration_app_softpc_win32_test_package_send_text(input, "cls\r") ||
+        !integration_app_softpc_win32_test_package_wait_for_buffer_text("Version", 0, 5000u)) return 15;
+    int stage = integration_app_softpc_win32_test_pause_console(process, input, output);
+    if (stage) return stage;
     if (!integration_app_softpc_win32_test_package_send_text(input, "stop\r")) return 8;
     if (!integration_app_softpc_win32_test_package_wait_for_text("Machine stopped.", 5000u)) return 9;
     /* The monitor may have resized since the compact first boot. Fit the
-       viewport inside both buffers before restoring the debugger grid. */
+       viewport inside both buffers before restoring the standard grid. */
     CONSOLE_SCREEN_BUFFER_INFO info;
-    COORD extent = {80, 25};
-    SMALL_RECT viewport = {0, 0, extent.X - 1, extent.Y - 1};
+    COORD restored = {80, 25};
+    SMALL_RECT viewport = {0, 0, restored.X - 1, restored.Y - 1};
     if (!GetConsoleScreenBufferInfo(output, &info)) return 23;
-    SMALL_RECT fit = {0, 0, min(info.dwSize.X, extent.X) - 1,
-        min(info.dwSize.Y, extent.Y) - 1};
+    SMALL_RECT fit = {0, 0, min(info.dwSize.X, restored.X) - 1,
+        min(info.dwSize.Y, restored.Y) - 1};
     if (!SetConsoleWindowInfo(output, TRUE, &fit)) return 24;
-    if (!SetConsoleScreenBufferSize(output, extent)) return 20;
+    if (!SetConsoleScreenBufferSize(output, restored)) return 20;
     if (!SetConsoleWindowInfo(output, TRUE, &viewport)) return 25;
     if (!integration_app_softpc_win32_test_package_send_text(input, "start\r")) return 10;
     /* The Console screen retains its last cells until the new raw renderer
@@ -565,11 +574,11 @@ static int integration_app_softpc_win32_test_restart_console(PROCESS_INFORMATION
     if (!integration_app_softpc_win32_test_package_wait_for_dos_prompt(0, 5000u)) return 11;
     if (!integration_app_softpc_win32_test_package_wait_for_buffer_text("Starting MS-DOS", 1, 10000u)) return 12;
     if (!integration_app_softpc_win32_test_package_wait_for_dos_prompt(1, 10000u)) return 13;
-    return 0;
+    return integration_app_softpc_win32_test_pause_console(process, input, output);
 }
 
 static int integration_app_softpc_win32_test_verify_package_monitor_restart(PROCESS_INFORMATION *process,
-    DWORD *out_error)
+    BOOL geometry, DWORD *out_error)
 {
     HANDLE input, output;
     int stage;
@@ -581,61 +590,70 @@ static int integration_app_softpc_win32_test_verify_package_monitor_restart(PROC
     if (input == INVALID_HANDLE_VALUE || output == INVALID_HANDLE_VALUE) {
         stage = 2; goto done;
     }
-    stage = integration_app_softpc_win32_test_prepare_console(output);
-    if (!stage) stage = integration_app_softpc_win32_test_start_monitor(process, input, output);
-    if (!stage) stage = integration_app_softpc_win32_test_restart_console(process, input, output);
-    if (!stage && !integration_app_softpc_win32_test_package_window_restart(process, input, output)) stage = 16;
+    stage = integration_app_softpc_win32_test_start_monitor(process, input, output, geometry);
+    if (!stage) {
+        if (geometry) stage = integration_app_softpc_win32_test_restart_console(process, input, output);
+        else if (!integration_app_softpc_win32_test_package_window_restart(process, input, output)) stage = 16;
+    }
+    if (!stage && !integration_app_softpc_win32_test_package_send_text(input, "exit\r")) stage = 26;
 done:
     if (stage) {
         *out_error = GetLastError();
         (void)integration_app_softpc_win32_test_package_read_buffer();
     }
+    if (!geometry) remove(SOFTPC_PACKAGE_DIRECTORY "/ui-test.spcs");
     if (input != INVALID_HANDLE_VALUE) CloseHandle(input);
     if (output != INVALID_HANDLE_VALUE) CloseHandle(output);
     return stage;
 }
 
+static int integration_app_softpc_win32_test_run_package(WCHAR *desktop, BOOL geometry)
+{
+    PROCESS_INFORMATION process;
+    DWORD error, child_exit = STILL_ACTIVE;
+    int stage = 1;
+
+    if (!test_private_launch(desktop, L"" SOFTPC_PACKAGE_EXECUTABLE, NULL,
+            L"" SOFTPC_PACKAGE_DIRECTORY, 0u, geometry, &process)) {
+        fprintf(stderr, "softpc-package-smoke: private launch failed: %lu\n", GetLastError());
+        return 1;
+    }
+    CloseHandle(process.hThread);
+    error = test_private_attach(&process, 10000u);
+    if (!error) {
+        stage = integration_app_softpc_win32_test_verify_package_monitor_restart(&process, geometry, &error);
+        FreeConsole();
+    }
+    if (!stage) {
+        DWORD wait = WaitForSingleObject(process.hProcess, 10000u);
+        if (wait != WAIT_OBJECT_0) {
+            stage = 27;
+            error = wait == WAIT_TIMEOUT ? ERROR_TIMEOUT : GetLastError();
+        }
+    }
+    GetExitCodeProcess(process.hProcess, &child_exit);
+    CloseHandle(process.hProcess);
+    if (stage || child_exit) {
+        fprintf(stderr, "softpc-package-smoke: geometry=%d stage=%d error=%lu child=0x%08lx\n",
+            geometry, stage, error, child_exit);
+        integration_app_softpc_win32_test_package_report_last_screen();
+        return 1;
+    }
+    return 0;
+}
+
 int main(void)
 {
-    STARTUPINFOA startup = { sizeof(startup) };
-    PROCESS_INFORMATION process = { 0 };
-    DWORD wait_result;
-    DWORD error = ERROR_SUCCESS;
-    int stage;
-
+    WCHAR desktop[96];
+    DWORD bytes;
     if (!integration_app_softpc_win32_test_verify_fixed_ini()) {
         fputs("softpc-package-smoke: invalid fixed package configuration\n", stderr);
         return 1;
     }
-    /* Give the child our private console from the outset. STARTF_USESHOWWINDOW
-       would also hide the first KVM Window. The package has no CLI surface. */
-    (void)FreeConsole();
-    if (!AllocConsole()) {
-        fprintf(stderr, "softpc-package-smoke: AllocConsole failed: %lu\n", GetLastError());
-        return 1;
-    }
-    ShowWindow(GetConsoleWindow(), SW_HIDE);
-    if (!CreateProcessA(SOFTPC_PACKAGE_EXECUTABLE, NULL, NULL, NULL, FALSE,
-            0u, NULL, SOFTPC_PACKAGE_DIRECTORY, &startup,
-            &process)) {
-        fprintf(stderr, "softpc-package-smoke: CreateProcess failed: %lu\n",
-            (unsigned long)GetLastError());
-        return 1;
-    }
-    stage = integration_app_softpc_win32_test_verify_package_monitor_restart(&process, &error);
-    if (stage) {
-        DWORD child_exit = STILL_ACTIVE;
-        (void)GetExitCodeProcess(process.hProcess, &child_exit);
-        fprintf(stderr, "softpc-package-smoke: configured monitor pause-stop-start route failed (stage=%d error=%lu)\n",
-            stage, (unsigned long)error);
-        fprintf(stderr, "softpc-package-smoke: child exit=0x%08lx (0x00000103 means still running)\n",
-            (unsigned long)child_exit);
-        integration_app_softpc_win32_test_package_report_last_screen();
-    }
-    TerminateProcess(process.hProcess, stage ? 1u : 0u);
-    wait_result = WaitForSingleObject(process.hProcess, 5000u);
-    CloseHandle(process.hThread);
-    CloseHandle(process.hProcess);
-    if (!stage || stage == 16) remove(SOFTPC_PACKAGE_DIRECTORY "/ui-test.spcs");
-    return !stage && wait_result == WAIT_OBJECT_0 ? 0 : 1;
+    if (!GetUserObjectInformationW(GetThreadDesktop(GetCurrentThreadId()), UOI_NAME,
+            desktop, sizeof(desktop), &bytes)) return 1;
+    /* Only the compact first takeover requires native buffer growth.
+     * Never apply hidden startup flags to the first KVM Window. */
+    return integration_app_softpc_win32_test_run_package(desktop, TRUE) ||
+        integration_app_softpc_win32_test_run_package(desktop, FALSE);
 }

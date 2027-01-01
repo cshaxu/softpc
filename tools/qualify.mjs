@@ -103,7 +103,7 @@ async function build(sharedOnly = false) {
     }
     if (owners.length !== layers.length) await checkInner();
     const targets = owners.slice(0, -1).flatMap(k => ['src/' + k + '/all', 'test/' + k + '/all']);
-    if (!sharedOnly) targets.push('app-softpc-tests');
+    targets.push(sharedOnly ? 'app-softpc-test-launcher' : 'app-softpc-tests');
     report.timestamps = {};
     return stage('build', async () => {
         const start = Date.now();
@@ -152,7 +152,7 @@ async function suite(directory, levels) {
     const path = suffix => join(run, 'suite' + suffix);
     const args = ['--test-dir', directory, '--tests-from-file', path('.txt'),
         '-j', String(buildPreset.jobs), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
-    const task = execute('ctest.exe', args, { windowsHide: true, maxBuffer: 32 << 20 });
+    const task = execute(join(tree, 'test-launcher.exe'), [join(process.env.KIT, 'ctest.exe'), ...args], { windowsHide: true, maxBuffer: 32 << 20 });
     const starts = [];
     let rest = '';
     task.child.stdout.on('data', chunk => {

@@ -53,7 +53,6 @@ const fixtureUsers = new Map([
     ['softpc.new/base/keymouse/keyboard_interface.h', /^(machine\/(keyboard_driver|irq_smoke)|softpc\.new\/base\/keymouse\/keyboard_smoke)\.c$/],
     ['softpc.new/processor_interface.h', /^(machine\/mirror_driver|softpc\.new\/base\/(ccpu386\/bios_access|cvidc\/chain2_rule)_smoke)\.c$/],
     ['softpc.new/video_probe_interface.h', /^(machine\/vga_frame_smoke|compat\/win32\/dib_probe|softpc\.new\/video_probe)\.c$/],
-    ['integration/private_console_interface.h', /^integration\/((lib_console_broker_display|kvm_console_broker_display|kvm_frontend)_smoke|win32\/private_console)\.c$/],
     ['integration/process_interface.h', /^integration\/(runtime_restart_boot_smoke|win32\/process)\.c$/]
 ]);
 
@@ -301,9 +300,10 @@ export function readBoundary(root, database) {
     const key = path => (path.startsWith(prefix) ? path.slice(prefix.length) : relative(root, path))
         .replaceAll('\\', '/').toLowerCase();
     const files = new Map();
-    for (const tree of ['src', 'test']) {
+    for (const tree of ['src', 'test', 'tools']) {
         for (const name of readdirSync(resolve(root, tree), { recursive: true })) {
             const path = resolve(root, tree, name);
+            if (tree === 'tools' && /^test-launcher[\\/]/.test(name)) continue;
             if (/\.(?:c|h|rc)$/i.test(name)) files.set(key(path), readFileSync(path, 'latin1'));
         }
     }
@@ -334,6 +334,9 @@ export function checkBoundary({ root, key, files, commands }, release = true) {
         if (!parsed) {
             const text = logicalSource(files.get(file));
             const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
+            if (/^(test|tools)\//.test(file) &&
+                /\b(?:CreateDesktop(?:Ex)?[AW]?|SetThreadDesktop|SwitchDesktop|CreateProcess(?:AsUser)?[AW]?|CREATE_NEW_CONSOLE|CREATE_NO_WINDOW|STARTF_USESHOWWINDOW|AllocConsole|AttachConsole|CreateJobObject[AW]?|AssignProcessToJobObject)\b/.test(code))
+                fail('use the shared test launcher');
             parsed = { text, code };
             if (/^src\/app-softpc\/(?:(?:product|machine|compat)\/.*\.[ch]|sb_config_interface\.h)$/.test(file)) {
                 if (/\b(?:fopen|freopen|_wfopen|CreateFile[AW]|lib_c_fopen|lib_win32_wfopen|lib_win32_create_file_[aw])\s*\(/.test(code))
@@ -372,6 +375,12 @@ export function checkBoundary({ root, key, files, commands }, release = true) {
                 continue;
             }
             const header = token.slice(1, -1).replaceAll('\\', '/').toLowerCase().replace(/^(\.\/)+/, '');
+            if (/(^|\/)test-launcher\//.test(header)) {
+                if (header !== 'tools/test-launcher/private_console_interface.h' ||
+                    !/^test\/integration\/app-softpc\/((lib_console_broker_display|kvm_console_broker_display|kvm_frontend)_smoke|win32\/package_smoke)\.c$/.test(file))
+                    fail(token);
+                continue;
+            }
             const target = locate(file, header, token.startsWith('"'), search);
             if (search.driver && target.endsWith('.c')) fail('embedded implementation ' + target);
             if (search.portable && target.startsWith(mirror)) fail('XP dependency ' + token);

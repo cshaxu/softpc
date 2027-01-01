@@ -384,7 +384,7 @@ configure `test/exe-nxvm` in a separate build directory, build the
 `shared-exe-nxvm-tests` target and run CTest there. Use the original source tree
 with separate binary directories and inspect the actual build dependencies.
 
-The six packages synchronize verbatim between SoftPC and NXVM. Each repository builds its own local copy. The importing test launcher provides an exclusive hidden console on a private desktop for both Broker drivers and the KVM frontend.
+The six packages synchronize verbatim between SoftPC and NXVM. Each repository builds its own local copy. The independent [Windows test launcher](../../tools/test-launcher/README.md) owns private desktops and process jobs outside the six packages. The KVM frontend uses a windowless console. Only native geometry probes use a console window hidden from creation.
 
 `lib/types` defines copied scalar, status and input values and external
 declarations. `lib/base` provides synchronization, clocks and native input

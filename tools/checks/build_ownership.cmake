@@ -77,7 +77,6 @@ function(softpc_check_test_input target path)
     set(allowed_integration-app-softpc-test-kvm-window-modal-smoke test/lib/window/win32/desktop.c)
     set(allowed_integration-app-softpc-test-kvm-window-retirement-smoke
         test/lib/window/win32/retirement.c test/kvm/window/retirement.c)
-    set(allowed_integration-app-softpc-test-private-console test/integration/app-softpc/win32/private_console.c)
     set(allowed_integration-app-softpc-test-package-smoke test/integration/app-softpc/win32/package_smoke.c)
     set(allowed_integration-app-softpc-test-sb-midi-native-smoke test/integration/app-softpc/win32/sb_midi_native_smoke.c)
     set(allowed_app-softpc-test-pcm test/app-softpc/fixture_pcm.c)
@@ -142,9 +141,6 @@ function(softpc_check_display_links target)
         if(edge MATCHES "integration-app-softpc-test-broker-display" AND
            NOT target MATCHES "^integration-app-softpc-test-(lib|kvm)-console-broker-display-smoke$")
             softpc_reject("Build ownership: unauthorized Broker display fixture for ${target}")
-        elseif(edge MATCHES "integration-app-softpc-test-private-console" AND
-               NOT target MATCHES "^integration-app-softpc-test-((lib|kvm)-console-broker-display|kvm-frontend)-smoke$")
-            softpc_reject("Build ownership: unauthorized private console fixture for ${target}")
         endif()
     endforeach()
 endfunction()
@@ -185,6 +181,7 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
     softpc_verify("Build ownership:" softpc_check_helper_names softpc "function(hash out value)")
     file(GLOB_RECURSE helpers "${SOFTPC_SOURCE_DIR}/tools/*.cmake"
         "${SOFTPC_SOURCE_DIR}/test/integration/app-softpc/*.cmake")
+    list(FILTER helpers EXCLUDE REGEX "/tools/test-launcher/")
     list(APPEND helpers "${SOFTPC_SOURCE_DIR}/CMakeLists.txt")
     foreach(path IN LISTS helpers)
         file(READ "${path}" contents)
@@ -194,14 +191,6 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
             softpc_check_helper_names(softpc "${contents}")
         endif()
     endforeach()
-    softpc_verify("" softpc_check_build_source integration-app-softpc-test-private-console
-        test/integration/app-softpc/win32/private_console.c)
-    softpc_verify("unauthorized test source" softpc_check_build_source integration-app-softpc-test-kvm-frontend-smoke
-        test/integration/app-softpc/win32/private_console.c)
-    softpc_verify("" softpc_check_display_links integration-app-softpc-test-kvm-frontend-smoke
-        integration-app-softpc-test-private-console)
-    softpc_verify("unauthorized private console" softpc_check_display_links integration-app-softpc-test-kvm-window-modal-smoke
-        "$<LINK_ONLY:integration-app-softpc-test-private-console>")
     softpc_verify("" softpc_check_product_links app-softpc-product-extensions emulator-snapshot)
     softpc_verify("" softpc_check_display_links integration-app-softpc-test-lib-console-broker-display-smoke
         integration-app-softpc-test-broker-display)

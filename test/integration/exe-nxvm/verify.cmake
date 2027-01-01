@@ -22,7 +22,7 @@ file(CREATE_LINK "${BACKEND}" "${WORK}/cwd/extension.dll")
 file(WRITE "${WORK}/cwd/nxvm.ini" "${settings}")
 
 function(exe_nxvm_test_check expected marker)
-    execute_process(COMMAND "${exe}" "fixture action" WORKING_DIRECTORY "${WORK}/cwd"
+    execute_process(COMMAND "${LAUNCHER}" "${exe}" "fixture action" WORKING_DIRECTORY "${WORK}/cwd"
         RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error TIMEOUT 5)
     if(expected EQUAL 37)
         if(name STREQUAL "nxvm32.exe")

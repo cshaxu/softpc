@@ -1,6 +1,6 @@
 set(archive "${CMAKE_CURRENT_BINARY_DIR}/sb-archive.bin")
 foreach(operation IN ITEMS sb-save sb-load)
-    execute_process(COMMAND "${SB_EXECUTABLE}" "${operation}" "${archive}"
+    execute_process(COMMAND "${LAUNCHER}" "${SB_EXECUTABLE}" "${operation}" "${archive}"
         RESULT_VARIABLE result)
     if(NOT result STREQUAL "0")
         file(REMOVE "${archive}")
