@@ -6,6 +6,54 @@ function(softpc_expect_outward_rejection path contents owner dependency)
     softpc_verify("${owner} -> ${dependency}" softpc_check_inward_file "${path}" "${owner}" "${contents}")
 endfunction()
 
+softpc_verify("Foreign frontend" softpc_check_frontend_owner emulator/session "emulator_session_derive_presentation()")
+softpc_verify("Foreign frontend" softpc_check_frontend_owner emulator/control "lib_console_broker_replace()")
+softpc_verify("Foreign frontend" softpc_check_frontend_owner kvm/session "console_control")
+softpc_verify("Missing frontend" softpc_check_frontend_owner kvm/session "/* kvm_session_route_for */ kvm_session_next_action()")
+softpc_verify("only borrow" softpc_check_frontend_contract emulator_control "struct emulator_control { lib_console_broker *broker }")
+softpc_verify("single delivery" softpc_check_frontend_contract kvm_session_options
+    "struct kvm_session_options { kvm_base_component_delivery a, b }")
+softpc_verify("leaf options" softpc_check_frontend_contract kvm_base_component_options
+    "struct kvm_base_component_options { kvm_types_input_sink sink }")
+softpc_verify("Incomplete input origin" softpc_check_frontend_contract kvm_types_input_origin "struct kvm_types_input_origin { lib_u64 identity }")
+softpc_verify("source attribution" softpc_check_frontend_contract kvm_types_input_event "struct kvm_types_input_event { kvm_types_input_source source }")
+# Keep declaration separators out of softpc_verify's argument list.
+function(softpc_check_sample name)
+    softpc_check_frontend_contract("${name}" "struct ${name} { ${sample} };")
+endfunction()
+
+function(softpc_verify_fields expected name sample)
+    softpc_verify("${expected}" softpc_check_sample "${name}")
+endfunction()
+
+softpc_verify_fields("" kvm_types_input_origin "lib_u64\nidentity ; kvm_types_input_source /* key */\tsource;")
+foreach(bad IN ITEMS "lib_u64 identity_extra" "mylib_u64 identity" "lib_u64 identity2" "lib_u64 identity[2]")
+    softpc_verify_fields("Incomplete input origin" kvm_types_input_origin "${bad}; kvm_types_input_source source;")
+endforeach()
+foreach(bad IN ITEMS "kvm_types_input_source source2" "kvm_types_input_source source_" "mykvm_types_input_source source")
+    softpc_verify_fields("Incomplete input origin" kvm_types_input_origin "lib_u64 identity; ${bad};")
+endforeach()
+softpc_verify("Missing frontend struct" softpc_check_frontend_contract emulator_control "mystruct emulator_control {}")
+softpc_verify_fields("" emulator_control "int console_brokerage;")
+softpc_verify_fields("" kvm_window_options "int mykvm_types_input_sink; int kvm_base_component_delivery2;")
+softpc_verify_fields("" kvm_session_options "kvm_base_component_delivery\ndelivery; int kvm_types_input_sink_id;")
+softpc_verify_fields("single delivery" kvm_session_options "mykvm_base_component_delivery delivery;")
+softpc_verify_fields("single delivery" kvm_session_options "kvm_base_component_delivery delivery; kvm_base_component_delivery *other;")
+softpc_verify_fields("" kvm_types_input_event "kvm_types_input_origin origin; int source_identity_count; int mykvm_types_input_source;")
+foreach(bad IN ITEMS "kvm_types_input_origin origin_more;" "mykvm_types_input_origin origin;"
+        "union { kvm_types_input_origin origin; } u;"
+        "kvm_types_input_origin origin; union { lib_u64 source_identity; } u;"
+        "kvm_types_input_origin origin; union { int a; } u; lib_u64 source_identity;"
+        "kvm_types_input_origin origin; kvm_types_input_source source;")
+    softpc_verify_fields("source attribution" kvm_types_input_event "${bad}")
+endforeach()
+
+softpc_outward(lib)
+softpc_verify("" softpc_check_inward_file src/lib/probe.h lib "/* guest native_value */ lib_machine_id")
+softpc_verify("Library identifier" softpc_check_inward_file src/lib/probe.h lib "lib_native_value")
+softpc_verify("execution terminology" softpc_check_inward_file src/lib/probe.h lib "int Machine")
+softpc_verify("execution terminology" softpc_check_inward_file src/lib/README.md lib "See `vm`")
+
 softpc_outward(emulator)
 softpc_verify("" softpc_check_inward_file src/emulator/legal.h emulator "#include <lib/storage/file_interface.h>")
 softpc_outward(app-softpc)

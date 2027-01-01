@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { join, normalize } from 'node:path';
 
 // Each row lists a changed owner followed by all affected consumers.
 const scopes = readFileSync(new URL('./layers.txt', import.meta.url), 'utf8').trim()
@@ -17,21 +18,22 @@ export function selection(args) {
 // The repository gates inspect the candidate. These probes inspect the
 // tools themselves, so an ordinary product edit need not exercise them.
 const toolTests = new Map([
+    ['checks/mirror_projection', /^tools\/(?:(?:checks\/)?mirror_projection|Audit-MirrorDiff)\.mjs$/],
     ['checks/cvid_templates', /^(?:src\/app-softpc\/cvidc\/|tools\/(?:cvid_sources\.cmake|mvdm-templates\/|checks\/cvid_)|docs\/etc\/evidence\/softpc\/m9-t101-s15-units\.tsv$)/],
-    ['checks/qualification', /^(?:CMakePresets\.json$|tools\/(?:(?:coverage|performance|qualify|handoff|test_package|test_queue)\.mjs|[^/]+\.cmd|Publish\.cmake|layers\.txt|checks\/(?:qualification|performance|build_timestamp)\.))/],
+    ['checks/qualification', /^(?:CMakePresets\.json$|tools\/(?:(?:performance|qualify|handoff|test_package|test_queue)\.mjs|[^/]+\.cmd|Publish\.cmake|layers\.txt|checks\/(?:qualification|performance|build_timestamp|test_registration)\.))/],
     ['checks/build_cleanup/selftest', /^tools\/(?:Clean-Build|checks\/build_cleanup_selftest)\./],
     ['checks/documentation_governance/selftest', /^tools\/Verify-DocumentationGovernance\./],
     ['checks/build_ownership_negative', /^(?:tools\/layers\.txt|(?:tools|test\/integration)\/.*\.cmake|src\/lib\/verify_system_links\.)/],
     ['checks/x86_boundary_negative', /^tools\/checks\/(?:x86_boundary[_.]|app_bindings\.txt$)/],
-    ['checks/inward_component_boundaries/selftest', /^tools\/(?:layers\.txt$|checks\/inward_component_boundaries[_.])/],
-    ['checks/lib_types_base_convergence_negative', /^tools\/checks\/lib_types_base_convergence[_.]/],
+    ['checks/inward_component_boundaries/selftest', /^tools\/(?:layers\.txt$|checks\/inward_component_(?:boundaries[_.]|frontend\.))/],
+    ['checks/lib_types_base_convergence_negative', /^(?:tools\/checks\/(?:lib_types_base_convergence[_.]|standalone_source_boundary\.)|src\/lib\/verify_vocabulary\.)/],
     ['checks/xp_mirror/selftest', /^tools\/checks\/xp_mirror[_.]/]
 ]);
 
 export function selectChecks(checks, changes, allTools = false) {
     if (!changes.some(path => /[.]md$/i.test(path)))
         checks = checks.filter(name => name !== 'checks/documentation_links' && name !== 'checks/documentation_governance');
-    if (allTools || changes.some(path => /^(?:CMakeLists\.txt$|tools\/checks\/fixture_check\.cmake$|src\/lib\/verify_diagnostic\.cmake$)/.test(path)))
+    if (allTools || changes.some(path => /^(?:CMakeLists\.txt$|tools\/coverage\.mjs$|tools\/checks\/fixture_check\.cmake$|src\/lib\/verify_diagnostic\.cmake$)/.test(path)))
         return checks;
     return checks.filter(name => !toolTests.has(name) || changes.some(path => toolTests.get(name).test(path)));
 }
@@ -69,26 +71,53 @@ export function request(entry, operation, args) {
 // Only product tests are relocated out of the shared build tree.
 export const productTest = labels => labels.includes('app-softpc') || labels.includes('integration');
 
-function classify(tests, owners, sharedOnly) {
+export function expectedTests(tree) {
+    return readFileSync(join(tree, 'expected-tests.txt'), 'utf8').trim().split(/\r?\n/);
+}
+
+function registerProduct(name, command, labels, owner, invocations, pending) {
+    if (command[0].endsWith('-tests.exe'))
+        assert(command.length === 2 && command[1] === name, 'Expected a single exact test selector: ' + name);
+    const invocation = JSON.stringify(command);
+    assert(!invocations.has(invocation), 'Duplicate test invocation: ' + name);
+    invocations.add(invocation);
+    const desktop = labels.includes('desktop');
+    assert.equal(desktop, command[0].endsWith('/integration-app-softpc-test-desktop.exe'),
+        'Desktop isolation mismatch: ' + name);
+    if (desktop) pending.delete(normalize(command[0]));
+    if (owner === 'exe-nxvm') return;
+    const program = command.find(arg => arg.startsWith('-DPROGRAM='));
+    pending.delete(normalize(program ? program.slice(10) : command[desktop ? 1 : 0]));
+}
+
+function classify(tests, owners, sharedOnly, expected) {
+    const pending = new Set(expected?.map(normalize));
+    const invocations = new Set();
+    const registered = new Map();
     const groups = { checks: [], unit: [], integration: [] };
     const labels = new Set();
     const missing = new Set(owners);
     if (sharedOnly) missing.delete('app-softpc');
     for (const { name, properties, command } of tests) {
         const { LABELS, DISABLED, PROCESSORS = 1 } = Object.fromEntries(properties.map(p => [p.name, p.value]));
+        registered.set(name, LABELS);
         if (sharedOnly && (LABELS.includes('checks') || productTest(LABELS))) continue;
         assert.equal(PROCESSORS, 1, 'Expected one slot: ' + name);
         const kinds = Object.keys(groups).filter(k => LABELS.includes(k));
         assert.equal(kinds.length, 1, 'Invalid registration: ' + name);
+        const owner = /^(integration\/)?(app-softpc|exe-nxvm)\//.exec(name);
+        if (kinds[0] === 'integration') assert(owner?.[1], 'Shared integration: ' + name);
+        if (owner) {
+            assert(LABELS.includes(owner[2]) && kinds[0] === (owner[1] ? 'integration' : 'unit'),
+                'Test ownership mismatch: ' + name);
+            if (expected) registerProduct(name, command, LABELS, owner[2], invocations, pending);
+        }
         if (LABELS.includes('desktop') || LABELS.includes('native_audio'))
             assert.equal(kinds[0], 'integration', 'Native resource outside integration: ' + name);
         if (kinds[0] !== 'checks') {
             const matches = layers.filter(k => LABELS.includes(k));
             assert.equal(matches.length, 1, 'Invalid owner: ' + name);
-            if (kinds[0] === 'integration')
-                assert(['app-softpc', 'exe-nxvm'].includes(matches[0]) &&
-                    name.startsWith('integration/' + matches[0] + '/'), 'Shared integration: ' + name);
-            else {
+            if (kinds[0] === 'unit') {
                 if (!owners.includes(matches[0])) continue;
                 missing.delete(matches[0]);
             }
@@ -97,7 +126,13 @@ function classify(tests, owners, sharedOnly) {
         groups[kinds[0]].push(name);
         if (kinds[0] === 'integration') LABELS.forEach(label => labels.add(label));
     }
-    assert.equal(new Set(tests.map(t => t.name)).size, tests.length);
+    assert.equal(registered.size, tests.length, 'Duplicate test name');
+    if (expected) {
+        assert(!pending.size, 'Unregistered test executable: ' + [...pending].join(', '));
+        for (const name of ['checks/standalone_source_boundary', 'checks/inward_component_boundaries', 'kvm.corpus', 'lib.types-layout', 'lib.manifest', 'exe-nxvm.services'])
+            assert(registered.get(name)?.includes(name.startsWith('checks/') ? 'checks' : 'unit'),
+                'Missing mandatory shared check: ' + name);
+    }
     assert(!missing.size, 'Missing unit owner: ' + [...missing].join(', '));
     if (sharedOnly) {
         assert(groups.unit.length, 'Missing L0');
@@ -111,11 +146,11 @@ function classify(tests, owners, sharedOnly) {
     return groups;
 }
 
-export function plan(tests, scope, names, owners = layers) {
+export function plan(tests, scope, names, owners = layers, expected) {
     assert([...testScopes, 'levels', 'publish'].includes(scope), 'Invalid test plan');
     if (scope === 'levels' && names.length === 1 && names[0] === 'L0')
         return classify(tests, owners, true);
-    const groups = classify(tests, owners, false);
+    const groups = classify(tests, owners, false, expected);
     if (scope === 'levels') {
         const app = new Set(tests.filter(t => t.properties.some(p =>
             p.name === 'LABELS' && productTest(p.value))).map(t => t.name));

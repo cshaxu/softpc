@@ -224,6 +224,11 @@ digests on reuse. A partial refresh cannot claim a larger scope.
 Only application programs are published. After the build and any required publication,
 prepare only the selected local fixtures. Check prerequisites once when needed.
 After setup, one four-slot CTest invocation schedules all selected work.
+Before queuing, match the generated executable list against the same
+in-memory CTest inventory used for selection. For a standalone audit run
+`node tools/checks/test_registration.mjs ctest BUILD_TREE`. Charge inventory,
+selection, media precheck and local preparation to setup. Report L1 units
+and repository checks separately and together using their combined time span.
 Repository gates and independent L0 tests can fill available slots while
 local tests run. Enter the original CTest package directories in place.
 Keep original work directories, properties and commands. An L0-only

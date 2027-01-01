@@ -42,8 +42,6 @@ export function prepare(jobs, run, product, sharedDirs) {
         if (command.some(arg => arg.startsWith('-DSNAPSHOT_WORKING_DIRECTORY=')))
             mkdirSync(join(work, 'fixture'));
         props.WORKING_DIRECTORY = work;
-        if (name === 'checks/test_registration')
-            command.splice(2, 2, '--inventory', join(run, 'inventory.json'));
         if (name === 'integration/app-softpc/package_smoke') {
             linkSync(product.exe, join(work, 'nxvm32.exe'));
             linkSync(product.dll, join(work, 'softpc32.dll'));

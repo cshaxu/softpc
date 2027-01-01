@@ -6,7 +6,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { handoff, inputRoots, mediaInputs } from './handoff.mjs';
-import { productTest, plan, reconcile, request, selection, selectChecks, layers } from './coverage.mjs';
+import { expectedTests, productTest, plan, reconcile, request, selection, selectChecks, layers } from './coverage.mjs';
 import { buildTimestamp } from './checks/build_timestamp.mjs';
 import { publishTests, loadTests, currentGraph } from './test_package.mjs';
 import { prepare, queue, verifyStarts } from './test_queue.mjs';
@@ -150,7 +150,6 @@ function mediaDigests(media) {
 
 async function suite(directory, levels) {
     const path = suffix => join(run, 'suite' + suffix);
-    writeFileSync(path('.txt'), [...levels.keys()].join('\n') + '\n');
     const args = ['--test-dir', directory, '--tests-from-file', path('.txt'),
         '-j', String(buildPreset.jobs), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
     const task = execute('ctest.exe', args, { windowsHide: true, maxBuffer: 32 << 20 });
@@ -174,7 +173,7 @@ async function suite(directory, levels) {
     return reconcile(levels, read(path('.xml')));
 }
 
-async function tests(groups, published, raw) {
+function setup(groups, published, raw) {
     write('plan.json', groups);
     const jobs = queue(published, groups);
     const units = new Set(groups.unit);
@@ -196,11 +195,17 @@ async function tests(groups, published, raw) {
     assert.equal(levels.size, groups.unit.length + groups.integration.length + checks.length, 'Incomplete plan');
     if (local.length) {
         const dirs = shared.length ? report.owners.slice(0, -1).map(k => join(tree, 'test', k)) : [];
-        await stage('prepare', () => prepare(local, run, report.product, dirs));
+        prepare(local, run, report.product, dirs);
     }
-    phases = await stage('queue', () => suite(local.length ? run : tree, levels));
+    writeFileSync(join(run, 'suite.txt'), [...levels.keys()].join('\n') + '\n');
+    return { directory: local.length ? run : tree, levels, shared: shared.length };
+}
+
+async function tests(groups, published, raw) {
+    const { directory, levels, shared } = await stage('prepare', () => setup(groups, published, raw));
+    phases = await stage('queue', () => suite(directory, levels));
     report.passed = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]));
-    report.stages = { checks: checks.length, L0: shared.length, L1: groups.unit.length - shared.length,
+    report.stages = { checks: groups.checks.length, L0: shared, L1: groups.unit.length - shared,
         L2: groups.integration.length };
     console.log(report.stages);
 }
@@ -286,11 +291,13 @@ async function main() {
         return assert.equal(await stage('recheck', inputs), report.inputs, 'Build inputs changed');
     }
     const { raw, published: reused } = await prepareTests(previous);
-    write('inventory.json', raw.tests);
     if (reused && !previous && owners.length !== layers.length) await checkInner();
     const buildOnly = scope === 'build' || entry === 'package';
-    const groups = plan(raw.tests, buildOnly ? 'full' : scope, names, report.owners);
-    if (!buildOnly && groups.checks.length) selectGates(groups);
+    const groups = await stage('plan', () => {
+        const selected = plan(raw.tests, buildOnly ? 'full' : scope, names, report.owners, expectedTests(tree));
+        if (!buildOnly && selected.checks.length) selectGates(selected);
+        return selected;
+    });
     const published = reused ?? await stage('package', () => publishTests(tree, raw, run, report.owners, identity()));
     report.performance.copied = published.copied;
     if (scope === 'build') return;
@@ -302,7 +309,7 @@ async function main() {
     if (delivery && operation !== 'test') await stage('publish', publish);
     if (operation === 'test') verifyReleases();
     const media = mediaInputs(groups.integration);
-    report.media = mediaDigests(media);
+    report.media = await stage('media', () => mediaDigests(media));
     await stage('tests', () => tests(groups, published.tests, raw.tests));
     assert.deepEqual(mediaDigests(media), report.media, 'Media changed during tests');
     assert.deepEqual(product(), report.product);

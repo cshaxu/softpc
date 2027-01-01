@@ -75,6 +75,7 @@ function warningsFor(report, timings) {
     if (!hot) return warnings;
     if (work.objects > 2 || work.links > 3 || work.archives || copied > 1)
         warnings.push('Unexpected work on a hot build');
+    if (timings.foundation.wall >= 1) warnings.push('Test setup exceeds 1 s budget');
     if (total >= 30) warnings.push('Hot full run exceeds 30 s budget');
     if (!report.omittedChecks.length) {
         const observed = { build: timings.build.wall, total };
@@ -90,10 +91,19 @@ export function recordPerformance(report, phases) {
     const timings = {};
     const configure = s.configure ?? 0;
     if (work) timings.build = { ...work, slot: seconds(work.slot + configure), wall: seconds(configure + s.build) };
+    const setup = seconds(s.inventory + (s.plan ?? 0) + (s.media ?? 0) + s.prepare);
+    timings.foundation = { slot: setup, wall: setup };
     for (const [stage, { count, first, last, slot, peak }] of Object.entries(phases)) {
-        const extra = stage === 'checks' ? s.inventory + s.prepare : 0;
         s[stage] = (last - first) / 1000;
-        timings[stage] = { count, slot: seconds(slot + extra), wall: seconds(s[stage] + extra), peak };
+        timings[stage] = { count, slot: seconds(slot), wall: seconds(s[stage]), peak };
+    }
+    // Repository gates accompany L1 but retain their own S52 comparison.
+    if (phases.checks && phases.L1) {
+        const { checks, L1 } = phases;
+        timings.L1WithChecks = {
+            count: checks.count + L1.count, slot: seconds(checks.slot + L1.slot),
+            wall: seconds((Math.max(checks.last, L1.last) - Math.min(checks.first, L1.first)) / 1000)
+        };
     }
     report.performance.timings = timings;
     report.performance.warnings = warningsFor(report, timings);

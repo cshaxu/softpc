@@ -726,9 +726,6 @@ set_tests_properties("checks/build_cleanup/selftest" "checks/documentation_links
 set_tests_properties("checks/mirror_projection" PROPERTIES LABELS "checks" TIMEOUT 30)
 set_tests_properties("checks/cvid_templates" PROPERTIES LABELS "checks" TIMEOUT 180 COST 16)
 set_tests_properties("checks/cvid_local_storage" PROPERTIES LABELS "checks" TIMEOUT 60)
-add_test(NAME "checks/lib_types_base_convergence"
-    COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P
-        "${CMAKE_SOURCE_DIR}/tools/checks/lib_types_base_convergence.cmake")
 add_test(NAME "checks/lib_types_base_convergence_negative"
     COMMAND "${CMAKE_COMMAND}" "-DSOFTPC_SOURCE_DIR=${CMAKE_SOURCE_DIR}" -P
         "${CMAKE_SOURCE_DIR}/tools/checks/lib_types_base_convergence_negative.cmake")
@@ -1103,9 +1100,9 @@ add_test(NAME "checks/qualification" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
     "${CMAKE_SOURCE_DIR}/tools/checks/qualification.mjs" "${CMAKE_COMMAND}" "$<TARGET_FILE:exe-nxvm>"
     "${host_object}" "${host_stamp}" "$<TARGET_FILE:app-softpc-product>")
 set_tests_properties("checks/qualification" PROPERTIES LABELS "checks" TIMEOUT 30 COST 17)
-add_test(NAME "checks/test_registration" COMMAND "${SOFTPC_NODE_EXECUTABLE}"
-    "${CMAKE_SOURCE_DIR}/tools/checks/test_registration.mjs"
-    "${CMAKE_CTEST_COMMAND}" "${CMAKE_BINARY_DIR}" ${product_tests})
+# Match the independent build target list against the inventory before scheduling.
+file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/expected-tests.txt" CONTENT
+    "$<JOIN:${product_tests},\n>\n")
 add_test(NAME "checks/build_ownership_negative" COMMAND "${CMAKE_COMMAND}"
     "-DSOFTPC_SOURCE_DIR=${CMAKE_CURRENT_SOURCE_DIR}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/tools/checks/build_ownership.cmake")

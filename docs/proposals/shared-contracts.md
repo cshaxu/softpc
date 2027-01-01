@@ -50,3 +50,34 @@ Both final destinations matched these SHA-256 values.
 
 - nxvm32.exe 4cc11c398eb9594d4431d5d0fd70939def5c167dde9dbbf464a00b084ae19583
 - softpc32.dll 9b975697edd1244e01fd303dc99d0692e1877b77befa4abf2829a808cb14d1a8
+
+## P11 through P16 qualification ownership
+
+At 188c4255 account for every checks registration once. Move registration into inventory planning, share App reads for convergence and source checks, and keep distinct repository obligations. Check build reuse and package overlap before removing any assertion. Select tool regressions by owner. Finish setup before running cases. Separate its cost from repository checks in L1. Require all selected tests and gates, including all tool probes for final delivery, with four slots and private desktops. Keep production and public packages frozen.
+
+### Ownership and eight-area review
+
+- Registration runs before dispatch on the existing inventory. CMake supplies the 52 expected target paths independently. Standalone inspection calls the same planner. Qualification exercises missing anchors and executables, duplicate commands, wrong selectors and desktop isolation. No inventory JSON round trip.
+- App Types and Base convergence runs with the source boundary. Seven in-memory probes exercise direct use and exceptions. The two scans saved 82 logical reads of 895656 bytes by path accounting. Separate process medians summed to 1.924 s versus 1.629 s combined. Keep the configure proof for Base and run it directly when absent.
+- The repository inward pass now supplies the frontend contracts and owns their negative probes. Reuse 20 source reads across Lib, KVM and Emulator without adding state to any package. Package checks do not prove the importer-specific combination of presentation, controller exclusion, teardown and ABI ownership. Keep the two different host and DLL service targets. The relative-root probe previously read zero files and now covers the same 439 as an absolute path. Initial inward prefilter measurements reduced tokenization calls from 46 to 4, with overlapping wall samples.
+- Keep actual C-VID storage, mirror identity, DLL service, inward and source checks on L1 selection. Only Markdown changes select links and governance. Ten tool probes follow their owners or explicit audit, including mirror projection, templates, delivery, cleanup, ownership, x86, inward, convergence, documentation and mirror failures. No new cache. Registration moved before execution and convergence merged, accounting for 19 to 17. Public units and product integrations are unchanged.
+- Production and shared directory delta zero. Repository CMake and tools +469/-395 including tests and the relocated frontend policy. A branch proxy across changed tools counts function or macro entry, JS if/for/while/catch and spaced ternaries, and CMake if/elseif/foreach/while. Total 297 to 305, largest script block 50 to 34. Inventory classification rises from 13 to 20 as it absorbs registration. Keep this single traversal instead of reloading the inventory. No change to runtime dependencies, product ABI or resource locks.
+
+### P16 results
+
+Four slots, private desktops, both CPU profiles, native audio and all tool checks. Each successful candidate ran 128 L0, 73 L1 units, 17 repository checks and 20 L2 cases. Timings are slot seconds / wall seconds. L1 includes checks in the combined row only. Spans overlap.
+
+| Stage | Hot 1 | Hot 2 | Hot 3 |
+| --- | --- | --- | --- |
+| Build | 3.294 / 1.792 | 3.434 / 1.863 | 3.418 / 1.853 |
+| Setup | 0.401 / 0.401 | 0.404 / 0.404 | 0.391 / 0.391 |
+| L0 | 15.797 / 5.285 | 16.688 / 5.926 | 15.719 / 5.150 |
+| L1 units | 17.252 / 6.233 | 17.405 / 6.352 | 17.210 / 6.268 |
+| Repository | 17.058 / 12.041 | 17.399 / 12.085 | 16.668 / 11.715 |
+| L1 combined | 34.310 / 18.253 | 34.804 / 18.322 | 33.878 / 17.896 |
+| L2 | 39.726 / 17.314 | 42.697 / 19.742 | 39.622 / 17.349 |
+| Total wall | 28.083 | 29.319 | 27.970 |
+
+The previous foundation included gate spans. Its setup alone cannot be recovered. New setup includes inventory, selection, media precheck and queue preparation. No overall speedup established versus 27.684 s. Each hot build refreshed two objects, three links and one test copy. Initial candidate 32.459 s, final reconfigure 34.177 s. An earlier hot pass took 31.649 s with 20.989 check slot seconds. Qualification, documentation links and cleanup together used 10.13 s versus 7.72 s on the last pass. Neither setup nor validation scope was relaxed.
+
+Two earlier hot attempts each failed only package_smoke at stage 1, AttachConsole error 6 with the child still running after five seconds. Three isolated retries passed in 12.32, 12.94 and 12.41 s. The cause remains unresolved. No timeout, driver or failure filtering change. The final consecutive series ran without concurrent audit commands. Both destinations matched and retained their individual INIs. Final host SHA-256 5dcdd3c88d2cf199ec5413c65a5fb6e345fbf01badbd12f90926bf115579fc87 and backend 067e9c8d9cb6ef5f6cbefcab47e134c59b980864a8362e25a68ba42b3addbf6f.

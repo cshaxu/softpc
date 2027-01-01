@@ -27,13 +27,15 @@ assert(!hotFull({ ...full, operation: 'small' }, true));
 const report = {
     performance: { hot: true, copied: 1 }, omittedChecks: [], stages: { checks: 1, L1: 1 },
     buildWork: { ...work, objects: 2, links: 3 },
-    seconds: { build: 3, inventory: 0.25, prepare: 0 }, wallSeconds: 38
+    seconds: { build: 3, inventory: 0.25, plan: 0.1, prepare: 0.05, media: 0.02 }, wallSeconds: 38
 };
 const phases = { checks: { count: 1, first: 0, last: 5000, slot: 1 }, L1: { count: 1, first: 0, last: 25000, slot: 25 } };
 recordPerformance(report, phases);
 const { timings, warnings } = report.performance;
-assert.equal(timings.checks.slot, 1.25);
-assert.equal(timings.checks.wall, 5.25);
+assert.deepEqual(timings.foundation, { slot: 0.42, wall: 0.42 });
+assert.equal(timings.checks.slot, 1);
+assert.equal(timings.checks.wall, 5);
+assert.deepEqual(timings.L1WithChecks, { count: 2, slot: 26, wall: 25 });
 assert.equal(warnings.length, 2);
 report.buildWork.objects = 5;
 report.buildWork.links = 20;
@@ -41,6 +43,9 @@ report.performance.copied = 7;
 report.omittedChecks = ['gate'];
 recordPerformance(report, phases);
 assert.deepEqual(report.performance.warnings, ['Unexpected work on a hot build', 'Hot full run exceeds 30 s budget']);
+report.seconds.prepare = 0.63;
+recordPerformance(report, phases);
+assert(report.performance.warnings.includes('Test setup exceeds 1 s budget'));
 report.performance.hot = false;
 recordPerformance(report, phases);
 assert.deepEqual(report.performance.warnings, []);

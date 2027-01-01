@@ -15,9 +15,9 @@ const gates = ['checks/xp_mirror', 'checks/xp_mirror/selftest', 'checks/qualific
 assert.deepEqual(selectChecks(gates, ['src/app-softpc/machine/debug.c']), gates.slice(0, 1));
 assert.deepEqual(selectChecks(gates, ['tools/checks/xp_mirror.cmake']), gates.slice(0, 2));
 assert.deepEqual(selectChecks(gates, ['tools/Publish.cmake']), [gates[0], gates[2]]);
-for (const path of ['CMakeLists.txt', 'tools/checks/fixture_check.cmake', 'src/lib/verify_diagnostic.cmake'])
+for (const path of ['CMakeLists.txt', 'tools/coverage.mjs', 'tools/checks/fixture_check.cmake', 'src/lib/verify_diagnostic.cmake'])
     assert.deepEqual(selectChecks(gates, [path]), gates);
-for (const path of ['CMakePresets.json', 'tools/coverage.mjs', 'tools/qualify.mjs', 'tools/performance.mjs', 'tools/checks/performance.mjs'])
+for (const path of ['CMakePresets.json', 'tools/checks/test_registration.mjs', 'tools/qualify.mjs', 'tools/performance.mjs', 'tools/checks/performance.mjs'])
     assert.deepEqual(selectChecks(gates, [path]), [gates[0], gates[2]]);
 assert.deepEqual(selectChecks(gates, ['cmake/VmBackend.cmake']), [gates[0]]);
 const boundary = ['checks/x86_boundary_negative'];
@@ -26,6 +26,16 @@ assert.deepEqual(selectChecks(gates, [], true), gates);
 assert.deepEqual(selectChecks(gates, []), gates.slice(0, 1));
 assert.deepEqual(selectChecks(['checks/build_cleanup/selftest', ...gates], ['tools/Clean-Build.mjs']),
     ['checks/build_cleanup/selftest', gates[0]]);
+
+const projection = ['checks/mirror_projection'];
+assert.deepEqual(selectChecks(projection, ['src/app-softpc/machine/debug.c']), []);
+for (const file of ['tools/mirror_projection.mjs', 'tools/checks/mirror_projection.mjs', 'tools/Audit-MirrorDiff.mjs'])
+    assert.deepEqual(selectChecks(projection, [file]), projection);
+const inward = ['checks/inward_component_boundaries/selftest'];
+assert.deepEqual(selectChecks(inward, ['tools/checks/inward_component_frontend.cmake']), inward);
+const convergence = ['checks/lib_types_base_convergence_negative'];
+for (const file of ['tools/checks/standalone_source_boundary.cmake', 'src/lib/verify_vocabulary.cmake'])
+    assert.deepEqual(selectChecks(convergence, [file]), convergence);
 
 const docs = ['checks/documentation_links', 'checks/documentation_governance'];
 const templates = ['checks/cvid_templates'];
@@ -57,6 +67,30 @@ const loader = { name: 'integration/exe-nxvm/loader', command: ['test'],
     properties: [{ name: 'LABELS', value: ['exe-nxvm', 'integration'] }] };
 const integrations = [desktop, audio, loader.name];
 tests.push(loader);
+{
+    const wrapper = 'bin/integration-app-softpc-test-desktop.exe';
+    const name = 'app-softpc/a_spc386';
+    const rows = structuredClone(tests);
+    rows[0].name = name;
+    rows[0].command = ['unit-tests.exe', name];
+    rows[2].name = 'checks/standalone_source_boundary';
+    rows.push({ ...rows[2], name: 'checks/inward_component_boundaries' });
+    rows[3].command = [wrapper, '-DPROGRAM=desktop.exe'];
+    rows[4].command = ['audio.exe'];
+    for (const key of ['kvm.corpus', 'lib.types-layout', 'lib.manifest', 'exe-nxvm.services'])
+        rows.push({ ...rows[1], name: key, properties: [{ name: 'LABELS', value: ['unit', key.split('.')[0]] }] });
+    const expected = ['unit-tests.exe', wrapper, 'desktop.exe', 'audio.exe'];
+    const verify = (items, files = expected) => plan(items, 'small', [], ['app-softpc'], files);
+    verify(rows);
+    assert.throws(() => verify(rows.slice(0, -1)), /Missing mandatory shared check/);
+    assert.throws(() => verify(rows, [...expected, 'unused.exe']), /Unregistered test executable/);
+    assert.throws(() => verify([...rows, { ...rows[4], name: audio + '_copy' }]), /Duplicate test invocation/);
+    rows[0].command[1] = 'wrong';
+    assert.throws(() => verify(rows), /exact test selector/);
+    rows[0].command[1] = name;
+    rows[3].command.shift();
+    assert.throws(() => verify(rows), /Desktop isolation mismatch/);
+}
 const select = (scope, ...names) => Object.values(plan(tests, scope, names, ['app-softpc'])).flat();
 const small = ['gate', 'a_spc386', 'a_spc486'];
 assert.deepEqual(select('small'), small);
