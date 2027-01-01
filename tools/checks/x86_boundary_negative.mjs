@@ -112,6 +112,10 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
     // Exercise disk discovery above, then mutate inputs in memory and run every check.
     fixture = readBoundary(root, databasePath);
     const suffix = '#ifdef _WIN32\n#define EXE_NXVM_TEST_SUFFIX ".dll"\n#endif\n';
+    write('src/app-softpc/product/probe.c',
+        'const char *app_softpc_product_msg = "fopen( lib_console_broker_destroy( vm_driver_destroy(";');
+    check();
+    reject('test/app-softpc/product/config_smoke.c', '#include <lib/ini/ini_interface.h>', /ini_interface/);
     reject('src/app-softpc/product/probe.c', '#include <emulator/session/unlisted_interface.h>');
     reject('src/app-softpc/product/probe.c', '#include <lib/storage/win32/file_interface.h>');
     reject('src/app-softpc/compat/probe.c', 'fopen /* direct */ ("a", "r");', /bypasses Storage/);

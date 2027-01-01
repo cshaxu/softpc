@@ -14,16 +14,21 @@ for (const name of ['checks/standalone_source_boundary', 'kvm.corpus', 'lib.type
 const registered = new Set();
 const invocations = new Set();
 for (const { name, command, properties } of tests) {
-    if (!command || !/^(integration\/)?app-softpc\//.test(name)) continue;
+    const owner = /^(integration\/)?(app-softpc|exe-nxvm)\//.exec(name);
+    if (!owner) continue;
+    const labels = properties.find(p => p.name === 'LABELS').value;
+    if (!labels.includes(owner[2]) || !labels.includes(owner[1] ? 'integration' : 'unit'))
+        throw new Error('Test ownership mismatch: ' + name);
     if (command[0].endsWith('-tests.exe') && (command.length !== 2 || command[1] !== name))
         throw new Error('Expected a single exact test selector: ' + name);
     const invocation = JSON.stringify(command);
     if (invocations.has(invocation)) throw new Error('Duplicate test invocation: ' + name);
     invocations.add(invocation);
-    const desktop = properties.some(p => p.name === 'LABELS' && p.value.includes('desktop'));
+    const desktop = labels.includes('desktop');
     if (desktop !== command[0].endsWith('/integration-app-softpc-test-desktop.exe'))
         throw new Error('Desktop isolation mismatch: ' + name);
     if (desktop) registered.add(normalize(command[0]));
+    if (owner[2] === 'exe-nxvm') continue;
     const program = command.find(arg => arg.startsWith('-DPROGRAM='));
     registered.add(normalize(program ? program.slice(10) : command[desktop ? 1 : 0]));
 }

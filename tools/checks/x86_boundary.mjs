@@ -82,7 +82,7 @@ function allowed(file, token, target) {
     if (driver && hostDrivers.get(target)?.test(driver[1])) return true;
     const service = adapter.exec(target)?.[1];
     if (service) return adapter.exec(file)?.[1] === service ||
-        (['src/exe-nxvm/config.c', 'test/app-softpc/product/config_smoke.c'].includes(file) && dependency === 'lib/ini/ini_interface.h') ||
+        (file === 'src/exe-nxvm/config.c' && dependency === 'lib/ini/ini_interface.h') ||
         (file === app + 'product/extensions.c' && dependency === 'emulator/snapshot/snapshot_interface.h');
     if (!test && file.startsWith(app) && /^(emulator|ibmpc-product|x86-debug)$/.test(to) &&
         !productContracts.has(dependency)) return false;
@@ -150,12 +150,11 @@ function logicalSource(text) {
 // Read file-scope declarations only. Skip bodies, fields and initializers,
 // including commas inside calls, arrays and compound literals.
 function symbols(text, visit) {
-    const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ')
-        .replace(/^[ \t]*#(.*)$/gm, (_, line) => {
-            const name = line.match(/^\s*define\s+([a-zA-Z_]\w*)/);
-            if (name) visit(name[1], 'macro');
-            return '';
-        });
+    const code = text.replace(/^[ \t]*#(.*)$/gm, (_, line) => {
+        const name = line.match(/^\s*define\s+([a-zA-Z_]\w*)/);
+        if (name) visit(name[1], 'macro');
+        return '';
+    });
     let head = '', depth = 0, parens = 0, members;
     for (const token of code.match(/\w+|[^\s]/g) ?? []) {
         if (depth) {
@@ -223,7 +222,7 @@ function checkNames(files) {
     const imports = new Map();
     for (const tree of ['src', 'test']) {
         const test = tree === 'test';
-        for (const [file, source] of files) {
+        for (const [file, { code: source }] of files) {
             const product = /^(src|test)\/(integration\/)?app-softpc\/(?!softpc\.new\/).+\.[ch]$/.test(file);
             if (!file.startsWith(tree + '/') || !product && !/^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file)) continue;
             const exempt = /^src\/(lib\/types|x86-debug)\//.test(file);
@@ -331,27 +330,28 @@ export function checkBoundary({ root, key, files, commands }, release = true) {
         search.seen.add(file);
         (search.portable ? portableScanned : scanned).add(file);
         const fail = detail => { throw Error('x86 boundary: ' + file + ' -> ' + detail); };
-        let text = contents.get(file);
-        if (text === undefined) {
-            text = logicalSource(files.get(file));
+        let parsed = contents.get(file);
+        if (!parsed) {
+            const text = logicalSource(files.get(file));
+            const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
+            parsed = { text, code };
             if (/^src\/app-softpc\/(?:(?:product|machine|compat)\/.*\.[ch]|sb_config_interface\.h)$/.test(file)) {
-                if (/\b(?:fopen|freopen|_wfopen|CreateFile[AW]|lib_c_fopen|lib_win32_wfopen|lib_win32_create_file_[aw])\s*\(/.test(text))
+                if (/\b(?:fopen|freopen|_wfopen|CreateFile[AW]|lib_c_fopen|lib_win32_wfopen|lib_win32_create_file_[aw])\s*\(/.test(code))
                     fail('file access bypasses Storage');
                 if (/\/(product|compat)\/[^/]+\.c$/.test(file) &&
-                    /\b(?:kvm_(?:window|console)_destroy|lib_console_broker_destroy)\s*\(/.test(text))
+                    /\b(?:kvm_(?:window|console)_destroy|lib_console_broker_destroy)\s*\(/.test(code))
                     fail('teardown bypasses Emulator presentation');
             }
             if (/^src\/(emulator|ibmpc-product)\//.test(file)) {
-                const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
                 if (/\b(?:lib_bool\s+(?:keep_mouse_capture_on_unfocus|full_screen)|kvm_types_window_content_policy\s+content_policy|kvm_types_session_selection\s+display)\s*;/.test(code))
                     fail('embed kvm_session_options instead of copying its fields');
                 if (/\bemulator_session_bind_presentation\b/.test(code))
                     fail('Session must construct Presentation');
             }
-            contents.set(file, text);
+            contents.set(file, parsed);
         }
+        const { text, code } = parsed;
         if (search.portable || (file.startsWith('test/') && !/\/(win32|linux)\//.test(file))) {
-            const code = text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' ');
             // Host module suffix fixtures and ABI export annotations select a file format.
             const portable = file === 'test/exe-nxvm/config.c' || file === 'src/exe-nxvm/nxvm_backend_interface.h'
                 ? code.replace(/^#ifdef _WIN32\s*(?=#define (?:EXE_NXVM_TEST_SUFFIX|NXVM_BACKEND_EXPORT)\b)/m, '') : code;
@@ -361,8 +361,8 @@ export function checkBoundary({ root, key, files, commands }, release = true) {
         if (/^(src|test)\/(app-softpc|integration)\//.test(file) &&
             /\b(lib_console_write_text_frame|kvm_base_frame_exchange_publish)\b/.test(
                 text.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'/g, ' '))) fail('uncontrolled frame writer');
-        if (['app-softpc/product', 'app-softpc/compat', 'app-softpc/softpc.new'].includes(owner(file)) && /\b(?:app_)?softpc_machine_(?!vm_(?:create|destroy|driver_describe)\b)\w+\s*\(/.test(text)) fail('raw machine call');
-        if (file.startsWith('src/') && owner(file) !== 'app-softpc/machine' && /\b(?:app_softpc_machine_)?vm_driver_(create|destroy)\s*\(/.test(text)) fail('non-owning VM wrapper');
+        if (['app-softpc/product', 'app-softpc/compat', 'app-softpc/softpc.new'].includes(owner(file)) && /\b(?:app_)?softpc_machine_(?!vm_(?:create|destroy|driver_describe)\b)\w+\s*\(/.test(code)) fail('raw machine call');
+        if (file.startsWith('src/') && owner(file) !== 'app-softpc/machine' && /\b(?:app_softpc_machine_)?vm_driver_(create|destroy)\s*\(/.test(code)) fail('non-owning VM wrapper');
         // Other public test imports are checked by each standalone package.
         const peerTest = !adapter.test(file) && /^test\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.test(file);
         for (const [, token] of text.matchAll(/^[ \t]*#[ \t]*include\b[ \t]*("[^"\n]+"|<[^>\n]+>|\w+)/gm)) {

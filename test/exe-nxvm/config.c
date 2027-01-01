@@ -51,7 +51,7 @@ lib_status lib_storage_file_read_text(const char *path, lib_size maximum, char *
         return LIB_STATUS_IO_ERROR;
     }
     lib_size bytes = lib_text_length(exe_nxvm_test_document);
-    lib_test_assert(bytes <= maximum);
+    lib_test_assert(maximum == 64u * 1024u && bytes <= maximum);
     *out = lib_allocate(bytes + 1u);
     lib_test_assert(*out);
     lib_memory_copy(*out, exe_nxvm_test_document, bytes + 1u);
@@ -66,6 +66,7 @@ static void exe_nxvm_test_valid(void)
     } roots[] = {
         {"C:\\", "C:\\nxvm.ini"}, {"/", "/nxvm.ini"},
         {"\\\\server\\share\\", "\\\\server\\share\\nxvm.ini"},
+        {"C:/\xe6\xb5\x8b", "C:/\xe6\xb5\x8b\\nxvm.ini"},
         {"C:\\apps", "C:\\apps\\nxvm.ini"}
     };
     exe_nxvm_config config;

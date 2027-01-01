@@ -187,6 +187,9 @@ foreach(owner IN ITEMS emulator/session emulator/control kvm/session)
     set(body "")
     foreach(unit IN LISTS units)
         file(READ "${unit}" code)
+        if(unit STREQUAL "${SOFTPC_SOURCE_DIR}/src/emulator/session/session.c")
+            lib_c_tokens(session_source "${code}")
+        endif()
         string(APPEND body "${code}\n")
     endforeach()
     softpc_check_frontend_owner("${owner}" "${body}")
@@ -358,6 +361,9 @@ endforeach()
 
 foreach(source IN LISTS standalone_sources)
     file(READ "${source}" contents)
+    if(source STREQUAL "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/platform.c")
+        string(TOLOWER "${contents}" normalized_platform)
+    endif()
     lib_c_tokens(tokens "${contents}")
     if(source MATCHES "/softpc[.]new/")
         # XP retains historic conditionals. Build definitions are checked above.
@@ -369,9 +375,6 @@ foreach(source IN LISTS standalone_sources)
     endif()
 endforeach()
 
-file(READ "${SOFTPC_SOURCE_DIR}/src/app-softpc/compat/platform.c"
-    standalone_platform)
-string(TOLOWER "${standalone_platform}" normalized_platform)
 if(normalized_platform MATCHES "${id_start}host_ata(_|${id_end})")
     message(FATAL_ERROR "Standalone platform retains a handwritten ATA controller")
 endif()
@@ -411,8 +414,6 @@ foreach(required_teardown IN ITEMS
         message(FATAL_ERROR "Shared Product is missing teardown step: ${required_teardown}")
     endif()
 endforeach()
-file(READ "${SOFTPC_SOURCE_DIR}/src/emulator/session/session.c" session_source)
-lib_c_tokens(session_source "${session_source}")
 if(composition MATCHES "${id_start}emulator_(session_)?presentation_(create|destroy)${id_end}" OR
    NOT session_source MATCHES "${id_start}emulator_session_presentation_create${ws}[(]" OR
    NOT session_source MATCHES "${id_start}emulator_session_presentation_destroy${ws}[(]")
@@ -491,13 +492,4 @@ file(STRINGS "${SOFTPC_SOURCE_DIR}/src/app-softpc/softpc.new/base/ccpu386/ccpusa
 list(FILTER sas_bulk EXCLUDE REGEX "^[ \t]*#define|${id_start}read_pointers[.][bw]_read${id_end}")
 if(sas_bulk)
     message(FATAL_ERROR "Revalidate C-VID bulk rules before changing SAS dispatch")
-endif()
-
-if(NOT build_definition MATCHES "MATCHES \\\"\\^app-softpc/\\\"" OR
-   NOT build_definition MATCHES "list\\(APPEND softpc_registered_labels unit app-softpc\\)")
-    message(FATAL_ERROR "CMake does not derive the unit test tier from its owner path")
-endif()
-if(NOT build_definition MATCHES "MATCHES \\\"\\^integration/app-softpc/\\\"" OR
-   NOT build_definition MATCHES "list\\(APPEND softpc_registered_labels integration app-softpc\\)")
-    message(FATAL_ERROR "CMake does not derive the integration test tier from its owner path")
 endif()

@@ -46,21 +46,27 @@ assert.deepEqual(request('delivery', 'test', ['run-1-2', 'full']),
     { previous: 'run-1-2', scope: 'full', names: [] });
 assert.throws(() => request('test', 'commit', []));
 assert.throws(() => request('delivery', 'publish', []));
+const desktop = 'integration/app-softpc/desktop', audio = 'integration/app-softpc/native_audio';
 const tests = ['unit', 'unit', 'checks', 'integration', 'integration'].map((kind, i) => ({
-    name: ['a_spc386', 'a_spc486', 'gate', 'desktop', 'native_audio'][i],
+    name: ['a_spc386', 'a_spc486', 'gate', desktop, audio][i],
     command: ['test'],
     properties: [{ name: 'LABELS', value: [kind, 'app-softpc', i === 3 ? 'desktop' : i === 4 ? 'native_audio' : 'x86'] }]
 }));
-const select = (scope, ...names) => Object.values(plan(tests, scope, names)).flat();
+const loader = { name: 'integration/exe-nxvm/loader', command: ['test'],
+    properties: [{ name: 'LABELS', value: ['exe-nxvm', 'integration'] }] };
+const integrations = [desktop, audio, loader.name];
+tests.push(loader);
+const select = (scope, ...names) => Object.values(plan(tests, scope, names, ['app-softpc'])).flat();
 const small = ['gate', 'a_spc386', 'a_spc486'];
 assert.deepEqual(select('small'), small);
 assert.deepEqual(select('unit'), small);
 assert.throws(() => select('medium', 'desktop'), /Invalid test plan/);
 assert.deepEqual(select('publish'), select('full'));
-assert.deepEqual(select('full'), [...small, 'desktop', 'native_audio']);
-assert.deepEqual(select('integration'), ['desktop', 'native_audio']);
+assert.deepEqual(select('full'), [...small, ...integrations]);
+assert.deepEqual(select('integration'), integrations);
 assert.throws(() => select('medium', 'gate'));
-assert.throws(() => plan(tests.slice(0, -1), 'full', []));
+assert.throws(() => plan(tests.slice(0, -1), 'full', [], ['app-softpc']), /Missing host loader/);
+assert.throws(() => plan(tests.filter(t => t.name !== audio), 'full', [], ['app-softpc']), /Missing native_audio/);
 assert.deepEqual(layers, ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product', 'exe-nxvm', 'app-softpc']);
 assert.throws(() => selection(['--from', 'unknown']));
 const units = layers.map(owner => ({ ...tests[0], name: owner,
@@ -69,13 +75,12 @@ const inner = { ...units[0], name: 'inner', properties: [{ name: 'LABELS', value
 for (const [index, owner] of layers.entries()) {
     const { owners } = selection(['--from', owner]);
     const groups = plan([...tests, ...units], 'full', [], owners);
+    if (owner !== 'app-softpc')
+        assert.throws(() => plan([...tests, ...units.filter(t => t.name !== owner)], 'full', [], owners), /Missing unit owner/);
     assert.deepEqual(groups.unit, [...small.slice(1), ...layers.slice(index).filter(k => k !== 'exe-nxvm' || !['x86-debug', 'ibmpc-product'].includes(owner))]);
     assert.deepEqual(groups.checks, ['gate']);
-    assert.deepEqual(groups.integration, ['desktop', 'native_audio']);
+    assert.deepEqual(groups.integration, integrations);
 }
-const loader = { ...inner, name: 'integration/exe-nxvm/loader',
-    properties: [{ name: 'LABELS', value: ['exe-nxvm', 'integration'] }] };
-assert(plan([...tests, loader], 'full', [], ['app-softpc']).integration.includes(loader.name));
 assert.throws(() => plan([...tests, { ...loader, name: 'exe-nxvm.config' }], 'full', []), /Shared integration/);
 assert.throws(() => selection(['--from', 'unknown']));
 assert.throws(() => plan([...tests, inner], 'full', [], ['app-softpc']), /Shared integration/);
@@ -95,18 +100,18 @@ const levelPlan = (...args) => {
     const { scope, names } = request('test', args[0], args.slice(1));
     return plan([...tests, ...units], scope, names);
 };
-assert.throws(() => plan(tests, 'levels', ['L0']), /Missing L0/);
+assert.throws(() => plan(tests, 'levels', ['L0']), /Missing unit owner/);
 assert.throws(() => levelPlan('L0', 'l0'));
 assert.throws(() => levelPlan('L3'));
 assert.deepEqual(plan(units.slice(0, -1), 'levels', ['L0']), levelPlan('L0'));
 assert.deepEqual(levelPlan('L0'), { checks: [], unit: layers.slice(0, -1), integration: [] });
 assert.deepEqual(levelPlan('L1'), { checks: ['gate'], unit: [...small.slice(1), 'app-softpc'], integration: [] });
 assert.deepEqual(levelPlan('L0', 'L1'), plan([...tests, ...units], 'small', []));
-assert.deepEqual(levelPlan('L2'), { checks: [], unit: [], integration: ['desktop', 'native_audio'] });
+assert.deepEqual(levelPlan('L2'), { checks: [], unit: [], integration: integrations });
 assert.deepEqual(levelPlan('L2', 'L1', 'L0'), plan([...tests, ...units], 'full', []));
 const appTests = tests.filter(t => t.name !== 'gate');
-const jobs = queue([...appTests].reverse(), plan(tests, 'full', []));
-assert.deepEqual(jobs.map(j => j.level), ['L1', 'L1', 'L2', 'L2']);
+const jobs = queue([...appTests].reverse(), plan(tests, 'full', [], ['app-softpc']));
+assert.deepEqual(jobs.map(j => j.level), ['L1', 'L1', 'L2', 'L2', 'L2']);
 assert.throws(() => queue(units, levelPlan('L0')), /lib/);
 const starts = jobs.map((j, i) => ' Start ' + (i + 1) + ': ' + j.name);
 verifyStarts(jobs, starts.join('\n'));
@@ -120,12 +125,12 @@ for (const test of [...tests, units[0]]) {
 const weighted = structuredClone(appTests);
 weighted[0].properties.push({ name: 'COST', value: 8 });
 weighted[2].properties.push({ name: 'COST', value: 100 });
-assert.deepEqual(queue([...weighted].reverse(), plan(tests, 'small', [])).map(j => j.name), small.slice(1));
-assert.deepEqual(queue(weighted, plan(tests, 'full', [])).map(j => j.name),
-    ['a_spc486', 'a_spc386', 'desktop', 'native_audio']);
+assert.deepEqual(queue([...weighted].reverse(), plan(tests, 'small', [], ['app-softpc'])).map(j => j.name), small.slice(1));
+assert.deepEqual(queue(weighted, plan(tests, 'full', [], ['app-softpc'])).map(j => j.name),
+    ['a_spc486', 'a_spc386', ...integrations]);
 const locked = structuredClone(appTests);
 locked[0].properties.push({ name: 'RESOURCE_LOCK', value: ['interactive'] });
-assert.throws(() => queue(locked, plan(tests, 'full', [])), /a_spc386/);
+assert.throws(() => queue(locked, plan(tests, 'full', [], ['app-softpc'])), /a_spc386/);
 
 const presets = JSON.parse(readFileSync(new URL('../../CMakePresets.json', import.meta.url)));
 for (const preset of presets.buildPresets) assert.equal(preset.jobs, 4);

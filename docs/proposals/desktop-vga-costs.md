@@ -133,3 +133,27 @@ Same P11 package trees and production code. Both runs used four slots, private d
 Small run-23643-781 passed 220/220 in 20.859 s. Full run-23711-29890 passed 240/240 in 36.519 s. L1 and L2 overlapped within 19.871 s. Publication took 0.943 and 0.952 s. Full host ad1838e7d887b2b0c91fe8608b69bda34c9de5efa9489de6226307969e698b0a and DLL 34b6cc67e341b7d866b7989a0be50198391cf6994f0e474208bd0188fd2dab63 passed both publication checks.
 
 Review covered eight areas. The three boundary checks used 1.899 slot seconds versus 1.957 before, with no demonstrated end-to-end speedup. Script branch and loop tokens including logical operators fell from 473 to 457 across changed CMake and JS files, a structural proxy only. CI and scripts removed 109 net lines. The outer scanner skips the last layer with no possible outward edge and reads Lib and KVM vocabulary in its existing pass. The compile database resolver owns App permissions, Storage access and teardown, with four extra negatives. Dependency examples exercise the same rule in memory for source and test. CI keeps standalone Lib configuration and runs its manifest and tests inside the shared suites, eliminating the extra MSVC build and test pass. The hosted workflow was reviewed locally only.
+
+## S51 P13 through P21 review and test changes
+
+P13 traced two shutdown paths to the same cancellation event. PCM and the speaker each request cancellation, interrupt a separate wait, then destroy requests cancellation again. Reap after the first request would need to distinguish retained INTERNAL_ERROR from consumed IO_ERROR. No reproduced playback failure. P14 found adjacent writes a path whereas resolve updates an input path. The former has six production callers across three repositories. Preserve argument order and ABI. The CRT aliases already expand to the same functions. Neither production proposal is part of this test delivery.
+
+P15 measured the unset palette diagnostic switch in an isolated 32-bit release probe. Four direct samples were 6596 to 6767 ns per lookup versus 1.57 to 1.86 ns per stored flag. The call is per palette update. Even 60 updates per second would account for about 0.4 ms per second. Keep dynamic behavior without demonstrated guest benefit.
+
+P16 compared 12 interleaved runs per candidate after warmup. The App config test fell from 163.09 / 182.48 / 201.90 ms to 15.71 / 17.16 / 19.18 ms (min / median / max). Pass parsed pairs directly to the DLL contract, eliminating 51 write/read/remove cycles. Storage owns length and embedded or trailing NUL rejection, INI owns malformed syntax, and the host owns the 64 KiB limit and UTF-8 adjacent paths. Removed the App test's INI link and directory replacement. P17 retained linear memory overlap and failure recovery, SB bidirectional completion, window recreation, repeated frame suppression and Win3.1 first-character versus command completion assertions. Similar observations follow distinct state transitions.
+
+P18 selects unit owners from the actual requested layers and checks the host loader and integration namespace. Dropping each of six owners in turn or the host loader from the 240 registered names previously passed planning. All seven probes now fail for the expected missing owner or loader. Actual registration replaces two source spelling checks. P19 keeps literals for include resolution and strips them once for code checks. A diagnostic string containing fopen( now passes while a real call and unauthorized imports fail. In-memory alternating checks on 590 commands gave medians of 299 and 256 ms, five samples each. P20 derives forbidden directions from layers.txt and retains detailed header rules. Reuse of Session and Platform inputs removes two logical reads (43,758 bytes). Combined boundary script wall samples were 1617/1551/1751 and 1956/1566/1651 ms. No aggregate speedup claimed.
+
+### P21 verification
+
+| Stage | Small slot s | Small wall s | Full slot s | Full wall s |
+| --- | ---: | ---: | ---: | ---: |
+| Configure and build | 10.534 | 5.214 | 5.486 | 4.023 |
+| Inventory, preparation and 19 checks | 17.598 | 5.782 | 16.619 | 5.167 |
+| L0 (128) | 17.055 | 4.707 | 14.875 | 4.018 |
+| L1 (73) | 17.937 | 4.684 | 16.996 | 6.199 |
+| L2 (20) | — | — | 39.121 | 16.721 |
+
+Small run-30311-27235 passed 220/220 in 23.646 s with 16 build steps. Full run-30389-23053 passed 240/240 in 35.642 s with eight steps. Four slots, isolated desktop, all self-tests, overlapping L1/L2 wall 19.246 s, dual publication 0.944 / 0.947 s. Same input digest ced4b8e083b7329e88ddf2704b0729fe302a06c5adb819b19c57c6f9a26166f8, fresh product pair and unchanged INIs and media. Timings exclude Git. Independent in-place six-package verification passed the identical 128 tests in 8.34 s.
+
+Eight-area review covered measured test performance, lexical C complexity (79 to 73, peak 16 unchanged), package responsibilities, simplicity (four test sources 602 to 533 lines), narrower links, preserved behavior coverage, execution costs and symmetric owner checks. Script branch and logical tokens stayed at 462. Production sources and XP unchanged.

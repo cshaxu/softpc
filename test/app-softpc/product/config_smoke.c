@@ -1,44 +1,14 @@
-#include "lib/types/file_interface.h"
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "app-softpc/product/config_interface.h"
 #include "app-softpc/product/composed_machine_interface.h"
-#include "lib/storage/file_interface.h"
-#include "lib/base/process_interface.h"
-#include "lib/ini/ini_interface.h"
 #include <assert.h>
 
-static const char *app_softpc_product_test_input;
-static lib_size app_softpc_product_test_input_size;
-static const char *app_softpc_product_test_directory = "C:\\tools";
-lib_status lib_base_process_executable_directory(char *output, lib_size capacity)
+static int app_softpc_product_test_apply(app_softpc_product_startup_config *config,
+    const nxvm_backend_pair *pairs, lib_size count)
 {
-    lib_size size = lib_text_length(app_softpc_product_test_directory) + 1u;
-    if (size > capacity) return LIB_STATUS_IO_ERROR;
-    lib_memory_copy(output, app_softpc_product_test_directory, size);
-    return LIB_STATUS_OK;
-}
-static int app_softpc_product_test_load_input(app_softpc_product_startup_config *config)
-{
-    const char *path = "config-test.ini";
-    lib_size count = app_softpc_product_test_input_size ? app_softpc_product_test_input_size : lib_text_length(app_softpc_product_test_input);
-    assert(lib_storage_file_write_all(path, app_softpc_product_test_input, count) == LIB_STATUS_OK);
-    char *document;
-    lib_status status = lib_storage_file_read_text(path, 64u * 1024u, &document);
-    assert(lib_c_remove(path) == 0);
-    if (status != LIB_STATUS_OK) return 0;
-    char *cursor = document;
-    const char *key, *value;
-    nxvm_backend_pair pairs[16] = {{"other", "unknown", "ignored"}, {"softpc", NULL, NULL}};
-    nxvm_backend_request request = {.pairs = pairs, .count = 2};
-    lib_ini_kind kind;
-    while ((kind = lib_ini_next(&cursor, &key, &value)) == LIB_INI_PAIR) {
-        assert(request.count < 16);
-        pairs[request.count++] = (nxvm_backend_pair){"softpc", key, value};
-    }
-    int valid = kind == LIB_INI_END && app_softpc_product_load_startup_config(&request, config);
-    lib_release(document);
-    return valid;
+    return app_softpc_product_load_startup_config(
+        &(nxvm_backend_request){ .pairs = pairs, .count = count }, config);
 }
 
 int main(void)
@@ -48,110 +18,73 @@ int main(void)
         .floppy_mode = LIB_STORAGE_MEDIUM_OVERLAY,
         .hard_disk_mode = LIB_STORAGE_MEDIUM_OVERLAY
     };
-    char path[APP_SOFTPC_PRODUCT_CONFIG_PATH_MAX] = "disk.img";
-    static const char truncated[] = "fixed_disk0_mode=direct\0\nfixed_disk0_mode=readonly";
-    static char boundary[64u * 1024u + 1u];
-    app_softpc_product_test_input = "";
-    assert(app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = truncated;
-    app_softpc_product_test_input_size = sizeof(truncated) - 1u;
-    assert(!app_softpc_product_test_load_input(&config));
+    const nxvm_backend_pair startup[] = {
+        {"other", "unknown", "ignored"}, {"softpc", NULL, NULL},
+        {"softpc", "floppy_disk0", "disk.img"}, {"softpc", "memory_kib", "32768"},
+        {"softpc", "floppy_disk0_mode", "readonly"}, {"softpc", "fixed_disk0_mode", "readonly"}
+    };
+    assert(app_softpc_product_test_apply(&config, startup, 2));
     assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_OVERLAY);
-    lib_memory_set(boundary, ';', sizeof(boundary));
-    app_softpc_product_test_input = boundary;
-    app_softpc_product_test_input_size = sizeof(boundary);
-    assert(!app_softpc_product_test_load_input(&config));
-    --app_softpc_product_test_input_size;
-    assert(app_softpc_product_test_load_input(&config));
-    boundary[app_softpc_product_test_input_size - 1u] = '\0';
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input_size = 0;
-    app_softpc_product_test_input = "; comment\r\nfloppy_disk0 = \"disk.img\"\r\n"
-        "memory_kib=32768\n"
-        "floppy_disk0_mode=readonly\nfixed_disk0_mode=readonly\n";
-    assert(app_softpc_product_test_load_input(&config));
+    assert(app_softpc_product_test_apply(&config, startup, sizeof(startup) / sizeof(startup[0])));
     assert(lib_text_compare(config.floppy_path, "disk.img") == 0);
     assert(config.memory_bytes == 32u * 1024u * 1024u);
     assert(config.sb_resources == 0);
-    static const char *const profiles[] = {
-        "sb_port=220\nsb_irq=5\nsb_dma=1\n", "sb_port=240\nsb_irq=5\nsb_dma=1\n",
-        "sb_port=220\nsb_irq=7\nsb_dma=1\n", "sb_port=240\nsb_irq=7\nsb_dma=1\n",
-        "sb_port=220\nsb_irq=5\nsb_dma=3\n", "sb_port=240\nsb_irq=5\nsb_dma=3\n",
-        "sb_port=220\nsb_irq=7\nsb_dma=3\n", "sb_port=240\nsb_irq=7\nsb_dma=3\n"
+    assert(config.floppy_mode == LIB_STORAGE_MEDIUM_READONLY);
+    assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_READONLY);
+
+    static const char *const profiles[][3] = {
+        {"220", "5", "1"}, {"240", "5", "1"}, {"220", "7", "1"}, {"240", "7", "1"},
+        {"220", "5", "3"}, {"240", "5", "3"}, {"220", "7", "3"}, {"240", "7", "3"}
     };
-    for (unsigned i = 0; i < 8; ++i) {
-        app_softpc_product_test_input = profiles[i];
-        assert(app_softpc_product_test_load_input(&config) && config.sb_resources == 2 * i);
+    for (lib_size i = 0; i < sizeof(profiles) / sizeof(profiles[0]); ++i) {
+        const nxvm_backend_pair sb[] = {
+            {"softpc", "sb_port", profiles[i][0]}, {"softpc", "sb_irq", profiles[i][1]},
+            {"softpc", "sb_dma", profiles[i][2]}
+        };
+        assert(app_softpc_product_test_apply(&config, sb, 3) && config.sb_resources == 2 * i);
     }
     emulator_product_machine machine = { .machine = &config };
     assert(app_softpc_product_compose_machine(&config, &machine) == LIB_STATUS_IO_ERROR);
     assert(machine.machine == NULL);
-    app_softpc_product_test_input = "sb_port=220\n";
-    assert(app_softpc_product_test_load_input(&config) && config.sb_resources == 12);
-    app_softpc_product_test_input = "sb_irq=5\nsb_dma=1\n";
-    assert(app_softpc_product_test_load_input(&config) && config.sb_resources == 0);
-    app_softpc_product_test_input = "sb_port=260\n";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "sb_irq=9\n";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "sb_dma=2\n";
-    assert(!app_softpc_product_test_load_input(&config));
-    assert(config.floppy_mode == LIB_STORAGE_MEDIUM_READONLY);
-    assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_READONLY);
-    app_softpc_product_test_input = "fixed_disk0=\"disk#one;two.img\"\n";
-    assert(app_softpc_product_test_load_input(&config));
-    assert(lib_text_compare(config.hard_disk_path, "disk#one;two.img") == 0);
-    app_softpc_product_test_input = "; another=setting\nfixed_disk0=disk#2;three.img\n";
-    assert(app_softpc_product_test_load_input(&config));
-    assert(lib_text_compare(config.hard_disk_path, "disk#2;three.img") == 0);
-    static const char *const invalid[] = {
-        "# comment\n", "# commented=setting\n", "fixed_disk0=\"disk.img\" # comment\n",
-        "memory_kib=16384 ; comment\n", "[media", "[ ]", "floppy", "=value", "floppy_disk0=\"open"
+    const nxvm_backend_pair reset[] = {
+        {"softpc", "sb_port", "220"}, {"softpc", "sb_irq", "5"}, {"softpc", "sb_dma", "1"}
     };
-    for (lib_size i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i) {
-        app_softpc_product_test_input = invalid[i];
-        assert(!app_softpc_product_test_load_input(&config));
-    }
-    app_softpc_product_test_input = "floppy_disk0_mode=direct\nfixed_disk0_mode=readonly\n";
-    assert(app_softpc_product_test_load_input(&config));
+    assert(app_softpc_product_test_apply(&config, reset, 1) && config.sb_resources == 12);
+    assert(app_softpc_product_test_apply(&config, reset + 1, 2) && config.sb_resources == 0);
+
+    static const nxvm_backend_pair invalid[] = {
+        {"softpc", "sb_port", "260"}, {"softpc", "sb_irq", "9"}, {"softpc", "sb_dma", "2"},
+        {"softpc", "# commented", "setting"}, {"softpc", "memory_kib", "16384 ; comment"},
+        {"softpc", "console_control", "1"}, {"softpc", "initial_full_screen", "1"},
+        {"softpc", "initial_full_screen", "10"}, {"softpc", "initial_full_screen", "2"},
+        {"softpc", "floppy_disk0_mode", "READONLY"}, {"softpc", "fixed_disk0_mode", "invalid"},
+        {"softpc", "media_mode", "overlay"}, {"softpc", "fixed_disk0_mode", "Direct"},
+        {"softpc", "memory_kib", "16385"}, {"softpc", "memory_kib", "4194304"},
+        {"softpc", "memory_kib", "-4294967280"}, {"softpc", "memory_kib", "0"},
+        {"softpc", "display", "invalid"}, {"softpc", "unknown", "1"}
+    };
+    for (lib_size i = 0; i < sizeof(invalid) / sizeof(invalid[0]); ++i)
+        assert(!app_softpc_product_test_apply(&config, &invalid[i], 1));
+
+    const nxvm_backend_pair minimum[] = {
+        {"softpc", "memory_kib", "1024"}, {"softpc", "fixed_disk0", "disk#one;two.img"},
+        {"softpc", "floppy_disk0_mode", "direct"}, {"softpc", "fixed_disk0_mode", "readonly"}
+    };
+    assert(app_softpc_product_test_apply(&config, minimum, 4));
+    assert(config.memory_bytes == 0x100000u);
+    assert(lib_text_compare(config.hard_disk_path, "disk#one;two.img") == 0);
     assert(config.floppy_mode == LIB_STORAGE_MEDIUM_DIRECT);
     assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_READONLY);
-    app_softpc_product_test_input = "console_control=1";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "initial_full_screen=1";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "memory_kib=16385";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "initial_full_screen=10";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "initial_full_screen=2";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "floppy_disk0_mode=overlay\nfixed_disk0_mode=direct\n";
-    assert(app_softpc_product_test_load_input(&config));
+    const nxvm_backend_pair maximum[] = {
+        {"softpc", "memory_kib", "4193280"}, {"softpc", "fixed_disk0", "disk#2;three.img"},
+        {"softpc", "floppy_disk0_mode", "overlay"}, {"softpc", "fixed_disk0_mode", "direct"}
+    };
+    assert(app_softpc_product_test_apply(&config, maximum, 4));
+    assert(config.memory_bytes == 0xfff00000u);
+    assert(lib_text_compare(config.hard_disk_path, "disk#2;three.img") == 0);
     assert(config.floppy_mode == LIB_STORAGE_MEDIUM_OVERLAY);
     assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_DIRECT);
-    app_softpc_product_test_input = "floppy_disk0_mode=READONLY\n";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "fixed_disk0_mode=invalid\n";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "media_mode=overlay\n";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "memory_kib=1024";
-    assert(app_softpc_product_test_load_input(&config) && config.memory_bytes == 0x100000u);
-    app_softpc_product_test_input = "memory_kib=4193280";
-    assert(app_softpc_product_test_load_input(&config) && config.memory_bytes == 0xfff00000u);
-    app_softpc_product_test_input = "memory_kib=4194304";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "memory_kib=-4294967280";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "memory_kib=0";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "display=invalid";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "fixed_disk0_mode=Direct";
-    assert(!app_softpc_product_test_load_input(&config));
-    app_softpc_product_test_input = "unknown=1";
-    assert(!app_softpc_product_test_load_input(&config));
+
     app_softpc_product_startup_config paths = { .floppy_path = "disk.img" };
     assert(app_softpc_product_resolve_paths(&paths, "C:/test/"));
     assert(lib_text_compare(paths.floppy_path, "C:/test/disk.img") == 0);
@@ -161,37 +94,29 @@ int main(void)
     assert(app_softpc_product_resolve_paths(&paths, "no-directory"));
     lib_memory_set(paths.printer_output_path, 'x', sizeof(paths.printer_output_path) - 1u);
     assert(!app_softpc_product_resolve_paths(&paths, "C:/config"));
-    assert(lib_base_process_adjacent(path, sizeof(path), "nxvm.ini") == LIB_STATUS_OK);
-    assert(lib_text_compare(path, "C:\\tools\\nxvm.ini") == 0);
-    app_softpc_product_test_directory = "C:\\";
-    assert(lib_base_process_adjacent(path, sizeof(path), "nxvm.ini") == LIB_STATUS_OK);
-    assert(lib_text_compare(path, "C:\\nxvm.ini") == 0);
-    app_softpc_product_test_directory = "/";
-    assert(lib_base_process_adjacent(path, sizeof(path), "nxvm.ini") == LIB_STATUS_OK);
-    assert(lib_text_compare(path, "/nxvm.ini") == 0);
-    app_softpc_product_test_directory = "\\\\server\\share\\";
-    assert(lib_base_process_adjacent(path, sizeof(path), "nxvm.ini") == LIB_STATUS_OK);
-    assert(lib_text_compare(path, "\\\\server\\share\\nxvm.ini") == 0);
-    app_softpc_product_test_directory = "C:/\xe6\xb5\x8b";
-    assert(lib_base_process_adjacent(path, sizeof(path), "nxvm.ini") == LIB_STATUS_OK);
-    assert(lib_text_compare(path, "C:/\xe6\xb5\x8b\\nxvm.ini") == 0);
-    app_softpc_product_test_input = "floppy_disk0=\xe6\xb5\x8b.img\nserial_output=\xf0\x9f\x8e\xb5.bin\n"
-        "printer_output=\xe6\xb5\x8b.bin\n";
-    assert(app_softpc_product_test_load_input(&config));
+
+    const nxvm_backend_pair unicode[] = {
+        {"softpc", "floppy_disk0", "\xe6\xb5\x8b.img"}, {"softpc", "serial_output", "\xf0\x9f\x8e\xb5.bin"},
+        {"softpc", "printer_output", "\xe6\xb5\x8b.bin"}
+    };
+    assert(app_softpc_product_test_apply(&config, unicode, 3));
     assert(lib_text_compare(config.floppy_path, "\xe6\xb5\x8b.img") == 0);
     assert(lib_text_compare(config.serial_output_path, "\xf0\x9f\x8e\xb5.bin") == 0);
     assert(lib_text_compare(config.printer_output_path, "\xe6\xb5\x8b.bin") == 0);
-    assert(app_softpc_product_resolve_paths(&config, path));
+    assert(app_softpc_product_resolve_paths(&config, "C:/\xe6\xb5\x8b\\"));
     assert(lib_text_compare(config.floppy_path, "C:/\xe6\xb5\x8b\\\xe6\xb5\x8b.img") == 0);
-    app_softpc_product_test_input = "floppy_disk0=a.img\r\nfixed_disk0=b.img\nserial_output=c.log\rprinter_output=d.log";
-    assert(app_softpc_product_test_load_input(&config));
+
+    const nxvm_backend_pair devices[] = {
+        {"softpc", "floppy_disk0", "a.img"}, {"softpc", "fixed_disk0", "b.img"},
+        {"softpc", "serial_output", "c.log"}, {"softpc", "printer_output", "d.log"},
+        {"softpc", "memory_kib", "65536"}, {"softpc", "fixed_disk0_mode", "readonly"}
+    };
+    assert(app_softpc_product_test_apply(&config, devices, sizeof(devices) / sizeof(devices[0])));
     assert(app_softpc_product_resolve_paths(&config, "C:/test\\disk/"));
     assert(lib_text_compare(config.floppy_path, "C:/test\\disk/a.img") == 0);
     assert(lib_text_compare(config.hard_disk_path, "C:/test\\disk/b.img") == 0);
     assert(lib_text_compare(config.serial_output_path, "C:/test\\disk/c.log") == 0);
     assert(lib_text_compare(config.printer_output_path, "C:/test\\disk/d.log") == 0);
-    app_softpc_product_test_input = "memory_kib=65536\nfixed_disk0_mode=readonly\n";
-    assert(app_softpc_product_test_load_input(&config));
     machine.driver.context = &config;
     assert(app_softpc_product_compose_machine(&config, &machine) == LIB_STATUS_NO_MEMORY);
     assert(machine.driver.context == NULL);

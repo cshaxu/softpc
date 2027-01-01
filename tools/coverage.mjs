@@ -23,7 +23,7 @@ const toolTests = new Map([
     ['checks/documentation_governance/selftest', /^tools\/Verify-DocumentationGovernance\./],
     ['checks/build_ownership_negative', /^(?:tools\/layers\.txt|(?:tools|test\/integration)\/.*\.cmake|src\/lib\/verify_system_links\.)/],
     ['checks/x86_boundary_negative', /^tools\/checks\/(?:x86_boundary[_.]|app_bindings\.txt$)/],
-    ['checks/inward_component_boundaries/selftest', /^tools\/checks\/inward_component_boundaries[_.]/],
+    ['checks/inward_component_boundaries/selftest', /^tools\/(?:layers\.txt$|checks\/inward_component_boundaries[_.])/],
     ['checks/lib_types_base_convergence_negative', /^tools\/checks\/lib_types_base_convergence[_.]/],
     ['checks/xp_mirror/selftest', /^tools\/checks\/xp_mirror[_.]/]
 ]);
@@ -72,6 +72,8 @@ export const productTest = labels => labels.includes('app-softpc') || labels.inc
 function classify(tests, owners, sharedOnly) {
     const groups = { checks: [], unit: [], integration: [] };
     const labels = new Set();
+    const missing = new Set(owners);
+    if (sharedOnly) missing.delete('app-softpc');
     for (const { name, properties, command } of tests) {
         const { LABELS, DISABLED, PROCESSORS = 1 } = Object.fromEntries(properties.map(p => [p.name, p.value]));
         if (sharedOnly && (LABELS.includes('checks') || productTest(LABELS))) continue;
@@ -84,20 +86,25 @@ function classify(tests, owners, sharedOnly) {
             const matches = layers.filter(k => LABELS.includes(k));
             assert.equal(matches.length, 1, 'Invalid owner: ' + name);
             if (kinds[0] === 'integration')
-                assert(matches[0] === 'app-softpc' ||
-                    (matches[0] === 'exe-nxvm' && name.startsWith('integration/exe-nxvm/')), 'Shared integration: ' + name);
-            else if (!owners.includes(matches[0])) continue;
+                assert(['app-softpc', 'exe-nxvm'].includes(matches[0]) &&
+                    name.startsWith('integration/' + matches[0] + '/'), 'Shared integration: ' + name);
+            else {
+                if (!owners.includes(matches[0])) continue;
+                missing.delete(matches[0]);
+            }
         }
         assert(command?.length && !DISABLED, 'Unavailable test: ' + name);
         groups[kinds[0]].push(name);
         if (kinds[0] === 'integration') LABELS.forEach(label => labels.add(label));
     }
     assert.equal(new Set(tests.map(t => t.name)).size, tests.length);
+    assert(!missing.size, 'Missing unit owner: ' + [...missing].join(', '));
     if (sharedOnly) {
         assert(groups.unit.length, 'Missing L0');
         return groups;
     }
     for (const group of Object.values(groups)) assert(group.length, 'Missing execution class');
+    assert(groups.integration.includes('integration/exe-nxvm/loader'), 'Missing host loader');
     for (const label of ['desktop', 'native_audio']) assert(labels.has(label), 'Missing ' + label);
     for (const cpu of ['spc386', 'spc486'])
         assert(groups.unit.some(n => n.endsWith('_' + cpu)), 'Missing ' + cpu);

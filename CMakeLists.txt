@@ -354,7 +354,7 @@ lib_storage_test_file_probe(app-softpc-test-extensions-smoke)
 add_test(NAME "app-softpc/product/extensions_smoke" COMMAND app-softpc-test-extensions-smoke)
 set_tests_properties("app-softpc/product/extensions_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 target_include_directories(app-softpc-test-config-smoke PRIVATE src)
-target_link_libraries(app-softpc-test-config-smoke PRIVATE lib-types lib-base lib-storage lib-ini)
+target_link_libraries(app-softpc-test-config-smoke PRIVATE lib-types lib-base lib-storage)
 add_test(NAME "app-softpc/product/config_smoke" COMMAND app-softpc-test-config-smoke)
 set_tests_properties("app-softpc/product/config_smoke" PROPERTIES LABELS "unit")
 # A case keeps its own translation unit and CTest process. Share only the link.

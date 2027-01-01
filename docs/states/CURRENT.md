@@ -2,23 +2,23 @@
 
 ## Current Work
 
-T107 S51 P6 through P12 verified, pending Git delivery and owner review. Public packages refrozen.
+T107 S51 P13 through P21 review at 5e18070c. Test and gate candidate verified. Production decisions pending owner approval. Public packages refrozen.
 
 ## M9 T107 S51 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner approved P6 through P11 after P1 through P5. Owner added P12 to simplify local adapters. Four slots and private desktops. |
-| Objective | P6 coverage audit, P7 import, P8 desktop integration, P9 package policies, P10 obsolete wiring, P11 delivery, P12 outer gate consolidation. |
-| Non-goals | Freeze product logic and XP. NXVM read-only. No edits inside the twelve imported trees. |
+| Admission And Approval | Owner approved P6 through P11 after P1 through P5. Owner added P12 to simplify local adapters. Owner authorized P13 through P21 with advance production estimates and isolated performance checks. Four slots and private desktops. |
+| Objective | P6 coverage audit, P7 import, P8 desktop integration, P9 package policies, P10 obsolete wiring, P11 delivery, P12 outer gate consolidation. P13 task retirement, P14 paths and CRT, P15 tracing, P16 config fixtures, P17 large tests, P18 registration, P19 lexical checks, P20 scan reuse, P21 verification. |
+| Non-goals | XP and external repositories remain frozen. No unrelated changes to public packages or guest behavior. |
 | Reference Baseline | b955b968, S51 P5 full 254/254. NXVM 70fbdb6bd7. |
 | Candidate Proposal | [Desktop and VGA timing](../proposals/desktop-vga-costs.md) |
 | Files And ABI Surface | Six shared packages, local CI, tests, scripts and records. No product ABI change. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | In-place independent 128/128, small 220/220, full 240/240. See proposal for P5 baseline and P11 and P12 evidence. |
+| Verification | In-place independent 128/128, small 220/220, full 240/240. See proposal for P5 baseline and P11, P12 and P21 evidence. |
 | Expected Markers | Passing assertions, phase timings and cost attribution. |
-| Asset Needs | Coordinator owns build/s51-check and qualification runs. Four slots maximum, 120 s inactivity stop per probe, 2 GiB scratch limit. |
+| Asset Needs | Coordinator owns build/s51-check, build/s51-config, build/s51-sym and qualification runs. Four slots maximum, 120 s inactivity stop per probe, 2 GiB scratch limit. |
 | Reporting Requirements | Separate measured causes, uncertainty and potential savings. |
 | Stop Conditions | Fixture failure, changed baseline, or invalid measurement. |
 | Exit Criteria | Measure both tiers by stage, review eight areas and verify remote delivery. |
