@@ -2,28 +2,10 @@
 
 ## Current Work
 
-T107 S56 P2 verified and awaiting owner acceptance. All twelve public roots are frozen again.
+No implementation subtask is active.
+Open task awaiting owner: T107.
 
-## M9 T107 S56 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S55, admitted S56 P1 and approved the two-file import and full delivery in P2. |
-| Objective | Synchronize the workspace query and prove all twelve public roots match NXVM verbatim. |
-| Non-goals | No other source changes, product adaptations, configuration edits or upstream writes. |
-| Reference Baseline | SoftPC 414b3a61 after the b23aecea audit and NXVM master 145890d0de. |
-| Candidate Proposal | [Shared import audit](../proposals/shared-import-audit.md) |
-| Files And ABI Surface | src/exe-nxvm/product.c and MANIFEST.sha256, release pair and task documents. Preserve the ABI. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md) and [documentation](../rules/DOCUMENT.md). |
-| Verification | Compare raw bytes and Git trees, review consumers and run full delivery from exe-nxvm. |
-| Expected Markers | Twelve matching trees, all selected tests and gates pass, both releases verified. |
-| Asset Needs | Existing fixtures and release destinations. Preserve media and both INIs. |
-| Reporting Requirements | Record scope, eight checks, phase costs and verified remote commit. |
-| Stop Conditions | Unexpected shared changes, stale providers, failed validation or publication. |
-| Exit Criteria | Identical shared roots, full layered qualification, reviewed delivery and refreeze pending owner acceptance. |
-| Original Owner Request | 好，验收通过，在T107准入新S，审计nxvm的最新公共12目录是否可以原样导入。好，批准S56追加P2，原样导入这两个文件，复核公共十二目录完全一致，NXVM保持只读，严格落实八项质量规范，老规矩大全套。 |
-| Similar-Issue Sweep | Inspect both host and backend users, public headers, package pins, checks and test ownership. |
+Owner accepted and closed [S56](../history/M9-T107-S56-shared-import-audit.md) at 0e1701d6. Public packages remain frozen.
 
 Owner authorized [S55](../history/M9-T107-S55-launcher.md) through closure. Windows qualification complete. Shared packages frozen.
 
@@ -77,7 +59,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-S56 [host synchronization](../proposals/shared-import-audit.md#p2-delivery) passed 105/105 from exe-nxvm, including both releases. All twelve public trees match NXVM 145890d0de.
+S56 [warm global repeat](../history/M9-T107-S56-shared-import-audit.md#warm-global-repeat) passed 228/228 in 27.232 s on the final configuration baseline, including both releases. All twelve public trees match NXVM 145890d0de.
 
 S55 [launcher delivery](../history/M9-T107-S55-launcher.md#p8-qualification) passed 238/238 in 30.961 s including both verified releases. See the observation limits in the record.
 

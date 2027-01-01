@@ -96,3 +96,45 @@ host and DLL with their embedded timestamps and preserved each INI.
    No inner suite rerun.
 8. Consistency. The upstream file and manifest are byte-identical.
    Neither naming nor test registration diverged.
+
+## Owner acceptance
+
+好，验收通过，在T107准入新S，审计nxvm的最新公共12目录是否可以原样导入。好，批准S56追加P2，原样导入这两个文件，复核公共十二目录完全一致，NXVM保持只读，严格落实八项质量规范，老规矩大全套。
+
+Owner accepted S56 at 0e1701d6 and closed it. T107 remains open.
+
+## Warm global repeat
+
+Run 29855-1111 on 0e1701d6 passed 228/228 in 25.707 s before Git.
+Four slots, isolated desktops, eight Ninja steps, two timestamp objects,
+three links and one test replacement. Both publications verified in 1.220 s
+with unchanged INIs. Ten unchanged conditional checks were not selected.
+
+| Phase | Slot seconds | Wall seconds |
+| --- | ---: | ---: |
+| Build | 3.978 | 2.427 |
+| Foundation | 0.242 | 0.242 |
+| L0, 128 | 16.319 | 9.063 |
+| L1, 73 | 13.849 | 5.227 |
+| Repository checks, 7 | 4.609 | 3.180 |
+| L2, 20 | 39.481 | 17.604 |
+
+Inventory took 0.088 s, planning 0.074 s, media 0.050 s and preparation
+0.030 s. Repository gates by elapsed seconds were product services 1.79,
+documentation links 0.94, standalone source 0.77, inward dependencies 0.49,
+XP mirror 0.31, C-VID local storage 0.25 and documentation governance 0.06.
+Overlapping tests used a 19.514 s queue. The restart test lasted 17.604 s.
+The previous inventory delay did not recur. The prior layered run had
+changed inputs and a smaller test population, so the two totals do not
+measure an optimization.
+
+After qualification, review detected a changed Win95 destination INI.
+Kept that configuration and repeated global delivery on its new baseline.
+Run 30208-15059 passed 228/228 in 27.232 s. Both releases verified in
+1.664 s. Slot / wall seconds were build 3.760 / 2.265, foundation
+0.413 / 0.413, L0 15.036 / 7.813, L1 17.507 / 6.372, checks
+6.938 / 4.545 and L2 40.483 / 17.013. Inventory took 0.159 s.
+The same seven gates ran. Source boundary rose from 0.77 to 1.91 s
+and documentation links from 0.94 to 1.54 s. These account for
+about three quarters of the gate slot increase. No source changes
+or additional gate registrations between runs.
