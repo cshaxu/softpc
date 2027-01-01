@@ -156,7 +156,16 @@ For destructive probes use synthetic inputs or in-memory cases. Do not
 modify the originals. Keep runtime data and release artifacts separate
 from source inputs.
 
-Use four stages for qualification.
+Keep compile and link dependencies as narrow as actual use permits.
+Do not cause unchanged inner owners to rebuild on outer edits. Avoid
+revalidating an identical contract, publishing unchanged test executables
+or adding per-run scans for performance accounting. New tests identify
+the distinct owner behavior they cover.
+
+Use four stages for qualification. Finish setup before starting cases.
+Independent checks and L0 may overlap the local queue under one global
+four-slot limit. Admit every selected L1 case before starting L2.
+A failure in any class blocks delivery. Report each class separately.
 
 | Stage | Responsibility |
 | --- | --- |

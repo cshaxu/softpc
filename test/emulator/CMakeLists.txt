@@ -47,7 +47,7 @@ lib_test_register(emulator snapshot/snapshot lib-storage)
 lib_test_register(emulator session/physical_key_identity emulator-session)
 lib_test_register(emulator session/session_frame emulator-session)
 lib_test_register(emulator session/session_monitor emulator-session)
-lib_test_register(emulator session/presentation kvm-session lib-base lib-console-broker)
+lib_test_register(emulator session/presentation kvm-session lib-base-core lib-console-broker)
 lib_test_register(emulator control/control emulator-control)
 lib_test_register(emulator product/composition lib-types)
 target_compile_definitions(emulator-test-product-composition PRIVATE

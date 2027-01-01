@@ -148,6 +148,23 @@ the authorized path list and message, exclude unrelated or mixed changes,
 and verify the reviewed tree, commit and remote ref. Report a completed suite
 delivery only after all required steps succeed.
 
+### Performance acceptance
+
+Target less than 30 seconds for the technical part of warm full delivery,
+including both publications and excluding Git. Compare identical scope,
+gate selection and four-slot private-desktop conditions. Report fresh trees,
+relinks, test package replacement and changed inputs separately. Use at
+least three consecutive comparable runs before claiming stability.
+
+Derive work and elapsed time from the current Ninja and CTest run and
+package accounting. Report compilation, links, replaced tests, phase slot
+seconds and wall spans. Respect the selected inner boundary even on a fast
+run. Reject unauthorized inner work. Investigate excess invalidation and
+explain stage or total increases above 20 percent before acceptance.
+A timing warning alone does not invalidate a passing test. Reproduce
+anomalies selectively. Never ratchet the reference upward without owner
+approval, run a routine comparison build or add a separate cache.
+
 ## Numeric task closure
 
 For **every numeric T**, review the cumulative diff from admission to the

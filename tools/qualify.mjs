@@ -1,16 +1,17 @@
-import { productTest } from './coverage.mjs';
+import { recordBuild, recordPerformance } from './performance.mjs';
 import assert from 'node:assert/strict';
 import { promisify } from 'node:util';
 import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { handoff, inputRoots, mediaInputs } from './handoff.mjs';
-import { plan, reconcile, request, selection, selectChecks, layers } from './coverage.mjs';
+import { productTest, plan, reconcile, request, selection, selectChecks, layers } from './coverage.mjs';
 import { buildTimestamp } from './checks/build_timestamp.mjs';
-import { publishTests, loadTests } from './test_package.mjs';
+import { publishTests, loadTests, currentGraph } from './test_package.mjs';
 import { prepare, queue, verifyStarts } from './test_queue.mjs';
 
+const phases = { checks: [], L0: [], L1: [], L2: [] };
 const execute = promisify(execFile);
 const { RUN_DIR: run, CONFIGURE: preset } = process.env;
 const [entry, ...argv] = process.argv.slice(2);
@@ -59,6 +60,7 @@ async function stage(name, fn) {
 async function cmake(name, ...params) {
     const { stdout: output } = await execute('cmake.exe', params, { windowsHide: true, maxBuffer: 32 << 20 });
     writeFileSync(join(run, name + '.log'), output);
+    if (name === 'build') recordBuild(report, tree);
     console.log(output.trim().split('\n').at(-1));
 }
 
@@ -90,8 +92,13 @@ async function checkInner() {
 }
 
 async function build(sharedOnly = false) {
-    await stage('configure', () => cmake('configure', '--preset', preset,
-        '-DSOFTPC_NODE_EXECUTABLE:FILEPATH=' + process.execPath));
+    if (!delivery || !currentGraph(tree, report.inputs)) {
+        await stage('configure', () => cmake('configure', '--preset', preset,
+            '-DSOFTPC_NODE_EXECUTABLE:FILEPATH=' + process.execPath));
+    } else {
+        for (const root of ['build', 'build/.ninja', 'build/.ccache', tree])
+            assert.equal(realpathSync.native(root), resolve(root), 'Invalid cache root: ' + root);
+    }
     if (owners.length !== layers.length) await checkInner();
     const targets = owners.slice(0, -1).flatMap(k => ['src/' + k + '/all', 'test/' + k + '/all']);
     if (!sharedOnly) targets.push('app-softpc-tests');
@@ -139,26 +146,43 @@ function mediaDigests(media) {
     return Object.fromEntries(media.map(file => [file, hash(file)]));
 }
 
-async function suite(name, directory, selected) {
-    const path = suffix => join(run, name + suffix);
+async function suite(directory, levels) {
+    const path = suffix => join(run, 'suite' + suffix);
+    const selected = [...levels.keys()];
     writeFileSync(path('.txt'), selected.join('\n') + '\n');
     const args = ['--test-dir', directory, '--tests-from-file', path('.txt'),
         '-j', String(buildPreset.jobs), '--output-on-failure', '--no-tests=error', '--output-junit', path('.xml')];
-    const options = { windowsHide: true, maxBuffer: 32 << 20 };
-    const { stdout: output } = await execute('ctest.exe', args, options).catch(error => {
+    const task = execute('ctest.exe', args, { windowsHide: true, maxBuffer: 32 << 20 });
+    const starts = [];
+    let rest = '';
+    task.child.stdout.on('data', chunk => {
+        const lines = (rest + chunk).split('\n');
+        rest = lines.pop();
+        for (const line of lines) {
+            const match = line.match(/^\s*Start\s+\d+:\s+(\S+)\s*$/);
+            if (match) starts.push([match[1], Date.now()]);
+        }
+    });
+    const { stdout: output } = await task.catch(error => {
         writeFileSync(path('.log'), error.stdout || error.message);
         throw error;
     });
     writeFileSync(path('.log'), output);
     console.log(output);
-    reconcile(selected, read(path('.xml')));
-    return output;
+    const launch = verifyStarts(levels, starts);
+    for (const item of reconcile(selected, read(path('.xml')))) {
+        item.start = launch.get(item.name);
+        phases[levels.get(item.name)].push(item);
+    }
+    for (const [level, items] of Object.entries(phases)) {
+        if (items.length) report.seconds[level] = (Math.max(...items.map(i => i.start + 1000 * i.time)) -
+            Math.min(...items.map(i => i.start))) / 1000;
+    }
 }
 
 async function tests(groups, published, raw) {
     write('plan.json', groups);
     const jobs = queue(published, groups);
-    const app = new Set(jobs.map(j => j.name));
     const units = new Set(groups.unit);
     const shared = raw.filter(t => units.has(t.name) && !t.properties.some(p =>
         p.name === 'LABELS' && productTest(p.value))).map(t => t.name);
@@ -171,16 +195,16 @@ async function tests(groups, published, raw) {
         if (!groups.checks.includes('checks/documentation_links'))
             checks.find(t => t.name === 'checks/inward_component_boundaries').command.splice(1, 0, '-DSKIP_DOCS=ON');
     }
-    assert.equal(shared.length + app.size, groups.unit.length + groups.integration.length, 'Incomplete plan');
     write('queue.json', jobs.map(({ name, level }) => ({ name, level })));
     const local = [...jobs, ...checks];
-    if (local.length) await stage('prepare', () => prepare(local, run, report.product));
-    if (checks.length) await stage('checks', () => suite('checks', run, groups.checks));
-    if (shared.length) await stage('L0', () => suite('L0', tree, shared));
-    if (jobs.length) {
-        const output = await stage('local', () => suite('local', run, [...app]));
-        verifyStarts(jobs, output);
+    const levels = new Map([...jobs.map(j => [j.name, j.level]),
+        ...shared.map(name => [name, 'L0']), ...checks.map(j => [j.name, 'checks'])]);
+    assert.equal(levels.size, groups.unit.length + groups.integration.length + checks.length, 'Incomplete plan');
+    if (local.length) {
+        const dirs = shared.length ? report.owners.slice(0, -1).map(k => join(tree, 'test', k)) : [];
+        await stage('prepare', () => prepare(local, run, report.product, dirs));
     }
+    await stage('queue', () => suite(local.length ? run : tree, levels));
     report.passed = Object.fromEntries(Object.entries(groups).map(([k, v]) => [k, v.length]));
     report.stages = { checks: checks.length, L0: shared.length, L1: groups.unit.length - shared.length,
         L2: groups.integration.length };
@@ -278,6 +302,7 @@ async function main() {
         groups.checks = selected;
     }
     const published = reused ?? await stage('package', () => publishTests(tree, raw, run, report.owners, identity()));
+    report.copied = published.copied ?? 0;
     if (scope === 'build') return;
     if (entry === 'package') {
         if (scope === 'all') await stage('publish', () => publish(destinations.slice(0, 1)));
@@ -309,6 +334,11 @@ try {
     } else if (delivery && ['review', 'commit', 'push'].includes(operation))
         await stage(operation, () => transfer(operation, args));
     else await main();
+    if (report.stages) {
+        report.wallSeconds = (Date.now() - started) / 1000;
+        recordPerformance(report, phases, report.copied ?? 0);
+        console.log('Performance', JSON.stringify(report.performance));
+    }
     report.ok = true;
 } catch (error) {
     if (error.stdout) writeFileSync(join(run, 'failure.log'), error.stdout);

@@ -211,15 +211,24 @@ set `SOFTPC_ALL_SELFTESTS=1` before qualification to include every project
 probe. CI includes them automatically. The run report lists omissions
 separately. Never count an unselected probe as a pass.
 
+Delivery reuses the Ninja graph only when its cache and graph predate the
+last test package and the current input digest and Node binding match.
+Otherwise run the preset configure step. Ninja still checks dependencies
+and refreshes both timestamp objects. Without configure, the source gate
+checks Base signatures. No standalone package or extra result cache is needed.
+
 The generated assets/test package is local to the checkout and Ninja tree.
 It is excluded from Git. Publish one copy per target, including helpers,
 then replace the manifest. Validate inputs, coverage, commands and executable
 digests on reuse. A partial refresh cannot claim a larger scope.
 Only application programs are published. After the build and any required publication,
 prepare only the selected local fixtures. Check prerequisites once when needed.
-Run the selected repository gates, then L0 in the original CTest tree,
-then a single App queue. Each stage has four slots and completes before
-the next starts. A failed stage stops qualification. Desktop cases use
+After setup, one four-slot CTest invocation schedules all selected work.
+Repository gates and independent L0 tests can fill available slots while
+local tests run. Enter the original CTest package directories in place.
+Keep original work directories, properties and commands. An L0-only
+invocation remains independent. Any failed case blocks qualification.
+Desktop cases use
 `tools/desktop.c` to launch each driver on its own Windows desktop.
 Local cases have private run directories. CTest admits L1 application units before L2 without a
 completion barrier. Each test uses one slot. Preserve resource locks and

@@ -1,10 +1,11 @@
+import './performance.mjs';
 import { queue, verifyStarts } from '../test_queue.mjs';
 import { buildTimestamp } from './build_timestamp.mjs';
-import { publishTests, loadTests } from '../test_package.mjs';
+import { publishTests, loadTests, currentGraph } from '../test_package.mjs';
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, unlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mediaInputs } from '../handoff.mjs';
@@ -16,7 +17,7 @@ assert.deepEqual(selectChecks(gates, ['tools/checks/xp_mirror.cmake']), gates.sl
 assert.deepEqual(selectChecks(gates, ['tools/Publish.cmake']), [gates[0], gates[2]]);
 for (const path of ['CMakeLists.txt', 'tools/checks/fixture_check.cmake', 'src/lib/verify_diagnostic.cmake'])
     assert.deepEqual(selectChecks(gates, [path]), gates);
-for (const path of ['CMakePresets.json', 'tools/coverage.mjs', 'tools/qualify.mjs'])
+for (const path of ['CMakePresets.json', 'tools/coverage.mjs', 'tools/qualify.mjs', 'tools/performance.mjs', 'tools/checks/performance.mjs'])
     assert.deepEqual(selectChecks(gates, [path]), [gates[0], gates[2]]);
 assert.deepEqual(selectChecks(gates, ['cmake/VmBackend.cmake']), [gates[0]]);
 const boundary = ['checks/x86_boundary_negative'];
@@ -89,8 +90,9 @@ for (const label of ['desktop', 'native_audio']) {
     assert.throws(() => plan([...tests, native], 'small', []), /Native resource outside integration/);
 }
 assert.throws(() => plan([...tests, { name: 'unknown', properties: [{ name: 'LABELS', value: ['unit'] }] }], 'full', []));
-const result = '<testsuite><testcase name="gate" status="run"/></testsuite>';
-reconcile(['gate'], result);
+const result = '<testsuite><testcase name="gate" status="run" time="0.1"/></testsuite>';
+assert.deepEqual(reconcile(['gate'], result), [{ name: 'gate', time: 0.1 }]);
+assert.throws(() => reconcile(['gate'], result.replace('0.1', 'unknown')));
 assert.throws(() => reconcile(small, result));
 assert.throws(() => reconcile(['gate'], result.replace('run', 'notrun')));
 assert.throws(() => reconcile(['gate'], result.replace('/>', '><failure/></testcase>')));
@@ -113,11 +115,14 @@ const appTests = tests.filter(t => t.name !== 'gate');
 const jobs = queue([...appTests].reverse(), plan(tests, 'full', [], ['app-softpc']));
 assert.deepEqual(jobs.map(j => j.level), ['L1', 'L1', 'L2', 'L2', 'L2']);
 assert.throws(() => queue(units, levelPlan('L0')), /lib/);
-const starts = jobs.map((j, i) => ' Start ' + (i + 1) + ': ' + j.name);
-verifyStarts(jobs, starts.join('\n'));
-assert.throws(() => verifyStarts(jobs, starts.slice(1).join('\n')), /Incomplete/);
-assert.throws(() => verifyStarts(jobs, [...starts, starts[0]].join('\n')), /Unexpected/);
-assert.throws(() => verifyStarts(jobs, starts.reverse().join('\n')), /Out-of-order/);
+const levels = new Map(jobs.map(j => [j.name, j.level]));
+levels.set('public', 'L0');
+const starts = [...levels.keys()].map(name => [name, 0]);
+verifyStarts(levels, starts);
+assert.throws(() => verifyStarts(levels, starts.slice(1)), /Incomplete/);
+assert.throws(() => verifyStarts(levels, [...starts, ['foreign']]), /Unexpected/);
+assert.throws(() => verifyStarts(levels, [...starts, starts[0]]), /Unexpected/);
+assert.throws(() => verifyStarts(levels, starts.reverse()), /Out-of-order/);
 for (const test of [...tests, units[0]]) {
     const multi = { ...test, properties: [...test.properties, { name: 'PROCESSORS', value: 2 }] };
     assert.throws(() => plan([multi], 'full', []), /Expected one slot/);
@@ -150,11 +155,24 @@ try {
         { ...tests[0], command: [resolve('bin/test.exe')] },
         { ...tests[1], command: ['cmake', '-DPROGRAM=' + resolve('bin/test.exe'), '-P', 'lifetime.cmake'] }
     ] };
-    const publish = () => publishTests(resolve('bin'), raw, pkg, layers, 'stamp');
-    const load = (inputs = 'stamp') => loadTests(resolve('bin'), pkg, layers, inputs, raw);
+    const stamp = ['inputs', 'host', 'dll', process.execPath, process.version].join(':');
+    const publish = () => publishTests(resolve('bin'), raw, pkg, layers, stamp);
+    const load = (inputs = stamp) => loadTests(resolve('bin'), pkg, layers, inputs, raw);
+    assert(!currentGraph('bin', 'inputs'));
+    for (const file of ['bin/CMakeCache.txt', 'bin/build.ninja']) {
+        writeFileSync(file, '');
+        utimesSync(file, 1, 1);
+    }
     const installed = publish();
+    assert(currentGraph('bin', 'inputs'));
+    assert(!currentGraph('bin', 'different'));
+    utimesSync('bin/build.ninja', 1, Date.now() / 1000 + 60);
+    assert(!currentGraph('bin', 'inputs'));
+    unlinkSync('bin/build.ninja');
+    assert(!currentGraph('bin', 'inputs'));
+    assert.equal(installed.copied, 1);
     assert.equal(installed.tests.length, 2);
-    assert.deepEqual(load(), installed);
+    assert.deepEqual(load().tests, installed.tests);
     assert.equal(installed.tests[1].command[1], '-DPROGRAM=' + installed.tests[0].command[0]);
     assert.match(installed.tests[0].command[0], /assets\/test\/app-softpc\/test\.exe$/);
     publish();
@@ -165,7 +183,7 @@ try {
     writeFileSync(installed.tests[0].command[0], 'altered');
     assert.throws(() => load(), /Stale test executable/);
     publish();
-    assert.deepEqual(load(), installed);
+    assert.deepEqual(load().tests, installed.tests);
     raw.tests.pop();
     assert.throws(() => load(), /inventory changed/);
 } finally {

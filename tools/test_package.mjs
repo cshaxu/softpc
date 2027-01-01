@@ -47,6 +47,21 @@ function record(run, bytes, count, copied) {
     writeFileSync(join(run, 'test-package.json'), JSON.stringify({ digest: digest(bytes), count, copied }));
 }
 
+// Reuse only a graph that predates the test package for these exact inputs.
+// An external configure, different Node binding or absent package needs configure.
+export function currentGraph(tree, inputs) {
+    const file = 'assets/test/manifest.json';
+    const packageTime = lstatSync(file, { throwIfNoEntry: false })?.mtimeMs;
+    if (!packageTime || !['CMakeCache.txt', 'build.ninja'].every(name =>
+        lstatSync(join(tree, name), { throwIfNoEntry: false })?.mtimeMs < packageTime)) return false;
+    try {
+        const previous = JSON.parse(readFileSync(file, 'utf8')).inputs;
+        return previous.startsWith(inputs + ':') && previous.endsWith(':' + process.execPath + ':' + process.version);
+    } catch {
+        return false;
+    }
+}
+
 export function publishTests(tree, inventory, run, owners, inputs) {
     const { tests, sources, raw } = relocate(tree, inventory.tests);
     const files = {};
@@ -70,7 +85,7 @@ export function publishTests(tree, inventory, run, owners, inputs) {
     writeFileSync(staged, bytes);
     renameSync(staged, 'assets/test/manifest.json');
     record(run, bytes, sources.size, copied);
-    return { tests };
+    return { tests, copied };
 }
 
 export function loadTests(tree, run, owners, inputs, inventory) {

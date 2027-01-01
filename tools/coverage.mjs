@@ -18,7 +18,7 @@ export function selection(args) {
 // tools themselves, so an ordinary product edit need not exercise them.
 const toolTests = new Map([
     ['checks/cvid_templates', /^(?:src\/app-softpc\/cvidc\/|tools\/(?:cvid_sources\.cmake|mvdm-templates\/|checks\/cvid_)|docs\/etc\/evidence\/softpc\/m9-t101-s15-units\.tsv$)/],
-    ['checks/qualification', /^(?:CMakePresets\.json$|tools\/(?:(?:coverage|qualify|handoff|test_package|test_queue)\.mjs|[^/]+\.cmd|Publish\.cmake|layers\.txt|checks\/(?:qualification|build_timestamp)\.))/],
+    ['checks/qualification', /^(?:CMakePresets\.json$|tools\/(?:(?:coverage|performance|qualify|handoff|test_package|test_queue)\.mjs|[^/]+\.cmd|Publish\.cmake|layers\.txt|checks\/(?:qualification|performance|build_timestamp)\.))/],
     ['checks/build_cleanup/selftest', /^tools\/(?:Clean-Build|checks\/build_cleanup_selftest)\./],
     ['checks/documentation_governance/selftest', /^tools\/Verify-DocumentationGovernance\./],
     ['checks/build_ownership_negative', /^(?:tools\/layers\.txt|(?:tools|test\/integration)\/.*\.cmake|src\/lib\/verify_system_links\.)/],
@@ -133,10 +133,16 @@ export function plan(tests, scope, names, owners = layers) {
 
 export function reconcile(expected, xml) {
     const actual = [];
+    const times = [];
     for (const [tag] of xml.matchAll(/<testcase\b[^>]*>/g)) {
         assert(/\sstatus="run"/.test(tag), tag);
-        actual.push(tag.match(/\sname="([^"]+)"/)[1]);
+        const name = tag.match(/\sname="([^"]+)"/)[1];
+        actual.push(name);
+        const time = Number(tag.match(/\stime="([^"]+)"/)?.[1]);
+        assert(Number.isFinite(time) && time >= 0, tag);
+        times.push({ name, time });
     }
     assert(!/<(?:skipped|failure|error)\b/.test(xml) && xml.includes('</testsuite>'), 'Invalid test report');
     assert.deepEqual(actual.sort(), [...expected].sort(), 'CTest execution differs from plan');
+    return times;
 }

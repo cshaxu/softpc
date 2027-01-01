@@ -2,27 +2,27 @@
 
 ## Current Work
 
-T107 S52 P1 through P4 investigation complete at ea7c42c0, awaiting owner review. Production, tests and build logic frozen.
+T107 S52 P5 through P11 technically verified from 1e4d8abb. Public packages refrozen. Awaiting owner acceptance.
 
 ## M9 T107 S52 Packet
 
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | Continuation |
-| Admission And Approval | Owner accepted S51 and admitted S52 investigation only. |
-| Objective | P1 hot full repeats, P2 comment invalidation, P3 Base dependency scope, P4 first launch cost. |
-| Non-goals | No implementation, new cache, reduced coverage, official publication or external edits. |
+| Admission And Approval | Owner accepted S51 and admitted S52 research, then approved P5 through P11 and related rule updates. |
+| Objective | P1 hot full repeats, P2 comment invalidation, P3 Base dependency scope, P4 first launch cost. P5 budgets, P6 accounting, P7 gates, P8 Base link scope, P9 foundation, P10 scheduling, P11 full delivery. |
+| Non-goals | No new cache, weaker coverage, guest changes or external edits. |
 | Reference Baseline | ea7c42c0, 240/240 in 66.703 s. |
 | Candidate Proposal | [Full timing](../proposals/full-costs.md) |
-| Files And ABI Surface | Task records only. ABI unchanged. |
+| Files And ABI Surface | Rules, delivery, build dependencies and tests. ABI unchanged. |
 | Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
-| Verification | Isolated four-slot full runs and focused probes in the existing build tree. |
+| Verification | Independent 128/128 and four 240/240 full deliveries with private desktops. Hot wall 28.769, 28.341 and 29.086 seconds. |
 | Expected Markers | Same test names and counts, stage durations and dependency evidence. |
-| Asset Needs | Coordinator owns build/s52 and its run directories. Log and exit per run. Stop after 120 s inactivity. Preserve unrelated runs and caches. |
+| Asset Needs | No retained scratch. Preserve unrelated runs and caches. |
 | Reporting Requirements | Distinguish measured costs from projections and uncertainties. |
 | Stop Conditions | Invalid baseline, missing checks or failed probes invalidate measurements. |
-| Exit Criteria | Review four hypotheses against a stable sub-30 s goal and report. |
-| Original Owner Request | 好，验收通过，收口S51，准入T107 S52，按照你的建议采用多agent并行调查这四项问题，先隔离实测，找到确切原因，给我完整的调查报告和优化建议，暂不实施。保持四并发和隔离桌面，不增加缓存框架，不降低有效验证覆盖，目标是大全套热执行稳定在30秒以内。 |
+| Exit Criteria | Require measured gains before adoption, eight-area review, repeated hot results and verified full delivery. |
+| Original Owner Request | 好，验收通过，收口S51，准入T107 S52，按照你的建议采用多agent并行调查这四项问题，先隔离实测，找到确切原因，给我完整的调查报告和优化建议，暂不实施。保持四并发和隔离桌面，不增加缓存框架，不降低有效验证覆盖，目标是大全套热执行稳定在30秒以内。好，批准S52追加P5至P11，按照你的建议依次实施，特批本S同步治理相关规范。采用多agent并行执行，性能优化先隔离实测，确认有收益后再实施。严格落实八项质量规范，不增加额外缓存框架、重复IO和计算，不降低有效验证覆盖，保持四并发和隔离桌面，目标是大全套热执行稳定在30秒以内。自行设定目标持续执行到全部完成，老规矩大全套。 |
 | Similar-Issue Sweep | Cross-check public, local and integration executables and gates. |
 
 Owner accepted and closed [S51](../history/M9-T107-S51-desktop-vga-costs.md) at ea7c42c0.

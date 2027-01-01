@@ -34,7 +34,7 @@ function quote(value) {
 
 // Preserve the registered command and properties in a fresh CTest directory.
 // Per-run cost history must not let a previous failure jump ahead of L1.
-export function prepare(jobs, run, product) {
+export function prepare(jobs, run, product, sharedDirs) {
     const lines = [];
     for (const [i, { name, command, props }] of jobs.entries()) {
         const work = join(run, 'work', String(i)).replaceAll('\\', '/');
@@ -55,17 +55,21 @@ export function prepare(jobs, run, product) {
         lines.push('add_test(' + [name, ...args].map(quote).join(' ') + ')',
             'set_tests_properties(' + quote(name) + ' PROPERTIES ' + options.join(' ') + ')');
     }
+    // Enter CTest's original package directories, including their own fixtures.
+    for (const dir of sharedDirs) lines.push('subdirs(' + quote(dir.replaceAll('\\', '/')) + ')');
     writeFileSync(join(run, 'CTestTestfile.cmake'), lines.join('\n') + '\n');
 }
 
-export function verifyStarts(jobs, output) {
-    const pending = new Map(jobs.map(j => [j.name, j.level]));
-    let last = 'L1';
-    for (const [, name] of output.matchAll(/^\s*Start\s+\d+:\s+(\S+)\s*$/gm)) {
-        const level = pending.get(name);
-        assert(pending.delete(name), 'Unexpected start: ' + name);
-        assert(level >= last, 'Out-of-order start: ' + name);
-        last = level;
+export function verifyStarts(levels, starts) {
+    let integration = false;
+    const launch = new Map();
+    for (const [name, time] of starts) {
+        assert(levels.has(name) && !launch.has(name), 'Unexpected start: ' + name);
+        launch.set(name, time);
+        const level = levels.get(name);
+        if (level === 'L2') integration = true;
+        if (level === 'L1') assert(!integration, 'Out-of-order start: ' + name);
     }
-    assert.equal(pending.size, 0, 'Incomplete start sequence');
+    assert.equal(launch.size, levels.size, 'Incomplete start sequence');
+    return launch;
 }
