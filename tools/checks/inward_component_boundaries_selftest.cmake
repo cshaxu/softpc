@@ -1,4 +1,6 @@
 cmake_minimum_required(VERSION 3.23)
+set(lib_test_diagnostic softpc_reject)
+include("${CMAKE_CURRENT_LIST_DIR}/../../test/kvm/contracts.cmake")
 include("${CMAKE_CURRENT_LIST_DIR}/inward_component_boundaries.cmake")
 
 function(softpc_expect_outward_rejection path contents owner dependency)
@@ -8,18 +10,22 @@ endfunction()
 
 softpc_verify("Foreign frontend" softpc_check_frontend_owner emulator/session "emulator_session_derive_presentation()")
 softpc_verify("Foreign frontend" softpc_check_frontend_owner emulator/control "lib_console_broker_replace()")
-softpc_verify("Foreign frontend" softpc_check_frontend_owner kvm/session "console_control")
-softpc_verify("Missing frontend" softpc_check_frontend_owner kvm/session "/* kvm_session_route_for */ kvm_session_next_action()")
+softpc_verify("Foreign frontend" kvm_test_session "console_control")
+softpc_verify("Missing frontend" kvm_test_session "/* kvm_session_route_for */ kvm_session_next_action()")
 softpc_verify("only borrow" softpc_check_frontend_contract emulator_control "struct emulator_control { lib_console_broker *broker }")
-softpc_verify("single delivery" softpc_check_frontend_contract kvm_session_options
+softpc_verify("single delivery" kvm_test_options kvm_session_options
     "struct kvm_session_options { kvm_base_component_delivery a, b }")
-softpc_verify("leaf options" softpc_check_frontend_contract kvm_base_component_options
+softpc_verify("leaf options" kvm_test_options kvm_base_component_options
     "struct kvm_base_component_options { kvm_types_input_sink sink }")
-softpc_verify("Incomplete input origin" softpc_check_frontend_contract kvm_types_input_origin "struct kvm_types_input_origin { lib_u64 identity }")
-softpc_verify("source attribution" softpc_check_frontend_contract kvm_types_input_event "struct kvm_types_input_event { kvm_types_input_source source }")
+softpc_verify("Incomplete input origin" kvm_test_options kvm_types_input_origin "struct kvm_types_input_origin { lib_u64 identity }")
+softpc_verify("source attribution" kvm_test_options kvm_types_input_event "struct kvm_types_input_event { kvm_types_input_source source }")
 # Keep declaration separators out of softpc_verify's argument list.
 function(softpc_check_sample name)
-    softpc_check_frontend_contract("${name}" "struct ${name} { ${sample} };")
+    if(name MATCHES "^kvm_")
+        kvm_test_options("${name}" "struct ${name} { ${sample} };")
+    else()
+        softpc_check_frontend_contract("${name}" "struct ${name} { ${sample} };")
+    endif()
 endfunction()
 
 function(softpc_verify_fields expected name sample)

@@ -15,7 +15,11 @@ Completion requires a disposition per row, small delivery per row and final full
 6. ibmpc-product owns PC policy and tests without host dependence.
 7. app-softpc retains product and cross-package integration checks.
 
+Check test ownership with each package. Exercise real inner APIs and keep host isolation and fault controls with the providing package. Preserve distinct outer cleanup and error propagation coverage.
+
 No new production C or ABI. Review tracked changes using git diff --numstat
 92eecf7f by src, test and tools. All probes reference the real sources in place.
 
 P1 check Lib declarations through shared test support. p1 210/210 in 22.582 s before Git.
+
+P2 exercise real KVM leaves and own frontend checks. p2d 214/214 in 20.478 s before Git.

@@ -151,10 +151,10 @@ function checkRepositoryNames(files, migrated) {
     for (const [file, entry] of files) {
         if (/^(src|test)\/(integration\/)?app-softpc\/(?!softpc\.new\/).+\.[ch]$/.test(file))
             appFiles.set(file, entry);
-        if ((!migrated || !/^(src|test)\/lib\//.test(file)) && /^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file))
+        if ((!migrated || !/^(src|test)\/(lib|kvm)\//.test(file)) && /^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file))
             shared.set(file, entry);
     }
-    checkNames(shared, { providers: migrated ? ['lib'] : [], legacy: /^src\/(lib\/types|x86-debug)\// });
+    checkNames(shared, { providers: migrated ? ['lib', 'kvm'] : [], legacy: /^src\/(lib\/types|x86-debug)\// });
     checkNames(appFiles, { product: true, allow: (file, name, kind, local) =>
         !local && ((name === 'main' && kind === 'function') || appBindings.get(file + ' ' + kind)?.has(name)) });
 }
