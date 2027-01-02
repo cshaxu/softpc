@@ -45,11 +45,19 @@ if(TARGET emulator-session)
     lib_test_register(emulator machine/machine_wait emulator-machine)
     lib_test_register(emulator snapshot/snapshot lib-storage)
     lib_test_register(emulator session/physical_key_identity emulator-session)
+    set(emulator_test_provider kvm)
+    add_test(NAME emulator.contracts COMMAND "${CMAKE_COMMAND}" "-DEMULATOR_ROOT=${EMULATOR_ROOT}"
+        -P "${CMAKE_CURRENT_SOURCE_DIR}/contracts.cmake")
+    set_tests_properties(emulator.contracts PROPERTIES LABELS "unit;emulator" TIMEOUT 30)
     lib_test_register(emulator session/session_frame emulator-session)
+    target_sources(emulator-test-session-session-frame PRIVATE
+        "${EMULATOR_ROOT}/../../test/kvm/session/probe.c"
+        "${EMULATOR_ROOT}/../../test/kvm/window/probe.c")
     lib_test_register(emulator session/session_monitor emulator-session)
     lib_test_register(emulator session/presentation kvm-session lib-base-core lib-console-broker)
     lib_test_register(emulator control/control emulator-control)
-    lib_test_register(emulator product/composition lib-types)
+    lib_test_sources(emulator-test-control-control console/probe.c)
+    lib_test_register(emulator product/composition lib-types kvm-base)
     target_compile_definitions(emulator-test-product-composition PRIVATE
         printf=emulator_product_test_composition_smoke_printf)
     lib_test_register(emulator product/machine emulator-machine kvm-base)
@@ -79,6 +87,7 @@ set_tests_properties(
     PROPERTIES LABELS "unit;emulator" TIMEOUT 30)
 
 include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")
+lib_test_symbols(emulator lib ${emulator_test_provider})
 lib_test_verify_registration(emulator)
 
 # One suite-owned build entry for importing products.  CTest registration and

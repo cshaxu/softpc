@@ -44,26 +44,24 @@ typedef struct emulator_product_test_composition_fixture {
 } emulator_product_test_composition_fixture;
 
 static emulator_product_test_composition_fixture emulator_product_test_fixture;
-lib_status kvm_base_publisher_initialize(kvm_base_publisher *publisher)
+static lib_status emulator_product_test_initialize_publisher(kvm_base_publisher *publisher)
 {
     lib_test_assert(publisher != LIB_NULL && emulator_product_test_fixture.publisher == LIB_NULL);
     if (emulator_product_test_fixture.failure == EMULATOR_PRODUCT_TEST_COMPOSITION_FAILURE_PUBLISHER) return LIB_STATUS_NO_MEMORY;
+    lib_status status = kvm_base_publisher_initialize(publisher);
+    if (status != LIB_STATUS_OK) return status;
     emulator_product_test_fixture.publisher = publisher;
     return LIB_STATUS_OK;
 }
 
-void kvm_base_publisher_dispose(kvm_base_publisher *publisher)
+static void emulator_product_test_dispose_publisher(kvm_base_publisher *publisher)
 {
     lib_test_assert(publisher == emulator_product_test_fixture.publisher &&
         !emulator_product_test_fixture.emulator_machine.live);
+    kvm_base_publisher_dispose(publisher);
     emulator_product_test_fixture.publisher = LIB_NULL;
 }
 
-kvm_types_frame_output kvm_base_publisher_output(kvm_base_publisher *publisher)
-{
-    lib_test_assert(publisher == emulator_product_test_fixture.publisher);
-    return (kvm_types_frame_output){ .context = publisher };
-}
 
 static char emulator_product_test_opening[256];
 
@@ -229,6 +227,8 @@ lib_bool emulator_session_run(emulator_session *session)
 /* Staged assembly is implementation-private. Include this component's source
  * in its owner-local fixture to retain teardown-order coverage without making
  * the individual stages public API. */
+#define kvm_base_publisher_initialize emulator_product_test_initialize_publisher
+#define kvm_base_publisher_dispose emulator_product_test_dispose_publisher
 #include "emulator/product/composition.c"
 
 static lib_i32 emulator_product_test_composition_machine_failure_recovers(emulator_product_test_composition_failure failure)

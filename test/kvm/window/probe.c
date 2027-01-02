@@ -36,8 +36,7 @@ lib_status kvm_window_start(kvm_window *window)
     window->base.join_worker = kvm_window_test_join;
     kvm_window_test_probe.identity = kvm_window_source_identity(window);
     kvm_window_test_probe.fullscreen = window->worker.mode.fullscreen;
-    window->viewport.revision = 5u;
-    window->viewport_pending = LIB_TRUE;
+    kvm_window_test_viewport((kvm_types_window_viewport){ .revision = 5u });
     return kvm_base_component_mailboxes_select_notify(&window->base.mailboxes,
         kvm_window_test_notify, window);
 }
@@ -53,4 +52,10 @@ void kvm_window_test_fill_queue(void)
     for (lib_u32 i = 0; i < KVM_BASE_COMPONENT_CONTROL_CAPACITY; ++i)
         lib_test_assert(kvm_base_component_mailboxes_enqueue_control(
             &kvm_window_test_active->base.mailboxes, &control) == LIB_STATUS_OK);
+}
+
+void kvm_window_test_viewport(kvm_types_window_viewport viewport)
+{
+    kvm_window_test_active->viewport = viewport;
+    kvm_window_test_active->viewport_pending = LIB_TRUE;
 }

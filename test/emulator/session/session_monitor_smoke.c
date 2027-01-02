@@ -126,23 +126,12 @@ lib_status emulator_session_presentation_request_monitor_line(emulator_session_p
     }
     return emulator_session_test_fail_request ? LIB_STATUS_IO_ERROR : LIB_STATUS_OK;
 }
+static kvm_session *emulator_session_test_kvm;
+
 kvm_session *emulator_session_presentation_kvm(const emulator_session_presentation *presentation)
-{ return (kvm_session *)presentation; }
-
-const kvm_types_session_selection *kvm_session_get_selection(const kvm_session *presentation)
-{
-    static kvm_types_session_selection selection;
-    (void)presentation;
-    return &selection;
-}
-
-lib_status kvm_session_handle_hotkey(kvm_session *presentation,
-    const kvm_types_input_event *event, lib_bool *out_handled)
 {
     (void)presentation;
-    (void)event;
-    *out_handled = LIB_FALSE;
-    return LIB_STATUS_OK;
+    return emulator_session_test_kvm;
 }
 
 void emulator_session_presentation_set_run_generation(emulator_session_presentation *presentation, lib_u32 generation)
@@ -156,9 +145,6 @@ lib_status emulator_session_presentation_apply_action(emulator_session_presentat
 }
 lib_status emulator_session_presentation_set_state(emulator_session_presentation *presentation, emulator_session_machine_state s)
 { (void)presentation; (void)s; return LIB_STATUS_OK; }
-lib_bool kvm_session_take_viewport(kvm_session *presentation, lib_u64 source_identity,
-    kvm_types_window_viewport *out_viewport)
-{ (void)presentation; (void)source_identity; (void)out_viewport; return LIB_FALSE; }
 lib_status emulator_session_presentation_publish_frame(emulator_session_presentation *presentation, lib_bool graphics, lib_u32 sequence,
     lib_bool w, lib_bool c)
 { (void)graphics; (void)sequence; (void)presentation; (void)w; (void)c; return LIB_STATUS_OK; }
@@ -441,6 +427,7 @@ static void emulator_session_test_check_window_close(emulator_session *session)
 
 int main(void)
 {
+    lib_test_assert(kvm_session_create(&(kvm_session_options){0}, &emulator_session_test_kvm) == LIB_STATUS_OK);
     emulator_session_test_input_status = LIB_STATUS_OK;
     lib_test_assert(emulator_session_deliver_machine_input(LIB_NULL, LIB_NULL));
     emulator_session_test_input_status = LIB_STATUS_INVALID_STATE;
@@ -588,5 +575,6 @@ int main(void)
     lib_test_assert(!emulator_session_drive(&s));
     lib_test_assert(lib_text_find_substring(emulator_session_test_output, "KVM input delivery failed.") != LIB_NULL);
     emulator_session_queue_dispose(&s.queue);
+    lib_test_assert(kvm_session_destroy(emulator_session_test_kvm) == LIB_STATUS_OK);
     return 0;
 }

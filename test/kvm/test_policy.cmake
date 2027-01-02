@@ -1,5 +1,6 @@
 macro(kvm_test_fixtures)
-    lib_test_fixture(window/probe_interface.h window "(window/probe|window/component_smoke|session/session_smoke)[.]c$")
+    lib_test_fixture(session/probe_interface.h session "session/probe[.]c$")
+    lib_test_fixture(window/probe_interface.h window "(window/probe|window/component_smoke|session/probe|session/session_smoke)[.]c$")
     lib_test_fixture(console/probe_interface.h console "(console/probe|session/session_smoke)[.]c$")
     lib_test_fixture(../lib/base/sync_probe_interface.h lib/base "(base/(frame_exchange|kvm_frame_lock|kvm_mailbox_selection)|console/(worker_unavailable|kvm_console_retirement_barrier|kvm_shutdown_failure))_smoke[.]c$")
     lib_test_fixture(../lib/types/allocation_interface.h lib/types "(base/(frame_exchange|kvm_frame_copy|text_frame_contract|kvm_keyboard_lifetime)|window/kvm_frame_damage_mouse)_smoke[.]c$")

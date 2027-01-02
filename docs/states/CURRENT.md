@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T107 S58 active. Only shared validation, registration, policies and manifests are open for this task.
+T107 S58 active. Only shared validation, test drivers, inner-owned fixtures, registration, policies and manifests are open for this task.
 
 ## M9 T107 S58 Packet
 

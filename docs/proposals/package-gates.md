@@ -23,3 +23,5 @@ No new production C or ABI. Review tracked changes using git diff --numstat
 P1 check Lib declarations through shared test support. p1 210/210 in 22.582 s before Git.
 
 P2 exercise real KVM leaves and own frontend checks. p2d 214/214 in 20.478 s before Git.
+
+P3 verify Emulator ownership with real Control Broker and KVM sessions. p3e 216/216 in 19.461 s before Git.
