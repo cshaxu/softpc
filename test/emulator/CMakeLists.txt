@@ -61,7 +61,11 @@ if(TARGET emulator-session)
         "${EMULATOR_ROOT}/../../test/kvm/window/probe.c")
     lib_test_register(emulator control/control emulator-control)
     lib_test_sources(emulator-test-control-control console/probe.c)
-    lib_test_register(emulator product/composition lib-types kvm-base emulator-session emulator-test-machine-input-probe)
+    add_library(emulator-test-session-composition-probe OBJECT session/composition_probe.c)
+    target_link_libraries(emulator-test-session-composition-probe PRIVATE emulator-session)
+    lib_test_assertions(emulator-test-session-composition-probe)
+    lib_test_register(emulator product/composition lib-types kvm-base emulator-session
+        emulator-test-machine-input-probe emulator-test-session-composition-probe)
     lib_test_sources(emulator-test-product-composition console/probe.c)
     target_sources(emulator-test-product-composition PRIVATE
         "${EMULATOR_ROOT}/../../test/kvm/base/publisher_probe.c")

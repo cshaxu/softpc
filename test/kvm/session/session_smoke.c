@@ -72,6 +72,7 @@ int main(void)
     kvm_session_test_check_routing();
     kvm_session_frame_publication frame = {0};
     kvm_session_options options = { .delivery = { .input_sink = kvm_session_test_input,
+        .input_context = &kvm_session_test_publisher,
         .failure_sink = kvm_session_test_failure },
         .window.content_policy = KVM_TYPES_WINDOW_CONTENT_ADAPTIVE };
     kvm_types_input_event select = { .type = KVM_TYPES_EVENT_HOTKEY, .data.hotkey.identifier = KVM_TYPES_TOGGLE_INTERFACE };
@@ -101,10 +102,16 @@ int main(void)
     frame = kvm_session_test_capture(LIB_TRUE);
     lib_test_assert(kvm_session_bind_publisher(session, &kvm_session_test_publisher) == LIB_STATUS_OK);
     lib_test_assert(kvm_session_create_console(session) == LIB_STATUS_OK);
+    lib_test_assert(kvm_console_test_delivery.input_sink == options.delivery.input_sink &&
+        kvm_console_test_delivery.input_context == options.delivery.input_context);
     lib_test_assert(kvm_session_bind_publisher(session, LIB_NULL) == LIB_STATUS_INVALID_STATE);
     lib_test_assert(kvm_session_handle_hotkey(session, &select, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(*kvm_session_get_selection(session) == KVM_TYPES_SESSION_WINDOW);
     lib_test_assert(kvm_session_create_window(session, "test", LIB_FALSE) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_test_probe.delivery.input_sink == options.delivery.input_sink &&
+        kvm_window_test_probe.delivery.input_context == options.delivery.input_context);
+    lib_test_assert(!kvm_window_test_probe.initial_frozen &&
+        kvm_window_test_probe.content_policy == options.window.content_policy);
     lib_test_assert(kvm_session_handle_hotkey(session, &toggle, &handled) == LIB_STATUS_OK && handled);
     lib_test_assert(kvm_window_test_probe.toggles == 0u);
     kvm_window_test_close_queue();

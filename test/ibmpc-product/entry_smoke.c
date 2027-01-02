@@ -1,5 +1,6 @@
 #include "lib/types/test_interface.h"
 #include "ibmpc-product/entry_interface.h"
+#include "../x86-debug/product/allocation_probe_interface.h"
 #include "../emulator/machine/input_probe_interface.h"
 
 int main(void)
@@ -14,6 +15,12 @@ int main(void)
     ibmpc_product_extensions extensions = {
         .command.context = &product.command, .hotkey.context = &product.hotkey
     };
+    x86_debug_product_test_fail_next_allocation();
+    lib_test_assert(ibmpc_product_initialize(&product, machine, &extensions, &provider) == LIB_STATUS_NO_MEMORY);
+    lib_test_assert(!provider.context && !provider.submit_line && !provider.handle_window_close && !provider.handle_hotkey);
+    ibmpc_product_dispose(&product);
+    lib_test_assert(!x86_debug_product_test_live());
+
     for (lib_u32 i = 0; i < 2u; ++i) {
         lib_test_assert(ibmpc_product_initialize(&product, machine, i ? &extensions : LIB_NULL, &provider) == LIB_STATUS_OK);
         lib_test_assert(product.command.machine == machine && product.hotkey.machine == machine);
@@ -23,7 +30,9 @@ int main(void)
         lib_test_assert(!provider.open && provider.submit_line && provider.handle_hotkey && product.command.debug);
         lib_test_assert(provider.handle_window_close(provider.context) == EMULATOR_SESSION_REQUEST_PAUSE);
         lib_test_assert(product.hotkey.registry.count && product.monitor.hotkeys.rows);
+        lib_test_assert(x86_debug_product_test_live() == 1u);
         ibmpc_product_dispose(&product);
+        lib_test_assert(!x86_debug_product_test_live());
     }
     lib_test_assert(emulator_machine_destroy(machine) == LIB_STATUS_OK);
     return 0;

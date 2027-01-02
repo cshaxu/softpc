@@ -260,6 +260,8 @@ static lib_size app_softpc_machine_test_first_ega_difference(const unsigned char
     const unsigned char *actual, lib_size size)
 {
     lib_size p = 0;
+    /* Check every guard word, amortizing the loop branch over 32 bytes. */
+#pragma GCC unroll 8
     while (size - p >= sizeof(lib_u32)) {
         lib_u32 left, right;
         lib_memory_copy(&left, expected + p, sizeof(left));

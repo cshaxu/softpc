@@ -161,9 +161,16 @@ static void emulator_product_test_stages(void)
         EMULATOR_SESSION_MACHINE_RUNNING, EMULATOR_SESSION_MACHINE_PAUSED,
         EMULATOR_SESSION_MACHINE_ERROR, EMULATOR_SESSION_MACHINE_RESET_COMPLETED
     };
-    for (lib_size i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i)
-        lib_test_assert(emulator_product_session_states[i] == expected[i]);
+    lib_u32 generation;
+    emulator_session_machine_state state;
+    lib_test_assert(emulator_session_test_take_completion(app->session, &generation, &state));
+    lib_test_assert(!generation && state == EMULATOR_SESSION_MACHINE_STOPPED);
     lib_test_assert(emulator_machine_test_sinks(options.machine) == app);
+    lib_test_assert(emulator_session_test_take_completion(app->session, &generation, LIB_NULL) && generation == 17u);
+    for (lib_size i = 0; i < sizeof(expected) / sizeof(expected[0]); ++i) {
+        lib_test_assert(emulator_session_test_take_completion(app->session, &generation, &state));
+        lib_test_assert(state == expected[i] && generation == 17u + i);
+    }
     emulator_session_test_fail_cleanup(LIB_STATUS_IO_ERROR);
     lib_test_assert(emulator_product_destroy(app) == LIB_STATUS_IO_ERROR && emulator_product_test_composition_fixture_clean());
     lib_test_assert(emulator_session_test_disposals() == emulator_product_test_fixture.initial_disposals + 1u);

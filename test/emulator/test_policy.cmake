@@ -1,6 +1,6 @@
 macro(emulator_test_fixtures)
     lib_test_fixture(../lib/storage/close_probe_interface.h lib/storage "snapshot/snapshot_smoke[.]c$")
-    lib_test_fixture(session/composition_probe_interface.h emulator/session "product/composition_smoke[.]c$")
+    lib_test_fixture(session/composition_probe_interface.h emulator/session "(product/composition_smoke|session/composition_probe)[.]c$")
     lib_test_fixture(../kvm/base/publisher_probe_interface.h kvm/base "product/composition_smoke[.]c$")
     lib_test_fixture(../lib/types/exit_probe_interface.h lib/types "machine/machine_wait_smoke[.]c$")
     lib_test_fixture(../lib/types/allocation_interface.h lib/types "(machine/input_probe[.]c$|product/composition_smoke[.]c$|session/(session_queue_failure|session_monitor|presentation)_smoke[.]c$)")
