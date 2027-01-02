@@ -27,6 +27,7 @@ if(TARGET ibmpc-product-floppy)
     list(APPEND leaves floppy)
 endif()
 if(TARGET ibmpc-product-command)
+    set(ibmpc_product_debug x86-debug)
     list(APPEND leaves command entry)
 endif()
 foreach(leaf IN LISTS leaves)
@@ -75,7 +76,14 @@ add_test(NAME ibmpc-product.manifest COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}"
     -P "${CORPUS_ROOT}/verify_manifest.cmake")
 set_tests_properties(ibmpc-product.manifest PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
+foreach(leaf IN ITEMS hotkey floppy debug-result)
+    set(unit ibmpc-product-test-${leaf})
+    if(TARGET "${unit}")
+        target_sources("${unit}" PRIVATE "${CORPUS_ROOT}/../../test/emulator/machine/input_probe.c")
+    endif()
+endforeach()
 include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")
+lib_test_symbols(ibmpc-product lib kvm emulator ${ibmpc_product_debug})
 lib_test_verify_registration(ibmpc-product)
 
 # Compile each public header independently and track transitive changes with Ninja.

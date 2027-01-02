@@ -13,6 +13,9 @@ endforeach()
 include("${CORPUS_ROOT}/component_dependencies.cmake")
 
 function(ibmpc_product_test_check_unit_links target)
+    foreach(leaf IN ITEMS hotkey floppy debug-result)
+        set(fixture_ibmpc-product-test-${leaf} ../emulator/machine/input_probe.c)
+    endforeach()
     set(leaves emulator-product-monitor ${providers} ibmpc-product ibmpc-product-entry
         ibmpc-product-command ibmpc-product-hotkey ibmpc-product-floppy)
     lib_test_unit_links(ibmpc-product "${target}" "${components}" "" "${leaves}")

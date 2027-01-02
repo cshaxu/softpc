@@ -29,3 +29,5 @@ P3 verify Emulator ownership with real Control Broker and KVM sessions. p3e 216/
 P4 check host targets ABI and test configuration through real storage. p4c 213/213 in 18.945 s before Git.
 
 P5 Check Debug names and exercise real Machine debug leases. p5c 214/214 in 36.885 s before Git.
+
+P6 Verify PC names and drive real Machine input and media contracts. p6c 215/215 in 31.725 s before Git.
