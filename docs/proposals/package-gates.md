@@ -27,3 +27,5 @@ P2 exercise real KVM leaves and own frontend checks. p2d 214/214 in 20.478 s bef
 P3 verify Emulator ownership with real Control Broker and KVM sessions. p3e 216/216 in 19.461 s before Git.
 
 P4 check host targets ABI and test configuration through real storage. p4c 213/213 in 18.945 s before Git.
+
+P5 Check Debug names and exercise real Machine debug leases. p5c 214/214 in 36.885 s before Git.
