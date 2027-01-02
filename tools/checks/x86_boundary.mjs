@@ -88,15 +88,20 @@ function allowed(file, token, target) {
         !productContracts.has(dependency)) return false;
     if (adapter.test(file)) {
         if (from === 'lib') return /^src\/lib\/types\/[^/]+_interface\.h$/.test(target);
+        if (test && /^test\/emulator\/machine\/\w+_interface\.h$/.test(target)) return true;
         return /^src\/(lib\/storage|emulator\/machine)\/[^/]+_interface\.h$/.test(target) ||
             (test && /^src\/lib\/types\/(file|test)_interface\.h$/.test(target));
     }
     if (file === 'test/exe-nxvm/config.c' && /^test\/lib\/(base\/path_probe|storage\/document)_interface\.h$/.test(target)) return true;
+    if (target === 'test/emulator/machine/input_probe_interface.h')
+        return file === 'test/app-softpc/product/extensions_smoke.c';
+    if (target === 'test/lib/storage/writer_interface.h')
+        return file === 'test/app-softpc/compat/parallel_failure_smoke.c';
     if (target === 'test/lib/storage/file_probe_interface.h')
         return /^test\/app-softpc\/(product\/extensions|machine\/(printer|serial))_smoke\.c$/.test(file);
     if (target.startsWith('test/'))
         return target === 'test/lib/audio/pcm/probe_interface.h' &&
-            (file === 'test/app-softpc/compat/audio_first_delivery_smoke.c' || file === 'test/app-softpc/machine/sound_smoke.c');
+            (file === 'test/app-softpc/fixture_pcm.c' || file === 'test/app-softpc/compat/audio_first_delivery_smoke.c' || file === 'test/app-softpc/machine/sound_smoke.c');
     if (test && (target === compat + 'dib_surface_interface.h' || target === compat + 'console_interface.h'))
         return /^test\/app-softpc\/compat\/win32\/(dib_probe|text_console_compat_smoke)\.c$/.test(file) ||
             (file === 'test/app-softpc/softpc.new/video_probe.c' && target === compat + 'dib_surface_interface.h');
@@ -151,11 +156,11 @@ function checkRepositoryNames(files, migrated) {
     const appFiles = new Map(), shared = new Map();
     for (const [file, entry] of files) {
         if (/^(src|test)\/(integration\/)?app-softpc\/(?!softpc\.new\/).+\.[ch]$/.test(file))
-            appFiles.set(file, entry);
-        if ((!migrated || !/^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\//.test(file)) && /^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file))
+            appFiles.set(file, { code: entry.code.replace(/__attribute__\s*\(\([^)]*\)\)/g, '').replace(/\bIFN\d+\s*\(/g, '(') });
+        if (!migrated && /^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file))
             shared.set(file, entry);
     }
-    checkNames(shared, { providers: migrated ? ['lib', 'kvm', 'emulator', 'x86-debug', 'ibmpc-product'] : [], legacy: /^src\/(lib\/types|x86-debug)\// });
+    if (!migrated) checkNames(shared, { legacy: /^src\/(lib\/types|x86-debug)\// });
     checkNames(appFiles, { product: true, allow: (file, name, kind, local) =>
         !local && ((name === 'main' && kind === 'function') || appBindings.get(file + ' ' + kind)?.has(name)) });
 }
@@ -176,7 +181,7 @@ const nativeDisplay = /\b(?:(?:LP|P)?(?:BITMAP(?:INFO(?:HEADER)?)?|RGBQUAD|SMALL
 // guest state or use the original painter. Never inherit that permission
 // from a shared executable, test fixture or a production adapter.
 const guestProbes = /^test\/app-softpc\/machine\/(checkpoint|dual_media|pit|fdc|printer|serial|mouse|bop|sound|vga_frame|cpu_profile|tss_debug|device_contract)_smoke\.c$/;
-const compatProbes = /^test\/app-softpc\/compat\/(ccpu\/host_environment|audio_failure|audio_first_delivery|audio_first_tone|gfi_image_failure|hdd_media_failure|mirror_types|parallel_failure|quick_time)_smoke\.c$/;
+const compatProbes = /^test\/app-softpc\/compat\/(ccpu\/host_environment|audio_failure|audio_first_delivery|gfi_image_failure|hdd_media_failure|mirror_types|parallel_failure|quick_time)_smoke\.c$/;
 function portableApp(file) {
     if (file.startsWith('src/')) return /^src\/app-softpc\/(machine|product)\/.*\.[ch]$/.test(file);
     return appTest.test(file) && !/\/(softpc\.new|win32|linux)\//.test(file) &&

@@ -2,6 +2,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
 #include "../../lib/storage/file_probe_interface.h"
+#include "../../emulator/machine/input_probe_interface.h"
 #include "lib/storage/file_interface.h"
 #include "app-softpc/product/extensions.c"
 
@@ -10,7 +11,7 @@ static unsigned app_softpc_product_test_media_calls, app_softpc_product_test_sna
 static lib_storage_medium_mode app_softpc_product_test_media_mode;
 static const char *app_softpc_product_test_media_path = "Disk Image.img";
 
-lib_status emulator_machine_read_state(emulator_machine *machine,
+static lib_status app_softpc_product_test_read_state(void *machine,
     const emulator_machine_state_writer *writer)
 {
     lib_status status;
@@ -25,7 +26,14 @@ lib_status emulator_machine_read_state(emulator_machine *machine,
     return writer->write(writer->context, (const lib_u8 *)" state", 6u);
 }
 
-lib_status emulator_machine_write_state(emulator_machine *machine,
+static lib_bool app_softpc_product_test_state_ready(void *context, lib_status *status)
+{
+    (void)context;
+    *status = LIB_STATUS_OK;
+    return LIB_TRUE;
+}
+
+static lib_status app_softpc_product_test_write_state(void *machine,
     const emulator_machine_state_reader *reader)
 {
     lib_u8 bytes[9];
@@ -36,7 +44,7 @@ lib_status emulator_machine_write_state(emulator_machine *machine,
     return LIB_STATUS_OK;
 }
 
-lib_bool emulator_machine_set_removable_media(emulator_machine *machine,
+static lib_bool app_softpc_product_test_set_removable_media(void *machine,
     const char *path, lib_storage_medium_mode mode)
 {
     (void)machine;
@@ -91,12 +99,18 @@ int main(void)
         "save \"open",
         "load \"file\"tail",
         "floppy insert readonly \"open"};
-    char line[1024], identity;
-    const emulator_product_monitor_provider provider = {
-        .context = &identity, .submit_fixed = app_softpc_product_test_submit_fixed, .submit_extension = app_softpc_product_test_submit_extension};
+    char line[1024];
+    const emulator_machine_driver driver = {
+        .set_removable_media = app_softpc_product_test_set_removable_media,
+        .begin_state_read = app_softpc_product_test_read_state,
+        .take_state_read_result = app_softpc_product_test_state_ready,
+        .write_state = app_softpc_product_test_write_state };
+    emulator_product_monitor_provider provider = {
+        .context = emulator_machine_test_stopped(driver), .submit_fixed = app_softpc_product_test_submit_fixed, .submit_extension = app_softpc_product_test_submit_extension};
     emulator_session_command_result result;
     lib_storage_file_writer *file = LIB_NULL;
 
+    emulator_machine_test_reset_paused(provider.context);
     assert(lib_storage_file_writer_open(path, LIB_STORAGE_FILE_WRITER_TRUNCATE,
         &file) == LIB_STATUS_OK);
     assert(lib_storage_file_writer_write(file, "original snapshot", 17u) == LIB_STATUS_OK);
@@ -109,6 +123,8 @@ int main(void)
         assert(lib_text_find_substring(result.text, app_softpc_product_test_capture == 3 ?
             "Machine saved and paused." : "Cannot save machine state.") != LIB_NULL);
     }
+    assert(emulator_machine_destroy(provider.context) == LIB_STATUS_OK);
+    provider.context = emulator_machine_test_stopped(driver);
     lib_c_snprintf(line, sizeof(line), "load \"%s\"", path);
     emulator_product_monitor_provider_submit_line((void *)&provider,
         EMULATOR_SESSION_MACHINE_INIT, line, &result);
@@ -159,6 +175,7 @@ int main(void)
         EMULATOR_SESSION_MACHINE_PAUSED, "FLOPPY EJECT", &result);
     assert(app_softpc_product_test_media_calls == 5u && app_softpc_product_test_media_mode == LIB_STORAGE_MEDIUM_OVERLAY);
     assert(lib_text_find_substring(result.text, "Floppy ejected.") != LIB_NULL);
+    assert(emulator_machine_destroy(provider.context) == LIB_STATUS_OK);
     lib_c_printf("SoftPC extensions: Monitor arguments, deferred output and media modes OK\n");
     return 0;
 }

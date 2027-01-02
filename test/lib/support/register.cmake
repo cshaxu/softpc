@@ -76,6 +76,7 @@ endfunction()
 # Both the source check (inactive configurations) and the configured targets
 # (expanded variables and registration helpers) use this dependency policy.
 function(lib_test_check_links corpus links)
+    list(FILTER links EXCLUDE REGEX "^-Map=.+[.]map$")
     string(TOLOWER "${links}" links)
     string(REPLACE ";" " " links "${links}")
     string(REGEX REPLACE "(^| )-wl,-map=[^ ]+" " " links "${links}")

@@ -79,7 +79,7 @@ add_test(NAME x86-debug.manifest COMMAND "${CMAKE_COMMAND}"
     -P "${CORPUS_ROOT}/verify_manifest.cmake")
 set_tests_properties(x86-debug.manifest PROPERTIES LABELS "unit;x86-debug" TIMEOUT 30)
 include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")
-lib_test_symbols(x86-debug lib "$<$<TARGET_EXISTS:emulator-machine>:emulator>")
+lib_test_symbols(x86-debug)
 lib_test_verify_registration(x86-debug)
 
 add_custom_target(shared-x86-debug-tests DEPENDS ${SHARED_X86_DEBUG_TEST_TARGETS})

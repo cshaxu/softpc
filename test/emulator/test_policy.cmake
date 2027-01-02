@@ -1,4 +1,5 @@
 macro(emulator_test_fixtures)
+    lib_test_fixture(machine/input_probe_interface.h emulator/machine "(machine/input_probe|snapshot/snapshot_smoke)[.]c$")
     lib_test_fixture(../lib/console/probe_interface.h lib/console "control/control_smoke[.]c$")
     lib_test_fixture(../lib/base/sync_probe_interface.h lib/base "machine/input_queue_ownership_smoke[.]c$")
     lib_test_fixture(../kvm/session/probe_interface.h kvm/session "session/session_frame_smoke[.]c$")

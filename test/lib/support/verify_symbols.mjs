@@ -90,7 +90,7 @@ export function checkNames(files, { providers = [], legacy, allow, product = fal
             const dir = dirname(file).slice(tree.length + 1).replace(/[-/]/g, '_');
             const linux = file.includes('/linux/');
             const abi = dir.replace(/_(linux|win32)$/, '');
-            symbols(product ? source.replace(/__attribute__\s*\(\([^)]*\)\)/g, '').replace(/\bIFN\d+\s*\(/g, '(') : source, (name, kind, local, definition) => {
+            symbols(source, (name, kind, local, definition) => {
                 if (!name) return;
                 if (allow?.(file, name, kind, local, definition)) return;
                 if (!product && !test && file.endsWith('.h')) {

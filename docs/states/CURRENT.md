@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T107 S58 active. Only shared validation, test drivers, inner-owned fixtures, registration, policies and manifests are open for this task.
+T107 remains open. S58 P1 through P7 submitted for owner review. Shared packages frozen. See [scope and limitations](../proposals/package-gates.md).
 
 ## M9 T107 S58 Packet
 

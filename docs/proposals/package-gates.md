@@ -31,3 +31,24 @@ P4 check host targets ABI and test configuration through real storage. p4c 213/2
 P5 Check Debug names and exercise real Machine debug leases. p5c 214/214 in 36.885 s before Git.
 
 P6 Verify PC names and drive real Machine input and media contracts. p6c 215/215 in 31.725 s before Git.
+
+P7 small p7h 223/223 in 44.504 s including 23 links. Merge first tone and delivery with live PCM and a silent platform. Preserve the first 512 samples, idle shutdown, writer prefix/error handling, snapshot precedence and media modes. The App consumes shared helper naming and owns XP declarations. The shared checks cover real packages independently.
+
+## Independent checks and review
+
+In-place test/lib/support selections with Ninja, Release i686 and four slots passed Lib 50/50, through KVM 81/81, through Emulator 106/106 and all six 136/136. Standalone Debug without Product 9/9 and PC without Command 7/7. Link map paths no longer count as targets. The final small and full runs cover the subsequent audio fixtures.
+
+1. Performance. The full segment tests now make real synchronous executor round trips. Linear took 11.71 s in p7h. Keep the 65536-byte ranges intact.
+2. Complexity. No production control flow changed. Queue admission, readiness and thread lifetime are explicit in Machine tests.
+3. Boundaries. The packages own their policies. App keeps XP and product wiring checks.
+4. Simplicity. Share the declaration scan and the CMake helper rule. Remove the duplicate tone driver.
+5. Dependencies. Check actual target links separately from output paths. Keep optional product configurations independent.
+6. Test ownership. Real Machine, storage, debugger leases and audio paths now replace several public API doubles. Remaining specialized doubles include presentation, composition, executor failures, media, clock, Sound Blaster and shutdown tests. Full removal is outstanding. Do not delete their distinct fault assertions.
+7. Verification. Retain independent registration and run isolated tests without copying source. Use four slots and preserve INI and media.
+8. Consistency. Tests follow owner names, including Debug. Historical production Debug and Lib Types retain their spelling. All source changes are CMake policy and manifests.
+
+The full run flagged both the 30 s hot budget and the L0 reference. Debug linear took 11.285 s. Wall and slot seconds were 2.580/4.871 build, 0.544/0.544 foundation, 15.004/29.056 L0, 6.450/18.249 L1, 13.863/19.438 checks and 18.262/43.147 L2. The intervals overlap.
+
+P7 Reuse package checks and exercise App with real inner services. p7f 245/245 in 42.368 s before Git.
+
+P7 Reuse package checks and exercise App with real inner services. p7final 245/245 in 43.725 s before Git.

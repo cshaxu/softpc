@@ -6,15 +6,9 @@ function(softpc_check_build_target target)
     endif()
 endfunction()
 
+include("${CMAKE_CURRENT_LIST_DIR}/../../test/lib/support/verify_names.cmake")
 function(softpc_check_helper_names prefix source)
-    string(REGEX MATCHALL "(^|\n)[ \t]*[a-zA-Z]+[ \t]*[(][ \t\r\n]*[a-zA-Z0-9_]+" declarations "${source}")
-    foreach(item IN LISTS declarations)
-        string(TOLOWER "${item}" lower)
-        if(lower MATCHES "^[ \t\r\n]*(function|macro)[ \t]*[(]" AND
-           NOT item MATCHES "[(][ \t\r\n]*${prefix}_[a-z0-9]+(_[a-z0-9]+)*$")
-            softpc_reject("Build ownership: expected ${prefix} helper in ${item}")
-        endif()
-    endforeach()
+    lib_test_check_commands(src "${prefix}" "${source}" softpc_reject)
 endfunction()
 
 # Case names retain the source owner, including in a multi-case executable.
@@ -54,7 +48,8 @@ function(softpc_check_test_input target path)
             return()
         endif()
     endif()
-    set(allowed_app-softpc-test-extensions-smoke test/lib/storage/win32/file_probe.c)
+    set(allowed_app-softpc-test-parallel-failure-smoke test/lib/storage/writer.c)
+    set(allowed_app-softpc-test-extensions-smoke test/lib/storage/win32/file_probe.c test/emulator/machine/input_probe.c)
     set(machine_drivers
         test/app-softpc/machine/event_queue_driver.c
         test/app-softpc/machine/keyboard_driver.c
@@ -79,8 +74,8 @@ function(softpc_check_test_input target path)
         test/lib/window/win32/retirement.c test/kvm/window/retirement.c)
     set(allowed_integration-app-softpc-test-package-smoke test/integration/app-softpc/win32/package_smoke.c)
     set(allowed_integration-app-softpc-test-sb-midi-native-smoke test/integration/app-softpc/win32/sb_midi_native_smoke.c)
-    set(allowed_app-softpc-test-pcm test/app-softpc/fixture_pcm.c)
-    set(allowed_app-softpc-test-midi test/app-softpc/fixture_midi.c)
+    set(allowed_app-softpc-test-pcm test/app-softpc/fixture_pcm.c test/lib/audio/pcm/probe.c)
+    set(allowed_app-softpc-test-midi test/lib/audio/midi/sink.c)
     set(allowed_app-softpc-test-mirror-driver test/app-softpc/machine/mirror_driver.c)
     set(allowed_app-softpc-test-machine test/integration/app-softpc/machine_fixture.c)
     set(allowed_app-softpc-test-config-smoke test/app-softpc/fixture_vm.c)
@@ -253,9 +248,13 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
         "helper|$<TARGET_OBJECTS:lib-window>|1"
         "app-softpc-runtime|src/app-softpc/machine/input.c|1" "app-softpc-machine|src/app-softpc/compat/platform.c|1"
         "app-softpc-product|src/app-softpc/product/../core/compat/platform.c|1"
+        "app-softpc-test-parallel-failure-smoke|test/lib/storage/writer.c|0"
+        "app-softpc-test-sound-smoke|test/lib/storage/writer.c|1"
         "app-softpc-test-sound-smoke|test/lib/audio/pcm/probe.c|0"
         "app-softpc-test-audio-first-delivery-smoke|test/lib/audio/pcm/probe.c|0"
         "app-softpc-test-extensions-smoke|test/lib/storage/win32/file_probe.c|0"
+        "app-softpc-test-extensions-smoke|test/emulator/machine/input_probe.c|0"
+        "app-softpc-test-sound-smoke|test/emulator/machine/input_probe.c|1"
         "app-softpc-test-machine-tests|test/lib/storage/win32/file_probe.c|0"
         "app-softpc-test-extensions-smoke|test/app-softpc/../Lib/audio/pcm/probe.c|1"
         "app-softpc-test-vga-frame-smoke|test/app-softpc/compat/win32/dib_probe.c|0"

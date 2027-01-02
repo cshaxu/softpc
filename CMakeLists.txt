@@ -347,7 +347,7 @@ enable_testing()
 add_executable(app-softpc-test-config-smoke test/app-softpc/product/config_smoke.c
     test/app-softpc/fixture_vm.c
     $<TARGET_OBJECTS:app-softpc-product-config> $<TARGET_OBJECTS:app-softpc-product-composed-machine>)
-add_executable(app-softpc-test-extensions-smoke test/app-softpc/product/extensions_smoke.c)
+add_executable(app-softpc-test-extensions-smoke test/app-softpc/product/extensions_smoke.c test/emulator/machine/input_probe.c)
 target_include_directories(app-softpc-test-extensions-smoke PRIVATE src)
 target_link_libraries(app-softpc-test-extensions-smoke PRIVATE ibmpc-product-floppy emulator-snapshot emulator-product lib-storage)
 lib_storage_test_file_probe(app-softpc-test-extensions-smoke)
@@ -410,7 +410,7 @@ set_property(SOURCE test/app-softpc/machine/checkpoint_smoke.c
     "${test_mirror}/host/inc" "${test_mirror}/base/ccpu386" "${test_mirror}/base/inc")
 
 add_executable(app-softpc-test-parallel-failure-smoke
-    test/app-softpc/compat/parallel_failure_smoke.c)
+    test/app-softpc/compat/parallel_failure_smoke.c test/lib/storage/writer.c)
 target_link_libraries(app-softpc-test-parallel-failure-smoke PRIVATE lib-storage)
 target_include_directories(app-softpc-test-parallel-failure-smoke PRIVATE src src/app-softpc
     $<TARGET_PROPERTY:app-softpc-compat,INCLUDE_DIRECTORIES>)
@@ -803,16 +803,6 @@ set_target_properties(app-softpc-test-sound-state-smoke PROPERTIES C_STANDARD 90
 add_test(NAME "app-softpc/softpc.new/host/src/sound_state_smoke" COMMAND app-softpc-test-sound-state-smoke)
 set_tests_properties("app-softpc/softpc.new/host/src/sound_state_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS app-softpc-test-sound-state-smoke)
-add_executable(app-softpc-test-audio-first-tone-smoke test/app-softpc/compat/audio_first_tone_smoke.c)
-target_link_libraries(app-softpc-test-audio-first-tone-smoke PRIVATE lib-base-core lib-types)
-target_include_directories(app-softpc-test-audio-first-tone-smoke PRIVATE src src/app-softpc
-    $<TARGET_PROPERTY:app-softpc-compat,INCLUDE_DIRECTORIES>)
-target_compile_definitions(app-softpc-test-audio-first-tone-smoke PRIVATE
-    $<TARGET_PROPERTY:app-softpc-compat,COMPILE_DEFINITIONS>)
-set_target_properties(app-softpc-test-audio-first-tone-smoke PROPERTIES C_STANDARD 90 C_EXTENSIONS ON)
-add_test(NAME "app-softpc/compat/audio_first_tone_smoke" COMMAND app-softpc-test-audio-first-tone-smoke)
-set_tests_properties("app-softpc/compat/audio_first_tone_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
-list(APPEND SOFTPC_TEST_TARGETS app-softpc-test-audio-first-tone-smoke)
 add_executable(app-softpc-test-audio-first-delivery-smoke test/app-softpc/compat/audio_first_delivery_smoke.c test/lib/audio/pcm/probe.c)
 target_link_libraries(app-softpc-test-audio-first-delivery-smoke PRIVATE lib-audio-pcm lib-base-core lib-types)
 target_include_directories(app-softpc-test-audio-first-delivery-smoke PRIVATE src src/app-softpc
@@ -962,8 +952,8 @@ if(CMAKE_GENERATOR STREQUAL "Ninja" AND CMAKE_C_COMPILER_ID STREQUAL "GNU"
 endif()
 # Share only test objects with the same compile contract. The native MIDI
 # test keeps its real sink and never receives a mock.
-add_library(app-softpc-test-pcm OBJECT test/app-softpc/fixture_pcm.c)
-add_library(app-softpc-test-midi OBJECT test/app-softpc/fixture_midi.c)
+add_library(app-softpc-test-pcm OBJECT test/app-softpc/fixture_pcm.c test/lib/audio/pcm/probe.c)
+add_library(app-softpc-test-midi OBJECT test/lib/audio/midi/sink.c)
 add_library(app-softpc-test-mirror-driver OBJECT test/app-softpc/machine/mirror_driver.c)
 add_library(app-softpc-test-machine OBJECT test/integration/app-softpc/machine_fixture.c)
 add_library(app-softpc-test-dsp-midi OBJECT src/app-softpc/softpc.new/host/src/nt_sbmid.c)
