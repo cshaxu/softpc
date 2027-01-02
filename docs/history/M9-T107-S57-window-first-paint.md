@@ -1,4 +1,7 @@
-# Win32 first paint
+# M9 T107 S57 Win32 first paint
+
+Owner accepted P1–P3 and closed S57 at 451bfeca15916b70b5e775378974d725046e8f64.
+T107 remains open. The shared packages are frozen again.
 
 The owner reported host content visible before a usable frame and enlarged
 under desktop scaling. Preserve the existing DPI context, incremental

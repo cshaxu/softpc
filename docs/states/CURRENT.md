@@ -2,28 +2,10 @@
 
 ## Current Work
 
-T107 S57 P1–P3 delivered for owner acceptance. T107 remains open. Shared packages refrozen.
+No implementation subtask is active.
+Open task awaiting owner: T107.
 
-## M9 T107 S57 Packet
-
-| Field | Required record |
-| --- | --- |
-| Identifier Mode | Continuation |
-| Admission And Approval | Owner approved investigation, minimal shared repair, behavior tests and full delivery after S56 closure. |
-| Objective | Give every Win32 client paint defined pixels before usable content exists. |
-| Non-goals | No DPI policy, KVM rendering, guest, platform ABI, consumer repository or mirror changes. |
-| Reference Baseline | 3c1234d9, S56 shared roots. NXVM T46 observations are reference evidence. |
-| Candidate Proposal | [First paint](../proposals/window-first-paint.md) |
-| Files And ABI Surface | Lib Window Win32 implementation, Lib contract, matching fixture, manifests, task records and release pair. No ABI expansion. |
-| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md) and [UI](../design/UI.md). |
-| Verification | [Desktop results and review](../proposals/window-first-paint.md#p3-delivery-and-review). Full from Lib 228/228 in 48.11 s before Git. |
-| Expected Markers | Black uncovered pixels, correct valid frames, clipped damage, unchanged lifecycle and error reporting. |
-| Asset Needs | Existing media, temporary local probes and normal desktop pixel checks. Preserve both INIs. |
-| Reporting Requirements | Root cause limits, measured results, eight checks, performance impact, commit and import roots. |
-| Stop Conditions | No claim for unreadable samples. Reassess before broadening the production boundary. |
-| Exit Criteria | Review focused and full evidence, verify both publications and remote commit, clean and refreeze for acceptance. |
-| Original Owner Request | 修复 Lib Window Win32 首帧前宿主画面残留及 DPI 放大重影问题，供 NXVM 和 NTVDM64 原样导入。 |
-| Similar-Issue Sweep | Trace native erase, paint, surface recreation and callback refusal across real callers, including resize and exposure. |
+Owner accepted and closed [S57](../history/M9-T107-S57-window-first-paint.md) at 451bfeca. Shared packages remain frozen.
 
 Owner accepted and closed [S56](../history/M9-T107-S56-shared-import-audit.md) at 0e1701d6. Public packages remain frozen.
 
@@ -79,7 +61,7 @@ Owner accepted and closed [S24](../history/M9-T107-S24-construction-publication.
 
 ## Current Technical Baseline
 
-S56 [warm global repeat](../history/M9-T107-S56-shared-import-audit.md#warm-global-repeat) passed 228/228 in 27.232 s on the final configuration baseline, including both releases. All twelve public trees match NXVM 145890d0de.
+S57 [Win32 first paint](../history/M9-T107-S57-window-first-paint.md#p3-delivery-and-review) at 451bfeca passed 228/228 in 48.11 s including both releases. The Lib source and test trees now carry the shared fix.
 
 S55 [launcher delivery](../history/M9-T107-S55-launcher.md#p8-qualification) passed 238/238 in 30.961 s including both verified releases. See the observation limits in the record.
 
