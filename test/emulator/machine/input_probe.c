@@ -1,4 +1,5 @@
 #include "input_probe_interface.h"
+#include "lib/types/atomic_interface.h"
 #include "lib/types/test_interface.h"
 #include "emulator/machine/input_queue.h"
 
@@ -12,6 +13,8 @@ static lib_status emulator_machine_test_push(emulator_machine_input_queue *queue
     return emulator_machine_input_queue_push(queue, event);
 }
 #define emulator_machine_input_queue_push emulator_machine_test_push
+#include "../../lib/base/sync_probe_interface.h"
+#include "../../lib/types/allocation_interface.h"
 #include "emulator/machine/machine.c"
 #undef emulator_machine_input_queue_push
 
@@ -87,9 +90,8 @@ static lib_status emulator_machine_test_capture(void *context, lib_u32 generatio
     void *source, const kvm_types_window_frame **frame)
 { (void)context; (void)generation; (void)fill; (void)source; *frame = LIB_NULL; return LIB_STATUS_OK; }
 
-emulator_machine *emulator_machine_test_stopped(emulator_machine_driver driver)
+emulator_machine_driver emulator_machine_test_driver(emulator_machine_driver driver)
 {
-    emulator_machine *machine;
     driver.reset = emulator_machine_test_reset;
     driver.run = emulator_machine_test_run;
     driver.request_stop = driver.request_wake = emulator_machine_test_idle;
@@ -97,7 +99,94 @@ emulator_machine *emulator_machine_test_stopped(emulator_machine_driver driver)
     driver.set_executor_callback = emulator_machine_test_callback;
     driver.deliver_input = emulator_machine_test_input;
     driver.copy_frame = emulator_machine_test_frame;
+    return driver;
+}
+
+emulator_machine *emulator_machine_test_stopped(emulator_machine_driver driver)
+{
+    emulator_machine *machine;
+    driver = emulator_machine_test_driver(driver);
     lib_test_assert(emulator_machine_create(&driver, (kvm_types_frame_output){
         .capture = emulator_machine_test_capture, .invalidate = emulator_machine_test_idle }, &machine) == LIB_STATUS_OK);
     return machine;
+}
+
+/* A single caller services its own debug requests at the wait boundary.
+ * Keep the real lease, request buffers, driver, completion and result path. */
+static emulator_machine *emulator_machine_test_debug_machine;
+static void emulator_machine_test_service(void)
+{
+    emulator_machine_service_debug(emulator_machine_test_debug_machine);
+}
+
+emulator_machine *emulator_machine_test_debug_loop(emulator_machine_driver driver)
+{
+    lib_base_test_sync.manual = LIB_TRUE;
+    emulator_machine *machine = emulator_machine_test_stopped(driver);
+    lib_base_test_sync.manual = LIB_FALSE;
+    lib_atomic_i32_store_explicit(&machine->pause_requested, 1, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_atomic_i32_store_explicit(&machine->state, EMULATOR_MACHINE_PAUSED, LIB_MEMORY_ORDER_SEQ_CST);
+    emulator_machine_test_debug_machine = machine;
+    lib_base_test_sync.before_wait = emulator_machine_test_service;
+    return machine;
+}
+
+/* A parked executor leaves the effect of each control request observable. */
+static void emulator_machine_test_park(void *context, const lib_base_sync_task *task)
+{
+    (void)context;
+    lib_test_assert(lib_base_sync_wait_any(LIB_NULL, 0u, task, LIB_UINT32_MAX, LIB_NULL) == LIB_BASE_SYNC_WAIT_CANCELLED);
+}
+
+emulator_machine *emulator_machine_test_parked(void)
+{
+    lib_base_test_sync.manual = LIB_TRUE;
+    emulator_machine *machine = emulator_machine_test_stopped((emulator_machine_driver){0});
+    lib_base_test_sync.manual = LIB_FALSE;
+    lib_test_assert(lib_base_sync_task_create(emulator_machine_test_park, LIB_NULL, &machine->worker) == LIB_STATUS_OK);
+    return machine;
+}
+
+void emulator_machine_test_stage(emulator_machine *machine, emulator_machine_state state, lib_u32 run)
+{
+    lib_atomic_i32_store_explicit(&machine->state, state, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_atomic_u32_store_explicit(&machine->run_generation, run, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_atomic_i32_store_explicit(&machine->pause_requested, state == EMULATOR_MACHINE_PAUSED, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_atomic_i32_store_explicit(&machine->stop_requested, 0, LIB_MEMORY_ORDER_SEQ_CST);
+    lib_atomic_i32_store_explicit(&machine->reset_requested, 0, LIB_MEMORY_ORDER_SEQ_CST);
+}
+
+lib_bool emulator_machine_test_pausing(emulator_machine *machine)
+{ return lib_atomic_i32_load_explicit(&machine->pause_requested, LIB_MEMORY_ORDER_SEQ_CST) != 0; }
+
+lib_bool emulator_machine_test_stopping(emulator_machine *machine)
+{ return lib_atomic_i32_load_explicit(&machine->stop_requested, LIB_MEMORY_ORDER_SEQ_CST) != 0; }
+
+lib_bool emulator_machine_test_resetting(emulator_machine *machine)
+{ return lib_atomic_i32_load_explicit(&machine->reset_requested, LIB_MEMORY_ORDER_SEQ_CST) != 0; }
+
+void emulator_machine_test_fail_start(lib_status status)
+{
+    lib_base_test_sync.start_failure = status;
+}
+
+/* Exercise the retryable post-retirement failure, never the fatal live-worker case. */
+void emulator_machine_test_fail_cleanup(emulator_machine *machine)
+{
+    if (machine) {
+        lib_test_assert(lib_base_sync_task_request_cancel(machine->worker) == LIB_STATUS_OK);
+        lib_test_assert(lib_base_sync_task_join(machine->worker) == LIB_STATUS_OK);
+    }
+    lib_base_test_sync.fail_join = machine != LIB_NULL;
+}
+
+lib_size emulator_machine_test_live(void) { return lib_types_test_live(); }
+
+void *emulator_machine_test_sinks(emulator_machine *machine)
+{
+    lib_test_assert(machine->state_sink && machine->frame_sink && machine->state_context == machine->frame_context);
+    machine->frame_sink(machine->frame_context, 1u, LIB_TRUE, 17u);
+    for (lib_u32 i = 0; i <= EMULATOR_MACHINE_RESET_COMPLETED; ++i)
+        machine->state_sink(machine->state_context, (emulator_machine_state)i, 17u + i);
+    return machine->state_context;
 }

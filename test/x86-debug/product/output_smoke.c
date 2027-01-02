@@ -7,12 +7,11 @@
 #include "../../lib/types/allocation_interface.h"
 
 static lib_u32 x86_debug_product_test_cancellations;
-static void x86_debug_product_test_cancel(emulator_machine *machine)
+static void x86_debug_product_test_wake(void *context)
 {
-    if (machine) ++x86_debug_product_test_cancellations;
-    emulator_machine_debug_cancel(machine);
+    ++x86_debug_product_test_cancellations;
+    x86_debug_product_test_fixture_wake(context);
 }
-#define emulator_machine_debug_cancel x86_debug_product_test_cancel
 #include "x86-debug/product/command.c"
 
 static void x86_debug_product_test_check_failed_result(const x86_debug *command, const x86_debug_result *result)
@@ -36,6 +35,7 @@ int main(void)
     emulator_machine_driver driver;
     emulator_machine *machine;
     x86_debug_product_test_machine_fake_initialize(&fake, &driver);
+    driver.request_wake = x86_debug_product_test_wake;
     lib_test_assert(emulator_machine_create(&driver, (kvm_types_frame_output){ .capture = x86_debug_product_test_capture, .invalidate = x86_debug_product_test_invalidate },
         &machine) == LIB_STATUS_OK);
     x86_debug *command;

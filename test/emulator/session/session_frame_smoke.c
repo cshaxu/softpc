@@ -9,8 +9,13 @@ static lib_bool emulator_session_test_publication_ready, emulator_session_test_a
 static lib_u32 emulator_session_test_current_run = 7u, emulator_session_test_published_run = 7u, emulator_session_test_copies, emulator_session_test_deliveries;
 static lib_u32 emulator_session_test_delivered_sequence;
 static lib_bool emulator_session_test_delivered_graphics, emulator_session_test_delivered_status;
-static lib_u32 emulator_session_test_fake_run(const emulator_machine *machine)
-{ (void)machine; return emulator_session_test_current_run; }
+#include "../machine/input_probe_interface.h"
+static emulator_machine *emulator_session_test_machine;
+static void emulator_session_test_generation(lib_u32 run)
+{
+    emulator_session_test_current_run = run;
+    emulator_machine_test_stage(emulator_session_test_machine, EMULATOR_MACHINE_RUNNING, run);
+}
 lib_bool emulator_session_presentation_observe(emulator_session_presentation *presentation, lib_u32 run_generation,
     lib_u32 *out_sequence, lib_bool *out_graphics)
 {
@@ -24,9 +29,7 @@ lib_bool emulator_session_presentation_observe(emulator_session_presentation *pr
 
 /* Run the production completion consumer with publication independently ahead
  * of its queued notification. No timing guess or second reducer is involved. */
-#define emulator_machine_run_generation emulator_session_test_fake_run
 #include "emulator/session/session.c"
-#undef emulator_machine_run_generation
 
 lib_status emulator_session_presentation_create(const emulator_session_presentation_options *options,
     emulator_session_presentation_event_sink sink, void *context, emulator_session_presentation **out_presentation)
@@ -50,7 +53,7 @@ void emulator_session_presentation_set_run_generation(emulator_session_presentat
 {
     (void)presentation;
     lib_test_assert(run == emulator_session_test_current_run);
-    if (emulator_session_test_advance_after_stamp) ++emulator_session_test_current_run;
+    if (emulator_session_test_advance_after_stamp) emulator_session_test_generation(emulator_session_test_current_run + 1u);
 }
 lib_status emulator_session_presentation_apply_action(emulator_session_presentation *presentation, kvm_session_surface_action action, emulator_session_machine_state state)
 { (void)presentation; (void)action; (void)state; return LIB_STATUS_OK; }
@@ -154,7 +157,8 @@ int main(void)
     lib_test_assert(emulator_session_create(&options, &output)
         == LIB_STATUS_INVALID_ARGUMENT && output == LIB_NULL);
     /* Opaque handles are never dereferenced by the fakes. */
-    session.machine = (emulator_machine *)&emulator_session_test_current_run;
+    session.machine = emulator_session_test_machine = emulator_machine_test_parked();
+    emulator_session_test_generation(7u);
     session.presentation = (emulator_session_presentation *)&emulator_session_test_published;
     emulator_session_state_initialize(&session.state, &(kvm_types_session_selection){ KVM_TYPES_SESSION_CONSOLE }, 0);
     emulator_session_state_note_runtime(&session.state, EMULATOR_SESSION_MACHINE_RUNNING);
@@ -207,7 +211,8 @@ int main(void)
     event.run_generation = emulator_session_test_current_run;
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(session.state.observed_frame_sequence == 4u && emulator_session_test_delivered_sequence == 4u);
-    event.run_generation = emulator_session_test_current_run = emulator_session_test_published_run = 7u;
+    event.run_generation = emulator_session_test_published_run = 7u;
+    emulator_session_test_generation(7u);
     kvm_types_text_frame text = { .text_columns = 80u, .text_rows = 50u, .stride = 80u };
     emulator_session_test_published = (kvm_types_window_frame){ .text = &text };
     emulator_session_test_published.sequence = 5u;
@@ -249,7 +254,7 @@ int main(void)
         lib_test_assert(emulator_session_test_copies == before + 2u + i && session.state.observed_frame_sequence == 1u);
     }
     before = emulator_session_test_copies;
-    emulator_session_test_current_run = emulator_session_test_published_run = 8u;
+    emulator_session_test_generation(emulator_session_test_published_run = 8u);
     emulator_session_test_published.sequence = 2u;
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(emulator_session_test_copies == before); /* Old run cannot cross the wrap boundary. */
@@ -259,5 +264,6 @@ int main(void)
     lib_test_assert(emulator_session_process_completed(&session, &event));
     lib_test_assert(emulator_session_test_copies == before + 1u && session.state.observed_frame_sequence == 2u);
     lib_test_assert(kvm_session_destroy(emulator_session_test_kvm) == LIB_STATUS_OK);
+    lib_test_assert(emulator_machine_destroy(session.machine) == LIB_STATUS_OK);
     return 0;
 }

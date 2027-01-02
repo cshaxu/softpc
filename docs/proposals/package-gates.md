@@ -52,3 +52,15 @@ The full run flagged both the 30 s hot budget and the L0 reference. Debug linear
 P7 Reuse package checks and exercise App with real inner services. p7f 245/245 in 42.368 s before Git.
 
 P7 Reuse package checks and exercise App with real inner services. p7final 245/245 in 43.725 s before Git.
+
+## P8 Public test ownership and small execution
+
+Use the real lower package for every public consumer. Machine owns its input, worker and debug probes. The synchronous debug driver runs the real request service at the wait boundary for bulk transfers. Threaded cases exercise response errors, pause and resume. Retain the full segment ranges. The same probe object serves Emulator, Debug and IBMPC even when the latter packages are configured independently.
+
+Session exercises real KVM leaves, Control and Console Broker. Product composes real Session and Machine. Entry uses Command, Debug and Hotkey. Inject host and resource failures at their owners. Check failed commands against closed mailboxes and terminal cancellation against a real broken binding. Keep platform isolation, same-unit observation, client callbacks and independent cleanup assertions. This scope excludes private App fixtures.
+
+Quality review covers timing, unchanged production complexity, provider-owned fixtures, removal of duplicated implementations, explicit inward links, corresponding test policies, object reuse and symbol ownership. Reject foreign definitions of sibling APIs and remove cross-package symbol exceptions. Debug and IBMPC declare the exact Machine fixture build input. No production, ABI or XP changes.
+
+Timing includes build and publication. During development a 65-step incremental rebuild took 33.53 s overall, with 16.39 s in configure and build. A subsequent 19-step run took 23.15 s. The 25 s target is measured on the complete warm small entry. Build invalidation can exceed that budget.
+
+Final incremental small runs 4708-5671 and 8062-1097 passed 216/216 in 19.88 and 16.66 s. Both included eight build actions. Linear took 1.53 s in the second run. Full 22375-3517 passed 236/236 in 27.57 s with four slots and isolated desktop. The delivery planner omitted nine unchanged checks. L0 ran 136 cases, L1 ran 72, repository checks ran eight and L2 ran 20. Both release destinations were verified.

@@ -24,9 +24,21 @@ lib_bool lib_console_test_detached(lib_console *console)
 }
 
 lib_status lib_console_backend_create(lib_console_backend **out_backend)
-{ *out_backend = &lib_console_test_backend; return LIB_STATUS_OK; }
+{
+    if (lib_console_test_probe.create_status) return lib_console_test_probe.create_status;
+    *out_backend = &lib_console_test_backend;
+    return LIB_STATUS_OK;
+}
+
+void lib_console_test_send(lib_console_event event)
+{
+    event.binding_generation = lib_console_test_backend.generation;
+    lib_test_assert(lib_console_deliver_event(lib_console_test_backend.console, &event) == LIB_STATUS_OK);
+}
+
+void lib_console_request_focus(void) { ++lib_console_test_probe.focuses; }
 lib_status lib_console_backend_destroy(lib_console_backend *backend)
-{ (void)backend; return LIB_STATUS_OK; }
+{ (void)backend; ++lib_console_test_probe.destroys; return lib_console_test_probe.destroy_status; }
 lib_status lib_console_backend_prepare(lib_console_backend *backend, lib_console_mode mode)
 { (void)backend; (void)mode; return LIB_STATUS_OK; }
 lib_status lib_console_backend_activate(lib_console_backend *backend, lib_console *console,

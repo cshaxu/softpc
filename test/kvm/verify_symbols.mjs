@@ -1,3 +1,3 @@
 import { checkNames, packageSources } from '../lib/support/verify_symbols.mjs';
 
-checkNames(packageSources('kvm'), { providers: process.argv.slice(2) });
+checkNames(packageSources('kvm'));

@@ -424,10 +424,12 @@ static lib_win32_bool LIB_WIN32_WINAPI lib_window_win32_test_capture_title(lib_w
 #include "lib/window/win32/mouse.c"
 #include "lib/window/win32/geometry.c"
 #include "lib/window/win32/presentation.c"
-#define lib_allocate_zero(count, bytes) \
-    (lib_fixtures_test_lifetime_fault == 9u ? LIB_NULL : lib_allocate_zero(count, bytes))
+#include "../../types/allocation_interface.h"
 #include "lib/window/win32/component.c"
 #undef lib_allocate_zero
+#undef lib_allocate
+#undef lib_reallocate
+#undef lib_release
 
 static void lib_window_win32_test_notify_loss(void) { lib_window_win32_proc((lib_win32_hwnd)1,LIB_WIN32_WM_CAPTURECHANGED,0,0); }
 
@@ -550,6 +552,7 @@ void lib_window_test_probe_lifetime(lib_u32 fault)
 {
     lib_window_win32_test_event_number = 0u;
     lib_fixtures_test_lifetime_fault = fault;
+    lib_types_test_memory.fail = fault == 9u;
     if (fault && fault < 5u) lib_test_assert(lib_test_at_exit(lib_fixtures_test_unexpected_cleanup) == 0);
 }
 static void lib_window_win32_test_title(void)

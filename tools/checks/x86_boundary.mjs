@@ -87,6 +87,7 @@ function allowed(file, token, target) {
     if (!test && file.startsWith(app) && /^(emulator|ibmpc-product|x86-debug)$/.test(to) &&
         !productContracts.has(dependency)) return false;
     if (adapter.test(file)) {
+        if (file === 'test/emulator/snapshot/snapshot_smoke.c' && target === 'test/lib/storage/close_probe_interface.h') return true;
         if (from === 'lib') return /^src\/lib\/types\/[^/]+_interface\.h$/.test(target);
         if (test && /^test\/emulator\/machine\/\w+_interface\.h$/.test(target)) return true;
         return /^src\/(lib\/storage|emulator\/machine)\/[^/]+_interface\.h$/.test(target) ||

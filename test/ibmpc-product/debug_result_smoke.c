@@ -4,16 +4,7 @@
 
 #include "../emulator/machine/input_probe_interface.h"
 
-static x86_debug_machine_state ibmpc_product_test_observed_state;
-static lib_status ibmpc_product_test_observe(x86_debug *debug, x86_debug_machine_state state,
-    lib_status status, x86_debug_result *out_result)
-{
-    lib_test_assert(status == LIB_STATUS_OK);
-    ibmpc_product_test_observed_state = state;
-    return x86_debug_observe_machine(debug, state, status, out_result);
-}
-
-#define x86_debug_observe_machine ibmpc_product_test_observe
+#include "../x86-debug/product/observe_probe_interface.h"
 #include "ibmpc-product/command.c"
 
 int main(void)
@@ -48,13 +39,13 @@ int main(void)
     ibmpc_product_command_note_runtime(&monitor,
         EMULATOR_SESSION_MACHINE_RUNNING, EMULATOR_SESSION_MACHINE_PAUSED, &out);
     lib_test_assert(lib_text_compare(out.text, "Machine paused.\r\n") == 0);
-    lib_test_assert(ibmpc_product_test_observed_state == X86_DEBUG_MACHINE_PAUSED && out.arm_prompt &&
+    lib_test_assert(x86_debug_product_test_observed_state == X86_DEBUG_MACHINE_PAUSED && out.arm_prompt &&
         lib_text_compare(out.prompt, "-") == 0);
     command.debug_prompt[0] = ':';
     for (lib_size index = 0u; index < sizeof(states) / sizeof(states[0]); ++index) {
         ibmpc_product_command_note_runtime(&monitor,
             EMULATOR_SESSION_MACHINE_PAUSED, states[index].completed, &out);
-        lib_test_assert(ibmpc_product_test_observed_state == states[index].expected && out.arm_prompt &&
+        lib_test_assert(x86_debug_product_test_observed_state == states[index].expected && out.arm_prompt &&
             lib_text_compare(out.prompt, ":") == 0);
     }
     ibmpc_product_command_note_runtime(&monitor,

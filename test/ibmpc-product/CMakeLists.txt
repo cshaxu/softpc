@@ -75,10 +75,11 @@ add_test(NAME ibmpc-product.manifest COMMAND "${CMAKE_COMMAND}"
     "-DCORPUS_ROOT=${CORPUS_ROOT}"
     -P "${CORPUS_ROOT}/verify_manifest.cmake")
 set_tests_properties(ibmpc-product.manifest PROPERTIES LABELS "unit;ibmpc-product" TIMEOUT 30)
-foreach(leaf IN ITEMS hotkey floppy debug-result)
+foreach(leaf IN ITEMS hotkey floppy debug-result entry)
     set(unit ibmpc-product-test-${leaf})
     if(TARGET "${unit}")
-        target_sources("${unit}" PRIVATE "${CORPUS_ROOT}/../../test/emulator/machine/input_probe.c")
+        include("${CMAKE_CURRENT_LIST_DIR}/../emulator/machine/input_probe.cmake")
+        target_link_libraries("${unit}" PRIVATE emulator-test-machine-input-probe)
     endif()
 endforeach()
 include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")

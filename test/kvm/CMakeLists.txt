@@ -97,6 +97,6 @@ include("${CMAKE_CURRENT_LIST_DIR}/verify_links.cmake")
 add_test(NAME kvm.contracts COMMAND "${CMAKE_COMMAND}" "-DKVM_ROOT=${KVM_ROOT}"
     -P "${CMAKE_CURRENT_SOURCE_DIR}/contracts.cmake")
 set_tests_properties(kvm.contracts PROPERTIES LABELS "unit;kvm" TIMEOUT 60)
-lib_test_symbols(kvm lib)
+lib_test_symbols(kvm)
 lib_test_verify_registration(kvm)
 add_custom_target(shared-kvm-tests DEPENDS ${SHARED_KVM_TEST_TARGETS})

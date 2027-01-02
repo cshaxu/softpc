@@ -72,15 +72,8 @@ function replacesBinding(bindings, name, kind, local, linux) {
         (kind === 'macro' && bindings.get('function')?.has(name));
 }
 
-export function checkNames(files, { providers = [], legacy, allow, product = false } = {}) {
+export function checkNames(files, { legacy, allow, product = false } = {}) {
     const bindings = new Map();
-    for (const provider of providers) {
-        for (const { code } of packageSources(provider, ['src']).values())
-            symbols(code, (name, kind) => {
-                if (!bindings.has(kind)) bindings.set(kind, new Set());
-                bindings.get(kind).add(name);
-            });
-    }
     const fixtures = new Set();
     const imports = new Map();
     for (const tree of ['src', 'test']) {
@@ -94,13 +87,18 @@ export function checkNames(files, { providers = [], legacy, allow, product = fal
                 if (!name) return;
                 if (allow?.(file, name, kind, local, definition)) return;
                 if (!product && !test && file.endsWith('.h')) {
-                    if (!bindings.has(kind)) bindings.set(kind, new Set());
-                    bindings.get(kind).add(name);
+                    if (!bindings.has(kind)) bindings.set(kind, new Map());
+                    bindings.get(kind).set(name, abi);
                 }
                 if (legacy?.test(file)) return;
                 if (kind === 'macro' && linux &&
                     (name === '_POSIX_C_SOURCE' || name === '_DEFAULT_SOURCE' || name === '_GNU_SOURCE')) return;
-                if (!product && test && replacesBinding(bindings, name, kind, local, linux)) return;
+                if (!product && test && replacesBinding(bindings, name, kind, local, linux)) {
+                    if (definition && kind === 'function' && bindings.get(kind)?.has(name) &&
+                        bindings.get(kind).get(name) !== abi)
+                        throw Error('Foreign implementation: ' + file + ' -> ' + name);
+                    return;
+                }
                 if (!product && test && definition && !local) fixtures.add(name);
                 const prefix = (local ? dir : abi) + (test ? '_test' : '');
                 const lower = name.toLowerCase();
