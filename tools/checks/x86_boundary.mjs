@@ -91,6 +91,7 @@ function allowed(file, token, target) {
         return /^src\/(lib\/storage|emulator\/machine)\/[^/]+_interface\.h$/.test(target) ||
             (test && /^src\/lib\/types\/(file|test)_interface\.h$/.test(target));
     }
+    if (file === 'test/exe-nxvm/config.c' && /^test\/lib\/(base\/path_probe|storage\/document)_interface\.h$/.test(target)) return true;
     if (target === 'test/lib/storage/file_probe_interface.h')
         return /^test\/app-softpc\/(product\/extensions|machine\/(printer|serial))_smoke\.c$/.test(file);
     if (target.startsWith('test/'))

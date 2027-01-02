@@ -25,3 +25,5 @@ P1 check Lib declarations through shared test support. p1 210/210 in 22.582 s be
 P2 exercise real KVM leaves and own frontend checks. p2d 214/214 in 20.478 s before Git.
 
 P3 verify Emulator ownership with real Control Broker and KVM sessions. p3e 216/216 in 19.461 s before Git.
+
+P4 check host targets ABI and test configuration through real storage. p4c 213/213 in 18.945 s before Git.
