@@ -1,6 +1,5 @@
 /build/
 /assets/test/
-/softpc-*-smoke.img
 
 # Only the 34 expanded C-VID units.
 /src/app-softpc/softpc.new/base/cvidc/sevid0[0-2][0-9].c
