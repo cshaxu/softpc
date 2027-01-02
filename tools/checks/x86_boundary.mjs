@@ -1,4 +1,5 @@
 // Resolve direct imports in each consumer's actual compilation context.
+import { checkNames, logicalSource } from '../../test/lib/support/verify_symbols.mjs';
 import { readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { dirname, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -138,76 +139,6 @@ function allowed(file, token, target) {
     }
 }
 
-// C splices physical lines before replacing comments with whitespace.
-// Preserve quoted tokens, including escaped quotes and comment-like text.
-function logicalSource(text) {
-    return text.replace(/\\\r?\n/g, '').replace(
-        /"(?:\\.|[^"\\\r\n])*"|'(?:\\.|[^'\\\r\n])*'|\/\/[^\r\n]*|\/\*[\s\S]*?\*\//g,
-        token => token.startsWith('/') ? ' ' : token);
-}
-
-// Read file-scope declarations only. Skip bodies, fields and initializers,
-// including commas inside calls, arrays and compound literals.
-function symbols(text, visit) {
-    const code = text.replace(/^[ \t]*#(.*)$/gm, (_, line) => {
-        const name = line.match(/^\s*define\s+([a-zA-Z_]\w*)/);
-        if (name) visit(name[1], 'macro');
-        return '';
-    });
-    let head = '', depth = 0, parens = 0, members;
-    for (const token of code.match(/\w+|[^\s]/g) ?? []) {
-        if (depth) {
-            if (token === '{') depth++;
-            if (token === '}' && !--depth) {
-                if (members) for (const item of members.split(',')) visit(item.trim().split(' ')[0], 'enum');
-                if (head.endsWith(') ') && !head.includes('=')) {
-                    declaration(head, visit, true);
-                    head = '';
-                }
-            } else if (members !== undefined && depth === 1) members += token + ' ';
-        } else if (token === '{') {
-            depth++;
-            members = /\benum( \w+)? $/.test(head) ? '' : undefined;
-            const tag = head.match(/\b(?:struct|enum|union) (\w+) $/);
-            if (tag) visit(tag[1], 'tag');
-        } else if (token === ';') {
-            declaration(head, visit);
-            head = '';
-        } else {
-            if (token === '(' || token === '[') parens++;
-            if (token === ')' || token === ']') parens--;
-            if (token !== ',' || !parens) head += token + ' ';
-        }
-    }
-}
-
-function declaration(head, visit, definition = false) {
-    const local = head.startsWith('static ');
-    const alias = head.startsWith('typedef ');
-    const tag = head.match(/^typedef (?:struct|union|enum) (\w+) \w+ $/);
-    if (tag) visit(tag[1], 'tag');
-    for (const item of head.split(',')) {
-        const decl = item.split('=')[0].trim();
-        const callback = decl.match(/^[^(]*\( \* (\w+)(?: \[ [^\]]*\])? \)/);
-        const name = callback?.[1] ?? decl.split(/[([]/)[0].trim().match(/\w+$/)?.[0];
-        if (!name || name === '_Static_assert' || /^(?:struct|enum|union)(?: \w+)?$/.test(decl)) continue;
-        const fn = !callback && decl.includes('(');
-        visit(name, alias ? 'type' : fn ? 'function' : 'object', local, definition);
-    }
-}
-
-function replacesBinding(bindings, name, kind, local, linux) {
-    // A POSIX substitute may implement a platform macro as a function or object.
-    if (linux && name.startsWith('lib_linux_')) {
-        if (kind === 'type') return bindings.get(kind)?.has(name);
-        if (kind === 'function' || kind === 'object') return bindings.get('macro')?.has(name);
-    }
-    if (local) return false;
-    return (kind === 'function' && name === 'main') ||
-        (['tag', 'function', 'macro'].includes(kind) && bindings.get(kind)?.has(name)) ||
-        (kind === 'macro' && bindings.get('function')?.has(name));
-}
-
 // XP bindings, system callbacks and test doubles have fixed external spellings.
 const appBindings = new Map(readFileSync(new URL('./app_bindings.txt', import.meta.url), 'utf8')
     .trim().split(/\r?\n/).map(line => {
@@ -215,48 +146,17 @@ const appBindings = new Map(readFileSync(new URL('./app_bindings.txt', import.me
         return [file + ' ' + kind, new Set(names)];
     }));
 
-function checkNames(files) {
-    const bindings = new Map();
-    const fixtures = new Set();
-    const imports = new Map();
-    for (const tree of ['src', 'test']) {
-        const test = tree === 'test';
-        for (const [file, { code: source }] of files) {
-            const product = /^(src|test)\/(integration\/)?app-softpc\/(?!softpc\.new\/).+\.[ch]$/.test(file);
-            if (!file.startsWith(tree + '/') || !product && !/^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file)) continue;
-            const exempt = /^src\/(lib\/types|x86-debug)\//.test(file);
-            const dir = dirname(file).slice(tree.length + 1).replace(/[-/]/g, '_');
-            const linux = file.includes('/linux/');
-            const abi = dir.replace(/_(linux|win32)$/, '');
-            symbols(product ? source.replace(/__attribute__\s*\(\([^)]*\)\)/g, '').replace(/\bIFN\d+\s*\(/g, '(') : source, (name, kind, local, definition) => {
-                if (!name) return;
-                if (product && !local && ((name === 'main' && kind === 'function') ||
-                    appBindings.get(file + ' ' + kind)?.has(name))) return;
-                if (!product && !test && file.endsWith('.h')) {
-                    if (!bindings.has(kind)) bindings.set(kind, new Set());
-                    bindings.get(kind).add(name);
-                }
-                if (exempt) return;
-                if (kind === 'macro' && linux &&
-                    (name === '_POSIX_C_SOURCE' || name === '_DEFAULT_SOURCE' || name === '_GNU_SOURCE')) return;
-                if (!product && test && replacesBinding(bindings, name, kind, local, linux)) return;
-                if (!product && test && definition && !local) fixtures.add(name);
-                const prefix = (local ? dir : abi) + (test ? '_test' : '');
-                const lower = name.toLowerCase();
-                const constant = kind === 'macro' || kind === 'enum' ||
-                    (product && kind === 'function' && !definition && name === name.toUpperCase());
-                if (name === (constant ? name.toUpperCase() : lower)) {
-                    if (lower === prefix || lower.startsWith(prefix + '_')) return;
-                    if (test && !local && lower.startsWith(dir + '_test_')) return;
-                }
-                const message = 'x86 boundary: ' + file + ' -> ' + name + ' requires owner ' + prefix;
-                // A shared fixture may also declare another owner's linked function.
-                if (!product && test && !local && kind === 'function' && !definition) imports.set(name, message);
-                else throw Error(message);
-            });
-        }
+function checkRepositoryNames(files, migrated) {
+    const appFiles = new Map(), shared = new Map();
+    for (const [file, entry] of files) {
+        if (/^(src|test)\/(integration\/)?app-softpc\/(?!softpc\.new\/).+\.[ch]$/.test(file))
+            appFiles.set(file, entry);
+        if ((!migrated || !/^(src|test)\/lib\//.test(file)) && /^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file))
+            shared.set(file, entry);
     }
-    for (const [name, message] of imports) if (!fixtures.has(name)) throw Error(message);
+    checkNames(shared, { providers: migrated ? ['lib'] : [], legacy: /^src\/(lib\/types|x86-debug)\// });
+    checkNames(appFiles, { product: true, allow: (file, name, kind, local) =>
+        !local && ((name === 'main' && kind === 'function') || appBindings.get(file + ' ' + kind)?.has(name)) });
 }
 
 // A portable driver can call an OS-backed contract, but only its platform
@@ -310,7 +210,7 @@ export function readBoundary(root, database) {
     return { root, key, files, commands: JSON.parse(readFileSync(database, 'utf8')) };
 }
 
-export function checkBoundary({ root, key, files, commands }, release = true) {
+export function checkBoundary({ root, key, files, commands }, release = true, migrated = false) {
     const scanned = new Set(), portableScanned = new Set();
     const contents = new Map();
 
@@ -442,8 +342,8 @@ export function checkBoundary({ root, key, files, commands }, release = true) {
     const inactive = { quote: [], include: defaults, seen: scanned };
     const portable = { ...inactive, portable: true, seen: portableScanned };
     for (const file of files.keys()) inspect(file, portableApp(file) ? portable : inactive);
-    checkNames(contents);
+    checkRepositoryNames(contents, migrated);
 }
 
 if (import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href)
-    checkBoundary(readBoundary(process.argv[2], process.argv[3]), !process.argv[4] || process.argv[4] === 'Release');
+    checkBoundary(readBoundary(process.argv[2], process.argv[3]), !process.argv[4] || process.argv[4] === 'Release', true);

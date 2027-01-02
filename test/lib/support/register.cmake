@@ -104,6 +104,12 @@ endfunction()
 # Explicit script/verifier registrations share the same public contract as
 # smoke registrations.  Check it during configure so a missing owner label
 # cannot silently weaken selection in either standalone or embedded builds.
+function(lib_test_symbols owner)
+    find_program(lib_test_node node REQUIRED)
+    add_test(NAME ${owner}.symbols COMMAND "${lib_test_node}" "${CMAKE_CURRENT_SOURCE_DIR}/verify_symbols.mjs" ${ARGN})
+    set_tests_properties(${owner}.symbols PROPERTIES LABELS "unit;${owner}" TIMEOUT 30)
+endfunction()
+
 function(lib_test_verify_registration corpus)
     string(REPLACE "-" "_" prefix "${corpus}")
     get_property(targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)

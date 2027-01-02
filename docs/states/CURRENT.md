@@ -2,8 +2,28 @@
 
 ## Current Work
 
-No implementation subtask is active.
-Open task awaiting owner: T107.
+T107 S58 active. Only shared validation, registration, policies and manifests are open for this task.
+
+## M9 T107 S58 Packet
+
+| Field | Required record |
+| --- | --- |
+| Identifier Mode | Continuation |
+| Admission And Approval | Owner requested seven inside-out deliveries after S57 closure. |
+| Objective | Make each dependency-closed selection own its compliance gates. |
+| Non-goals | No product behavior, ABI, media or peer worktree changes. |
+| Reference Baseline | 92eecf7f |
+| Candidate Proposal | [Package-owned gates](../proposals/package-gates.md) |
+| Files And ABI Surface | Public validation and manifests, App and repository gates, records and published pair. |
+| Applicable Rules | [Execution](../rules/EXECUTION.md), [architecture](../rules/ARCHITECTURE.md), [coding](../rules/CODING.md), [documentation](../rules/DOCUMENT.md). |
+| Verification | Focused cases, small per P and global full after P7. |
+| Expected Markers | Independent checks without product checkout, no loss of real coverage. |
+| Asset Needs | Preserve INIs and media. Session owns build/s58 and delivery run children, logs and exit files, 480 seconds per job, 120 seconds idle, 4 GiB scratch. |
+| Reporting Requirements | Commit, scope, coverage, timings and quality review. |
+| Stop Conditions | Investigate failed gates, foreign edits or required behavior changes. |
+| Exit Criteria | Seven reviewed deliveries, full regression, clean up, refreeze for acceptance. |
+| Original Owner Request | 由内向外确保组件复用内层测试基础并检查自身合规，每个 P 跑小全套，最后跑大全套。 |
+| Similar-Issue Sweep | Compare standalone and embedded registration, source and build naming, frontend ownership and App checks across all seven owners. |
 
 Owner accepted and closed [S57](../history/M9-T107-S57-window-first-paint.md) at 451bfeca. Shared packages remain frozen.
 
