@@ -27,29 +27,7 @@ void lib_audio_pcm_test_probe_samples(lib_u32 rate, const lib_i16 *samples, lib_
     if (saw_positive) assert(lib_base_sync_event_signal(app_softpc_compat_test_first_delivery) == LIB_STATUS_OK);
 }
 
-static lib_bool app_softpc_compat_test_first_submitted;
-
-static lib_status app_softpc_compat_test_submit(lib_audio_pcm_stream *stream,
-    const lib_i16 *samples, lib_u32 count, lib_u32 *accepted)
-{
-    lib_status status = lib_audio_pcm_stream_enqueue(stream, samples, count, accepted);
-    if (!app_softpc_compat_test_first_submitted) {
-        lib_bool positive = LIB_FALSE, negative = LIB_FALSE;
-        lib_u32 index;
-        assert(count == 512u && status == LIB_STATUS_OK && *accepted == count);
-        for (index = 0; index < count; ++index) {
-            positive |= samples[index] > 0;
-            negative |= samples[index] < 0;
-        }
-        assert(positive && negative);
-        app_softpc_compat_test_first_submitted = LIB_TRUE;
-    }
-    return status;
-}
-
-#define lib_audio_pcm_stream_enqueue app_softpc_compat_test_submit
 #include "compat/audio.c"
-#undef lib_audio_pcm_stream_enqueue
 
 void HostPpiState(IU8 value) { (void)value; }
 
@@ -62,7 +40,6 @@ int main(void)
     assert(lib_base_sync_event_wait(app_softpc_compat_test_first_delivery, 1000u) ==
         LIB_BASE_SYNC_WAIT_SIGNALED);
     assert(app_softpc_compat_platform_audio_shutdown() == LIB_STATUS_OK);
-    assert(app_softpc_compat_test_first_submitted);
     /* Idle shutdown has no first block to wake the worker. */
     assert(app_softpc_compat_platform_audio_start() == LIB_STATUS_OK);
     assert(app_softpc_compat_platform_audio_shutdown() == LIB_STATUS_OK);

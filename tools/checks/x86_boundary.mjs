@@ -42,9 +42,10 @@ const hostDrivers = new Map([
 const fixtureUsers = new Map([
     ['fixture_execution_interface.h', /^(machine\/[^/]+|integration\/partition_image_smoke\.c)$/],
     ['fixture_cleanup_interface.h', /^(machine\/[^/]+|integration\/(partition_image|runtime_input_continuation|runtime)_smoke\.c)$/],
-    ['fixture_floppy_interface.h', /^(machine\/[^/]+|integration\/(command_provider|presentation_shutdown|runtime|snapshot_transaction)_smoke\.c)$/],
+    ['fixture_floppy_interface.h', /^(machine\/[^/]+|integration\/(command_provider|win32\/presentation_shutdown|runtime|snapshot_transaction)_smoke\.c)$/],
     ['fixture_time_interface.h', /^(fixture_cleanup_interface\.h|compat\/quick_time_smoke\.c|machine\/sound_smoke\.c|integration\/(machine_fixture\.h|win32\/package_smoke\.c))$/],
-    ['compat/platform_probe_interface.h', /^(compat\/win32|machine)\/platform_failure_smoke\.c$/],
+    ['compat/sb_probe_interface.h', /^(compat\/sb_probe|machine\/device_contract_smoke)\.c$/],
+    ['compat/platform_probe_interface.h', /^((compat\/win32|machine)\/platform_failure|machine\/snapshot_boundary)_smoke\.c$/],
     ['compat/text_console_probe_interface.h', /^(compat\/win32|machine)\/text_console_compat_smoke\.c$/],
     ['compat/dib_probe_interface.h', /^(compat\/win32\/dib_probe|machine\/vga_frame_smoke)\.c$/],
     ['compat/ccpu/observer_probe_interface.h', /^(compat\/ccpu\/observer_probe|machine\/lifecycle_smoke)\.c$/],
@@ -96,13 +97,15 @@ function allowed(file, token, target) {
     if (file === 'test/exe-nxvm/config.c' && /^test\/lib\/(base\/path_probe|storage\/document)_interface\.h$/.test(target)) return true;
     if (target === 'test/emulator/machine/input_probe_interface.h')
         return file === 'test/app-softpc/product/extensions_smoke.c';
+    if (target === 'test/lib/base/sync_probe_interface.h') return file === 'test/app-softpc/compat/audio_failure_smoke.c';
+    if (target === 'test/lib/types/allocation_interface.h') return file === 'test/app-softpc/compat/media_snapshot_smoke.c';
     if (target === 'test/lib/storage/writer_interface.h')
         return file === 'test/app-softpc/compat/parallel_failure_smoke.c';
     if (target === 'test/lib/storage/file_probe_interface.h')
         return /^test\/app-softpc\/(product\/extensions|machine\/(printer|serial))_smoke\.c$/.test(file);
     if (target.startsWith('test/'))
         return target === 'test/lib/audio/pcm/probe_interface.h' &&
-            (file === 'test/app-softpc/fixture_pcm.c' || file === 'test/app-softpc/compat/audio_first_delivery_smoke.c' || file === 'test/app-softpc/machine/sound_smoke.c');
+            (file === 'test/app-softpc/fixture_pcm.c' || /^test\/app-softpc\/compat\/(sb_pcm|audio_first_delivery)_smoke\.c$/.test(file) || file === 'test/app-softpc/machine/sound_smoke.c');
     if (test && (target === compat + 'dib_surface_interface.h' || target === compat + 'console_interface.h'))
         return /^test\/app-softpc\/compat\/win32\/(dib_probe|text_console_compat_smoke)\.c$/.test(file) ||
             (file === 'test/app-softpc/softpc.new/video_probe.c' && target === compat + 'dib_surface_interface.h');
@@ -146,10 +149,14 @@ function allowed(file, token, target) {
     }
 }
 
-// XP bindings, system callbacks and test doubles have fixed external spellings.
+// Only XP, OS and provider-declared test callbacks need external spellings.
 const appBindings = new Map(readFileSync(new URL('./app_bindings.txt', import.meta.url), 'utf8')
     .trim().split(/\r?\n/).map(line => {
         const [file, kind, ...names] = line.split(' ');
+        if (file.startsWith('test/') && names.some(name =>
+            /^(?:__wrap_)?(?:lib|kvm|emulator|exe_nxvm|x86_debug|ibmpc_product)_/.test(name) &&
+            !/^lib_audio_pcm_test_probe_(samples|gain_rate|rate|wait_ms)$/.test(name)))
+            throw Error('Public API cannot be implemented by an App test: ' + file);
         return [file + ' ' + kind, new Set(names)];
     }));
 
@@ -157,7 +164,8 @@ function checkRepositoryNames(files, migrated) {
     const appFiles = new Map(), shared = new Map();
     for (const [file, entry] of files) {
         if (/^(src|test)\/(integration\/)?app-softpc\/(?!softpc\.new\/).+\.[ch]$/.test(file))
-            appFiles.set(file, { code: entry.code.replace(/__attribute__\s*\(\([^)]*\)\)/g, '').replace(/\bIFN\d+\s*\(/g, '(') });
+            appFiles.set(file, { code: entry.code.replace(/__typeof__\s*\(\s*&\w+\s*\)/g, 'type')
+                .replace(/__asm__\s*\(\s*\)/g, '').replace(/__attribute__\s*\(\([^)]*\)\)/g, '').replace(/\bIFN\d+\s*\(/g, '(') });
         if (!migrated && /^(src|test)\/(lib|kvm|emulator|x86-debug|ibmpc-product)\/.+\.[ch]$/.test(file))
             shared.set(file, entry);
     }
@@ -304,7 +312,7 @@ export function checkBoundary({ root, key, files, commands }, release = true, mi
             const host = /^(src|test)\/exe-nxvm\//.test(file);
             if (!host && target.startsWith('src/exe-nxvm/')) {
                 const abi = /^src\/exe-nxvm\/nxvm_(backend|storage)_interface\.h$/.test(target);
-                const bridge = file === 'test/integration/app-softpc/presentation_shutdown_smoke.c' &&
+                const bridge = file === 'test/integration/app-softpc/win32/presentation_shutdown_smoke.c' &&
                     target === 'src/exe-nxvm/product_interface.h';
                 if (!bridge && !(abi && ['app-softpc/product', 'integration/exe-nxvm'].includes(owner(file)))) fail(token);
                 continue;

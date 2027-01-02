@@ -345,7 +345,6 @@ add_custom_target(app-softpc-package ALL
 
 enable_testing()
 add_executable(app-softpc-test-config-smoke test/app-softpc/product/config_smoke.c
-    test/app-softpc/fixture_vm.c
     $<TARGET_OBJECTS:app-softpc-product-config> $<TARGET_OBJECTS:app-softpc-product-composed-machine>)
 add_executable(app-softpc-test-extensions-smoke test/app-softpc/product/extensions_smoke.c test/emulator/machine/input_probe.c)
 target_include_directories(app-softpc-test-extensions-smoke PRIVATE src)
@@ -354,7 +353,7 @@ lib_storage_test_file_probe(app-softpc-test-extensions-smoke)
 add_test(NAME "app-softpc/product/extensions_smoke" COMMAND app-softpc-test-extensions-smoke)
 set_tests_properties("app-softpc/product/extensions_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 target_include_directories(app-softpc-test-config-smoke PRIVATE src)
-target_link_libraries(app-softpc-test-config-smoke PRIVATE lib-types lib-base lib-storage)
+target_link_libraries(app-softpc-test-config-smoke PRIVATE app-softpc-machine lib-types lib-base lib-storage)
 add_test(NAME "app-softpc/product/config_smoke" COMMAND app-softpc-test-config-smoke)
 set_tests_properties("app-softpc/product/config_smoke" PROPERTIES LABELS "unit")
 # A case keeps its own translation unit and CTest process. Share only the link.
@@ -588,7 +587,11 @@ foreach(target IN ITEMS app-softpc-test-bios-access-smoke app-softpc-test-bios-a
     target_sources(${target} PRIVATE $<TARGET_OBJECTS:app-softpc-test-mirror-driver>)
 endforeach()
 add_executable(app-softpc-test-device-contract-smoke
-    test/app-softpc/machine/device_contract_smoke.c)
+    test/app-softpc/machine/device_contract_smoke.c test/app-softpc/compat/sb_probe.c)
+foreach(port IN ITEMS midi_report_oversize midi_open midi_close midi_reset midi_status midi_gain midi_write
+        pcm_open pcm_close pcm_clear pcm_set_active pcm_set_gain pcm_progress pcm_write)
+    target_link_options(app-softpc-test-device-contract-smoke PRIVATE "-Wl,--wrap=softpc_sb_${port}")
+endforeach()
 target_link_libraries(app-softpc-test-device-contract-smoke PRIVATE app-softpc-machine)
 target_include_directories(app-softpc-test-device-contract-smoke PRIVATE
     src/app-softpc/softpc.new/host/inc
@@ -814,9 +817,9 @@ add_test(NAME "app-softpc/compat/audio_first_delivery_smoke" COMMAND app-softpc-
 set_tests_properties("app-softpc/compat/audio_first_delivery_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS app-softpc-test-audio-first-delivery-smoke)
 add_executable(app-softpc-test-sb-pcm-smoke test/app-softpc/compat/sb_pcm_smoke.c
-    src/app-softpc/compat/sb_pcm.c)
+    test/lib/audio/pcm/probe.c)
 target_include_directories(app-softpc-test-sb-pcm-smoke PRIVATE src src/app-softpc)
-target_link_libraries(app-softpc-test-sb-pcm-smoke PRIVATE lib-types)
+target_link_libraries(app-softpc-test-sb-pcm-smoke PRIVATE lib-audio-pcm lib-base-core lib-types)
 add_test(NAME "app-softpc/compat/sb_pcm_smoke" COMMAND app-softpc-test-sb-pcm-smoke)
 set_tests_properties("app-softpc/compat/sb_pcm_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS app-softpc-test-sb-pcm-smoke)
@@ -847,9 +850,14 @@ add_test(NAME "app-softpc/softpc.new/host/src/sb_midi_smoke" COMMAND app-softpc-
 set_tests_properties("app-softpc/softpc.new/host/src/sb_midi_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS app-softpc-test-sb-midi-smoke)
 add_executable(app-softpc-test-sb-midi-output-smoke
-    test/app-softpc/compat/sb_midi_smoke.c $<TARGET_OBJECTS:app-softpc-test-compat-midi>)
+    test/app-softpc/compat/win32/sb_midi_smoke.c $<TARGET_OBJECTS:app-softpc-test-compat-midi>)
 target_include_directories(app-softpc-test-sb-midi-output-smoke PRIVATE src src/app-softpc)
-target_link_libraries(app-softpc-test-sb-midi-output-smoke PRIVATE lib-types)
+target_link_libraries(app-softpc-test-sb-midi-output-smoke PRIVATE app-softpc-machine lib-audio-midi)
+foreach(api IN ITEMS midiOutOpen@20 midiOutClose@4 midiOutReset@4 midiOutShortMsg@8
+        midiOutLongMsg@12 midiOutPrepareHeader@12 midiOutUnprepareHeader@12 midiOutGetVolume@8
+        midiOutSetVolume@8 SetEvent@4 WaitForMultipleObjects@16)
+    target_link_options(app-softpc-test-sb-midi-output-smoke PRIVATE "-Wl,--wrap=_imp__${api}")
+endforeach()
 add_test(NAME "app-softpc/compat/sb_midi_smoke" COMMAND app-softpc-test-sb-midi-output-smoke)
 set_tests_properties("app-softpc/compat/sb_midi_smoke" PROPERTIES LABELS "unit" TIMEOUT 15)
 list(APPEND SOFTPC_TEST_TARGETS app-softpc-test-sb-midi-output-smoke)
@@ -881,9 +889,12 @@ endforeach()
 target_link_libraries(app-softpc-test-platform-failure-smoke PRIVATE app-softpc-machine)
 target_link_libraries(app-softpc-test-gfi-image-failure-smoke PRIVATE app-softpc-machine)
 target_link_libraries(app-softpc-test-hdd-media-failure-smoke PRIVATE lib-storage)
+target_link_options(app-softpc-test-hdd-media-failure-smoke PRIVATE -Wl,--wrap=fclose)
+target_link_options(app-softpc-test-gfi-image-failure-smoke PRIVATE -Wl,--wrap=fclose)
+target_link_options(app-softpc-test-media-snapshot-smoke PRIVATE -Wl,--wrap=fread)
 target_sources(app-softpc-test-audio-failure-smoke PRIVATE
     "$<FILTER:$<TARGET_OBJECTS:app-softpc-devices>,INCLUDE,/nt_sound[.]c[.]>")
-target_link_libraries(app-softpc-test-audio-failure-smoke PRIVATE lib-base-core)
+target_link_libraries(app-softpc-test-audio-failure-smoke PRIVATE lib-base-core lib-audio-pcm)
 target_sources(app-softpc-test-platform-failure-smoke PRIVATE test/app-softpc/compat/win32/platform_failure_smoke.c)
 get_target_property(shutdown_test_links app-softpc-product LINK_LIBRARIES)
 add_executable(app-softpc-test-platform-failure-spc386-smoke
@@ -900,12 +911,21 @@ add_test(NAME "app-softpc/machine/platform_failure_smoke_spc386"
     COMMAND app-softpc-test-platform-failure-spc386-smoke)
 set_tests_properties("app-softpc/machine/platform_failure_smoke_spc386"
     PROPERTIES LABELS "unit" TIMEOUT 15)
-foreach(target IN ITEMS app-softpc-test-platform-failure-smoke app-softpc-test-platform-failure-spc386-smoke)
+set_target_properties(app-softpc-test-snapshot-boundary-smoke PROPERTIES C_STANDARD 90 C_EXTENSIONS ON)
+target_sources(app-softpc-test-snapshot-boundary-smoke PRIVATE test/app-softpc/compat/win32/platform_failure_smoke.c)
+target_link_libraries(app-softpc-test-snapshot-boundary-smoke PRIVATE app-softpc-machine)
+target_include_directories(app-softpc-test-snapshot-boundary-smoke PRIVATE $<TARGET_PROPERTY:app-softpc-compat,INCLUDE_DIRECTORIES>)
+target_compile_definitions(app-softpc-test-snapshot-boundary-smoke PRIVATE $<TARGET_PROPERTY:app-softpc-compat,COMPILE_DEFINITIONS>)
+foreach(target IN ITEMS app-softpc-test-platform-failure-smoke app-softpc-test-platform-failure-spc386-smoke
+        app-softpc-test-snapshot-boundary-smoke)
+    target_link_options(${target} PRIVATE -Wl,--wrap=_imp__QueryPerformanceCounter@4 -Wl,--wrap=_imp__QueryPerformanceFrequency@4)
     target_link_options(${target} PRIVATE -Wl,--wrap=setup_global_data_ptr -Wl,--wrap=app_softpc_compat_standalone_dib_init)
 endforeach()
 list(APPEND SOFTPC_TEST_TARGETS app-softpc-test-platform-failure-spc386-smoke)
 add_executable(integration-app-softpc-test-presentation-shutdown-smoke
-    test/integration/app-softpc/presentation_shutdown_smoke.c)
+    test/integration/app-softpc/win32/presentation_shutdown_smoke.c)
+target_link_options(integration-app-softpc-test-presentation-shutdown-smoke PRIVATE
+    -Wl,--wrap=_imp__ReadConsoleW@20 -Wl,--wrap=_imp__CloseHandle@4)
 target_include_directories(integration-app-softpc-test-presentation-shutdown-smoke PRIVATE src src/app-softpc
     src/app-softpc/compat src/app-softpc/product)
 get_target_property(shutdown_test_sources app-softpc-product SOURCES)
@@ -970,13 +990,13 @@ target_include_directories(app-softpc-test-compat-midi PRIVATE src src/app-softp
 foreach(kind IN ITEMS pcm midi dsp-midi compat-midi)
     target_link_libraries(app-softpc-test-${kind} PRIVATE lib-types)
 endforeach()
-foreach(target IN ITEMS app-softpc-test-machine-tests integration-app-softpc-test-runtime-tests ${cpu_tests}
+foreach(target IN ITEMS app-softpc-test-config-smoke app-softpc-test-audio-failure-smoke app-softpc-test-machine-tests integration-app-softpc-test-runtime-tests ${cpu_tests}
     app-softpc-test-tss-debug-smoke
     app-softpc-test-bios-access-smoke app-softpc-test-cpu-profile-smoke
     app-softpc-test-sb-fm-smoke
     app-softpc-test-vga-frame-smoke app-softpc-test-chain2-rule-smoke app-softpc-test-text-console-compat-smoke
     app-softpc-test-quick-time-smoke
-    app-softpc-test-platform-failure-smoke app-softpc-test-platform-failure-spc386-smoke integration-app-softpc-test-snapshot-transaction-smoke
+    app-softpc-test-snapshot-boundary-smoke app-softpc-test-platform-failure-smoke app-softpc-test-platform-failure-spc386-smoke integration-app-softpc-test-snapshot-transaction-smoke
     integration-app-softpc-test-command-provider-smoke
     integration-app-softpc-test-presentation-shutdown-smoke)
     target_sources(${target} PRIVATE $<TARGET_OBJECTS:app-softpc-test-pcm>

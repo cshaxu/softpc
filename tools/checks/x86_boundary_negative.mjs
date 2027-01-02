@@ -115,6 +115,10 @@ const char *app_softpc_machine_s = "\"/* // #include <compat/device.h>";
     write('src/app-softpc/product/probe.c',
         'const char *app_softpc_product_msg = "fopen( lib_console_broker_destroy( vm_driver_destroy(";');
     check();
+    reject('test/app-softpc/compat/audio_failure_smoke.c', '#define lib_base_sync_wait_any fake', /Symbol ownership/);
+    reject('test/app-softpc/machine/device_contract_smoke.c', 'int lib_audio_pcm_stream_create(void) { return 0; }', /Symbol ownership/);
+    reject('test/integration/app-softpc/win32/presentation_shutdown_smoke.c',
+        'void __wrap_emulator_session_presentation_destroy(void) {}', /Symbol ownership/);
     reject('test/app-softpc/product/config_smoke.c', '#include <lib/ini/ini_interface.h>', /ini_interface/);
     reject('src/app-softpc/product/probe.c', '#include <emulator/session/unlisted_interface.h>');
     reject('src/app-softpc/product/probe.c', '#include <lib/storage/win32/file_interface.h>');

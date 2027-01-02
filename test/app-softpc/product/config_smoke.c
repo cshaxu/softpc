@@ -44,8 +44,12 @@ int main(void)
         assert(app_softpc_product_test_apply(&config, sb, 3) && config.sb_resources == 2 * i);
     }
     emulator_product_machine machine = { .machine = &config };
-    assert(app_softpc_product_compose_machine(&config, &machine) == LIB_STATUS_IO_ERROR);
-    assert(machine.machine == NULL);
+    assert(app_softpc_product_compose_machine(&config, &machine) == LIB_STATUS_OK);
+    assert(machine.machine && machine.driver.context == machine.machine);
+    emulator_product_machine rejected = machine;
+    assert(app_softpc_product_compose_machine(&config, &rejected) == LIB_STATUS_INVALID_STATE);
+    assert(!rejected.machine && !rejected.driver.context && !rejected.destroy);
+    assert(machine.destroy(machine.machine) == LIB_STATUS_OK);
     const nxvm_backend_pair reset[] = {
         {"softpc", "sb_port", "220"}, {"softpc", "sb_irq", "5"}, {"softpc", "sb_dma", "1"}
     };
@@ -117,8 +121,13 @@ int main(void)
     assert(lib_text_compare(config.hard_disk_path, "C:/test\\disk/b.img") == 0);
     assert(lib_text_compare(config.serial_output_path, "C:/test\\disk/c.log") == 0);
     assert(lib_text_compare(config.printer_output_path, "C:/test\\disk/d.log") == 0);
-    machine.driver.context = &config;
-    assert(app_softpc_product_compose_machine(&config, &machine) == LIB_STATUS_NO_MEMORY);
-    assert(machine.driver.context == NULL);
+    assert(config.memory_bytes == 64u * 1024u * 1024u);
+    assert(config.hard_disk_mode == LIB_STORAGE_MEDIUM_READONLY);
+    assert(config.floppy_mode == LIB_STORAGE_MEDIUM_OVERLAY);
+    assert(app_softpc_product_compose_machine(&config, &machine) == LIB_STATUS_OK);
+    assert(machine.destroy(machine.machine) == LIB_STATUS_OK);
+    config.memory_bytes = 1u;
+    assert(app_softpc_product_compose_machine(&config, &machine) == LIB_STATUS_INVALID_ARGUMENT);
+    assert(!machine.driver.context && !machine.machine);
     return 0;
 }

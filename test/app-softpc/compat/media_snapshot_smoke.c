@@ -2,32 +2,20 @@
 #include "lib/types/text_interface.h"
 #include "lib/storage/medium_interface.h"
 
-static unsigned app_softpc_compat_test_digest_count;
-static lib_status app_softpc_compat_test_counted_digest(const lib_storage_medium *medium,
-    lib_storage_changed_page visit, void *context, lib_u8 out_digest[LIB_BASE_SHA256_BYTES])
-{
-    ++app_softpc_compat_test_digest_count;
-    return lib_storage_medium_base_sha256(medium, visit, context, out_digest);
-}
-
-static int app_softpc_compat_test_allocations_before_failure = -1;
-static void *app_softpc_compat_test_allocate_zero(lib_size count, lib_size bytes)
-{
-    if (app_softpc_compat_test_allocations_before_failure == 0) {
-        app_softpc_compat_test_allocations_before_failure = -1;
-        return NULL;
-    }
-    if (app_softpc_compat_test_allocations_before_failure > 0) --app_softpc_compat_test_allocations_before_failure;
-    return lib_allocate_zero(count, bytes);
-}
-#define lib_storage_medium_base_sha256 app_softpc_compat_test_counted_digest
-#define lib_allocate_zero app_softpc_compat_test_allocate_zero
+#include "../../lib/types/allocation_interface.h"
 /* Test the private archive and real Storage without a CPU or media emulator. */
 #include "compat/media_snapshot.c"
-#undef lib_allocate_zero
-#undef lib_storage_medium_base_sha256
 #include <assert.h>
 #include <stdio.h>
+
+static lib_size app_softpc_compat_test_read_bytes_total;
+lib_size __real_fread(void *buffer, lib_size size, lib_size count, FILE *file);
+lib_size __wrap_fread(void *buffer, lib_size size, lib_size count, FILE *file)
+{
+    lib_size result = __real_fread(buffer, size, count, file);
+    app_softpc_compat_test_read_bytes_total += size * result;
+    return result;
+}
 
 static app_softpc_compat_media_view app_softpc_compat_test_views[4];
 static char app_softpc_compat_test_view_paths[4][APP_SOFTPC_COMPAT_MEDIA_ARCHIVE_PATH_MAX];
@@ -140,9 +128,9 @@ static void app_softpc_compat_test_check_base_tail(const char *path)
         assert(page->offset == 65536 && page->count == 512 && page->bytes[0] == 0xff);
         assert(page->next == NULL);
         app_softpc_compat_media_archive *previous = archive;
-        app_softpc_compat_test_allocations_before_failure = 2; /* Archive plus first changed page. */
+        lib_types_test_memory.fail_at = lib_types_test_memory.attempts + 3u; /* Archive plus first changed page. */
         assert(app_softpc_compat_media_archive_capture(&archive) == LIB_STATUS_NO_MEMORY);
-        app_softpc_compat_test_allocations_before_failure = -1;
+        lib_types_test_memory.fail_at = 0;
         assert(archive == previous);
         app_softpc_compat_media_archive_dispose(&archive);
         assert(lib_storage_medium_destroy(&app_softpc_compat_test_views[0].medium) == LIB_STATUS_OK);
@@ -171,11 +159,11 @@ static void app_softpc_compat_test_check_mode_pairs(const char *path, const char
             app_softpc_compat_test_attach(2,second_path,(lib_storage_medium_mode)live_mode);
             lib_memory_set(app_softpc_compat_test_detach_count,0,sizeof(app_softpc_compat_test_detach_count));
             lib_memory_set(app_softpc_compat_test_install_count,0,sizeof(app_softpc_compat_test_install_count));
-            app_softpc_compat_test_digest_count = 0;
+            app_softpc_compat_test_read_bytes_total = 0;
             assert(app_softpc_compat_media_archive_prepare(saved)==LIB_STATUS_OK);
             assert(app_softpc_compat_test_detach_count[0]==0 && app_softpc_compat_test_detach_count[2]==0);
             assert(app_softpc_compat_media_archive_restore(saved)==LIB_STATUS_OK);
-            assert(app_softpc_compat_test_digest_count == ((saved_mode == LIB_STORAGE_MEDIUM_DIRECT ||
+            assert(app_softpc_compat_test_read_bytes_total == 8704u * ((saved_mode == LIB_STORAGE_MEDIUM_DIRECT ||
                 live_mode == LIB_STORAGE_MEDIUM_DIRECT) ? 4u : 2u));
             assert(app_softpc_compat_media_archive_restore(saved)==LIB_STATUS_INVALID_STATE);
             for (slot=0;slot<4;slot+=2) {

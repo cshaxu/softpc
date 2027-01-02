@@ -2,7 +2,7 @@
 
 ## Current Work
 
-T107 remains open. S58 P1 through P9 await owner review. Production stayed frozen. Public tests frozen again after qualification. See [scope and limitations](../proposals/package-gates.md).
+T107 remains open. S58 P10 awaits owner review. Production and public packages remained frozen. See [scope and limitations](../proposals/package-gates.md).
 
 ## M9 T107 S58 Packet
 
@@ -21,9 +21,13 @@ T107 remains open. S58 P1 through P9 await owner review. Production stayed froze
 | Asset Needs | Preserve INIs and media. Session owns build/s58 and delivery run children, logs and exit files, 480 seconds per job, 120 seconds idle, 4 GiB scratch. |
 | Reporting Requirements | Commit, scope, coverage, timings and quality review. |
 | Stop Conditions | Investigate failed gates, foreign edits or required behavior changes. |
-| Exit Criteria | Seven original deliveries plus P8 and P9, full regression, clean up, refreeze for acceptance. |
+| Exit Criteria | Seven original deliveries plus P8 through P10, full regression, clean up, refreeze for acceptance. |
 | Original Owner Request | 由内向外确保组件复用内层测试基础并检查自身合规，每个 P 跑小全套，最后跑大全套。 |
 | Similar-Issue Sweep | Compare standalone and embedded registration, source and build naming, frontend ownership and App checks across all seven owners. |
+
+## P10 App test ownership
+
+Owner authorized App test cleanup after P9. Freeze all twelve shared trees and production at 2ed0fa96. Use real lower components, retain provider isolation and independent App failure checks. Qualify with four slots on an isolated desktop. Measure small, full and warm test time separately.
 
 Owner accepted and closed [S57](../history/M9-T107-S57-window-first-paint.md) at 451bfeca. Shared packages remain frozen.
 

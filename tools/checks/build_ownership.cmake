@@ -41,13 +41,11 @@ function(softpc_check_test_input target path)
     if(NOT path MATCHES "/(win32|linux)/" AND path MATCHES "^test/(integration/)?app-softpc/(.*/)?([a-z0-9_]+_smoke)[.]c$")
         string(REPLACE "/" "-" prefix "${CMAKE_MATCH_1}")
         string(REPLACE "_" "-" driver "${CMAKE_MATCH_3}")
-        if(path STREQUAL "test/app-softpc/compat/sb_midi_smoke.c")
-            set(driver sb-midi-output-smoke)
-        endif()
         if(profile STREQUAL "${prefix}app-softpc-test-${driver}")
             return()
         endif()
     endif()
+    set(allowed_app-softpc-test-device-contract-smoke test/app-softpc/compat/sb_probe.c)
     set(allowed_app-softpc-test-parallel-failure-smoke test/lib/storage/writer.c)
     set(allowed_app-softpc-test-extensions-smoke test/lib/storage/win32/file_probe.c test/emulator/machine/input_probe.c)
     set(machine_drivers
@@ -59,10 +57,12 @@ function(softpc_check_test_input target path)
     set(allowed_app-softpc-test-machine-tests ${machine_drivers}
         test/lib/storage/win32/file_probe.c test/app-softpc/compat/ccpu/observer_probe.c)
     set(allowed_app-softpc-test-sound-smoke test/lib/audio/pcm/probe.c)
+    set(allowed_app-softpc-test-sb-pcm-smoke test/lib/audio/pcm/probe.c)
     set(allowed_app-softpc-test-audio-first-delivery-smoke test/lib/audio/pcm/probe.c)
     set(allowed_app-softpc-test-keycode-smoke test/app-softpc/softpc.new/host/src/win32/keycode_smoke.c)
     set(allowed_app-softpc-test-sound-state-smoke test/app-softpc/softpc.new/host/src/win32/sound_state_smoke.c)
     set(allowed_app-softpc-test-text-console-compat-smoke test/app-softpc/compat/win32/text_console_compat_smoke.c)
+    set(allowed_app-softpc-test-snapshot-boundary-smoke test/app-softpc/compat/win32/platform_failure_smoke.c)
     set(allowed_app-softpc-test-platform-failure-smoke test/app-softpc/compat/win32/platform_failure_smoke.c)
     set(allowed_app-softpc-test-vga-frame-smoke test/app-softpc/compat/win32/dib_probe.c test/app-softpc/softpc.new/video_probe.c)
     set(allowed_integration-app-softpc-test-runtime-tests test/integration/app-softpc/win32/process.c)
@@ -72,13 +72,14 @@ function(softpc_check_test_input target path)
     set(allowed_integration-app-softpc-test-kvm-window-modal-smoke test/lib/window/win32/desktop.c)
     set(allowed_integration-app-softpc-test-kvm-window-retirement-smoke
         test/lib/window/win32/retirement.c test/kvm/window/retirement.c)
+    set(allowed_integration-app-softpc-test-presentation-shutdown-smoke test/integration/app-softpc/win32/presentation_shutdown_smoke.c)
     set(allowed_integration-app-softpc-test-package-smoke test/integration/app-softpc/win32/package_smoke.c)
     set(allowed_integration-app-softpc-test-sb-midi-native-smoke test/integration/app-softpc/win32/sb_midi_native_smoke.c)
+    set(allowed_app-softpc-test-sb-midi-output-smoke test/app-softpc/compat/win32/sb_midi_smoke.c)
     set(allowed_app-softpc-test-pcm test/app-softpc/fixture_pcm.c test/lib/audio/pcm/probe.c)
     set(allowed_app-softpc-test-midi test/lib/audio/midi/sink.c)
     set(allowed_app-softpc-test-mirror-driver test/app-softpc/machine/mirror_driver.c)
     set(allowed_app-softpc-test-machine test/integration/app-softpc/machine_fixture.c)
-    set(allowed_app-softpc-test-config-smoke test/app-softpc/fixture_vm.c)
     if(profile MATCHES "^app-softpc-test-(vga-frame|platform-failure)-smoke$")
         set(target "${profile}")
     endif()
@@ -234,7 +235,7 @@ elseif(CMAKE_SCRIPT_MODE_FILE)
         "integration-app-softpc-test-snapshot-transaction-smoke|test/integration/app-softpc/snapshot_transaction_smoke.c|0"
         "app-softpc-test-config-smoke|test/app-softpc/machine/vga_frame_smoke.c|1"
         "app-softpc-test-config-smoke|test/integration/app-softpc/config_smoke.c|1"
-        "interface|test/app-softpc/fixture_vm.c|1"
+        "interface|test/app-softpc/fixture_pcm.c|1"
         "app-softpc-test-machine-spc386-tests|test/lib/storage/win32/file_probe.c|1"
         "app-softpc-product|src/app-softpc/machine/driver.c|1" "probe|src/app-softpc/machine/debug.c|1"
         "app-softpc-test-runtime-smoke|src/emulator/session/event_queue.c|1"

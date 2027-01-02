@@ -10,4 +10,9 @@ void app_softpc_compat_test_probe_shutdown(void);
 void app_softpc_compat_test_probe_sound_start(app_softpc_compat_test_platform_action reject_reset, void *context);
 void app_softpc_compat_test_probe_sound_stop(app_softpc_compat_test_platform_action reject_run, void *context);
 
+void app_softpc_compat_test_snapshot_time(unsigned now, unsigned rate, int fail, int reject_stop);
+void app_softpc_compat_test_snapshot_timer(int running);
+unsigned app_softpc_compat_test_snapshot_starts(void);
+unsigned app_softpc_compat_test_snapshot_stops(void);
+
 #endif

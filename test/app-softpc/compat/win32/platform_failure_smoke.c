@@ -10,14 +10,26 @@
 static int app_softpc_compat_win32_test_controlled_clock, app_softpc_compat_win32_test_fail_counter;
 static lib_u64 app_softpc_compat_win32_test_clock_microseconds;
 static unsigned app_softpc_compat_win32_test_heartbeat_calls;
-static lib_status app_softpc_compat_win32_test_read_counter(lib_u64 *counter, lib_u64 *frequency)
+static lib_u64 app_softpc_compat_win32_test_frequency = 1000000u;
+extern __typeof__(&QueryPerformanceCounter) app_softpc_compat_win32_test_native_counter __asm__("___real__imp__QueryPerformanceCounter@4");
+extern __typeof__(&QueryPerformanceFrequency) app_softpc_compat_win32_test_native_rate __asm__("___real__imp__QueryPerformanceFrequency@4");
+static BOOL WINAPI app_softpc_compat_win32_test_counter(LARGE_INTEGER *value)
 {
-    if (app_softpc_compat_win32_test_fail_counter) return LIB_STATUS_IO_ERROR;
-    if (!app_softpc_compat_win32_test_controlled_clock) return lib_base_clock_monotonic_counter(counter, frequency);
-    *counter = app_softpc_compat_win32_test_clock_microseconds;
-    *frequency = 1000000u;
-    return LIB_STATUS_OK;
+    if (!app_softpc_compat_win32_test_controlled_clock) return app_softpc_compat_win32_test_native_counter(value);
+    value->QuadPart = app_softpc_compat_win32_test_clock_microseconds;
+    return !app_softpc_compat_win32_test_fail_counter;
 }
+
+static BOOL WINAPI app_softpc_compat_win32_test_rate(LARGE_INTEGER *value)
+{
+    if (!app_softpc_compat_win32_test_controlled_clock) return app_softpc_compat_win32_test_native_rate(value);
+    value->QuadPart = app_softpc_compat_win32_test_frequency;
+    return TRUE;
+}
+
+/* Only these executables control the native imports used by the real Base clock. */
+__typeof__(&QueryPerformanceCounter) app_softpc_compat_win32_test_counter_import __asm__("___wrap__imp__QueryPerformanceCounter@4") = app_softpc_compat_win32_test_counter;
+__typeof__(&QueryPerformanceFrequency) app_softpc_compat_win32_test_rate_import __asm__("___wrap__imp__QueryPerformanceFrequency@4") = app_softpc_compat_win32_test_rate;
 static void app_softpc_compat_win32_test_counted_time_strobe(void);
 
 static int app_softpc_compat_win32_test_fail_event, app_softpc_compat_win32_test_fail_timer, app_softpc_compat_win32_test_fail_wait, app_softpc_compat_win32_test_fake_timer, app_softpc_compat_win32_test_fail_delete;
@@ -107,7 +119,6 @@ static void app_softpc_compat_win32_test_counted_rebaseline(void) { ++app_softpc
 static void app_softpc_compat_win32_test_counted_calibration(void) { ++app_softpc_compat_win32_test_calibrations; quick_tick_recalibrate(); }
 #define quick_tick_rebaseline app_softpc_compat_win32_test_counted_rebaseline
 #define quick_tick_recalibrate app_softpc_compat_win32_test_counted_calibration
-#define lib_base_clock_monotonic_counter app_softpc_compat_win32_test_read_counter
 #define time_strobe app_softpc_compat_win32_test_counted_time_strobe
 #define CreateEventA app_softpc_compat_win32_test_create_event
 #define CreateTimerQueueTimer app_softpc_compat_win32_test_create_timer
@@ -121,7 +132,6 @@ static void app_softpc_compat_win32_test_counted_calibration(void) { ++app_softp
 #include "compat/platform.c"
 #undef quick_tick_rebaseline
 #undef quick_tick_recalibrate
-#undef lib_base_clock_monotonic_counter
 #undef time_strobe
 #undef SbSetRunning
 #undef time
@@ -154,6 +164,26 @@ static void app_softpc_compat_win32_test_set_sound_running(int running)
     SbSetRunning(running);
 }
 
+void app_softpc_compat_test_snapshot_time(unsigned now, unsigned rate, int fail, int reject_stop)
+{
+    app_softpc_compat_win32_test_controlled_clock = 1;
+    app_softpc_compat_win32_test_clock_microseconds = now;
+    app_softpc_compat_win32_test_frequency = rate;
+    app_softpc_compat_win32_test_fail_counter = fail;
+    app_softpc_compat_win32_test_fail_delete = reject_stop;
+}
+
+unsigned app_softpc_compat_test_snapshot_stops(void) { return app_softpc_compat_win32_test_sound_stops; }
+unsigned app_softpc_compat_test_snapshot_starts(void) { return app_softpc_compat_win32_test_timer_calls; }
+
+void app_softpc_compat_test_snapshot_timer(int running)
+{
+    if (running) {
+        app_softpc_compat_win32_test_fake_timer = 1;
+        host_timer_init();
+        assert(app_softpc_compat_clock_timer);
+    } else host_timer_shutdown();
+}
 static void app_softpc_compat_win32_test_fail_clock_in_executor(void *context, unsigned long depth,
     const softpc_ccpu_entry *entry)
 {

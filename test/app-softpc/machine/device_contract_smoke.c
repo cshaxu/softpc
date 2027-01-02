@@ -1,8 +1,7 @@
 #include "lib/types/memory_interface.h"
 #include "lib/types/text_interface.h"
-#include "compat/sb_pcm_interface.h"
+#include "../compat/sb_probe_interface.h"
 #include "compat/sb_resources_interface.h"
-#include "compat/sb_midi_interface.h"
 #include "compat/platform_interface.h"
 #include "compat/ccpu/abi_interface.h"
 #include "compat/devices/archive_interface.h"
@@ -349,122 +348,7 @@ extern IU32 SBBlockSize;
 extern IBOOL bExitAuto, bDspPaused;
 extern IBOOL bDspActive, SbAnswerDMAPosition, bWriteBurstStarted;
 extern IU32 PreviousWaveOutPos, DspNumberDmaQueries, DspVirtualInc;
-static lib_u8 app_softpc_machine_test_sb_pcm_bytes[65536];
-static lib_u32 app_softpc_machine_test_sb_pcm_count, app_softpc_machine_test_sb_pcm_budget;
-static lib_status app_softpc_machine_test_sb_pcm_status = LIB_STATUS_OK;
-static lib_u64 app_softpc_machine_test_sb_pcm_epoch = 1, app_softpc_machine_test_sb_pcm_consumed, app_softpc_machine_test_sb_pcm_prior;
-static lib_status app_softpc_machine_test_sb_progress_status = LIB_STATUS_OK;
-static lib_u32 app_softpc_machine_test_sb_output_rate, app_softpc_machine_test_sb_gain_calls, app_softpc_machine_test_sb_open_calls;
-static lib_u16 app_softpc_machine_test_sb_output_gain;
-static lib_status app_softpc_machine_test_sb_gain_status = LIB_STATUS_OK;
-static lib_status app_softpc_machine_test_sb_open_status = LIB_STATUS_OK, app_softpc_machine_test_sb_close_status = LIB_STATUS_OK;
-static lib_status app_softpc_machine_test_sb_active_status = LIB_STATUS_OK;
-static lib_bool app_softpc_machine_test_sb_output_active = LIB_TRUE;
-static lib_bool app_softpc_machine_test_sb_midi_opened;
-static lib_status app_softpc_machine_test_sb_midi_open_status;
-static unsigned app_softpc_machine_test_sb_close_calls;
-static lib_status app_softpc_machine_test_sb_midi_cancel_failure;
-static lib_status app_softpc_machine_test_sb_midi_write_status;
-static lib_u32 app_softpc_machine_test_sb_midi_writes;
-static lib_u32 app_softpc_machine_test_sb_midi_resets;
-static lib_u32 app_softpc_machine_test_sb_midi_oversize_reports;
-void softpc_sb_midi_report_oversize(void) { ++app_softpc_machine_test_sb_midi_oversize_reports; }
-static lib_u8 app_softpc_machine_test_sb_midi_message[4096];
-static lib_u32 app_softpc_machine_test_sb_midi_length;
-static lib_u16 app_softpc_machine_test_sb_midi_gain;
-static lib_u32 app_softpc_machine_test_sb_midi_gain_calls;
-lib_status app_softpc_compat_sb_midi_prepare(void) { return LIB_STATUS_OK; }
-lib_status softpc_sb_midi_open(lib_u16 gain)
-{
-    app_softpc_machine_test_sb_midi_gain = gain; assert(!app_softpc_machine_test_sb_midi_opened);
-    if (app_softpc_machine_test_sb_midi_open_status == LIB_STATUS_OK) app_softpc_machine_test_sb_midi_opened = LIB_TRUE;
-    return app_softpc_machine_test_sb_midi_open_status;
-}
-lib_status softpc_sb_midi_close(void) { app_softpc_machine_test_sb_midi_opened = LIB_FALSE; return LIB_STATUS_OK; }
-lib_status app_softpc_compat_sb_midi_dispose(void) { return softpc_sb_midi_close(); }
-lib_status softpc_sb_midi_reset(void) { ++app_softpc_machine_test_sb_midi_resets; return LIB_STATUS_OK; }
-lib_status app_softpc_compat_sb_midi_cancel(void) { return LIB_STATUS_OK; }
-lib_status softpc_sb_midi_status(void) { return app_softpc_machine_test_sb_midi_cancel_failure; }
-lib_status softpc_sb_midi_gain(lib_u16 gain)
-{
-    assert(app_softpc_machine_test_sb_midi_opened);
-    ++app_softpc_machine_test_sb_midi_gain_calls;
-    app_softpc_machine_test_sb_midi_gain = gain;
-    return LIB_STATUS_OK;
-}
-lib_status softpc_sb_midi_write(const lib_u8 *bytes, lib_u32 count)
-{
-    assert(app_softpc_machine_test_sb_midi_opened && count <= sizeof(app_softpc_machine_test_sb_midi_message));
-    if (app_softpc_machine_test_sb_midi_write_status != LIB_STATUS_OK) return app_softpc_machine_test_sb_midi_write_status;
-    lib_memory_copy(app_softpc_machine_test_sb_midi_message, bytes, count);
-    app_softpc_machine_test_sb_midi_length = count; ++app_softpc_machine_test_sb_midi_writes;
-    return LIB_STATUS_OK;
-}
-lib_status softpc_sb_pcm_open(lib_u32 rate, lib_u16 gain)
-{
-    assert(app_softpc_machine_test_sb_output_rate == 0);
-    ++app_softpc_machine_test_sb_open_calls;
-    if (app_softpc_machine_test_sb_open_status != LIB_STATUS_OK) return app_softpc_machine_test_sb_open_status;
-    app_softpc_machine_test_sb_output_rate = rate; app_softpc_machine_test_sb_output_gain = gain; app_softpc_machine_test_sb_output_active = LIB_TRUE;
-    return LIB_STATUS_OK;
-}
-lib_status softpc_sb_pcm_close(void)
-{
-    ++app_softpc_machine_test_sb_close_calls;
-    if (app_softpc_machine_test_sb_close_status != LIB_STATUS_OK) return app_softpc_machine_test_sb_close_status;
-    app_softpc_machine_test_sb_output_rate = 0;
-    return LIB_STATUS_OK;
-}
-lib_status app_softpc_compat_sb_pcm_dispose(void)
-{
-    assert(!app_softpc_machine_test_sb_output_rate);
-    return LIB_STATUS_OK;
-}
-lib_status softpc_sb_pcm_clear(void)
-{
-    if (app_softpc_machine_test_sb_output_rate == 0) return LIB_STATUS_INVALID_STATE;
-    app_softpc_machine_test_sb_pcm_count = 0; app_softpc_machine_test_sb_pcm_prior = app_softpc_machine_test_sb_pcm_consumed = 0; ++app_softpc_machine_test_sb_pcm_epoch;
-    return LIB_STATUS_OK;
-}
-lib_status softpc_sb_pcm_set_active(lib_bool active, lib_u32 *pending)
-{
-    if (app_softpc_machine_test_sb_active_status != LIB_STATUS_OK) return app_softpc_machine_test_sb_active_status;
-    if (!active && app_softpc_machine_test_sb_output_active) {
-        lib_u64 left = app_softpc_machine_test_sb_pcm_prior + app_softpc_machine_test_sb_pcm_count - app_softpc_machine_test_sb_pcm_consumed;
-        if (left < *pending) *pending = (lib_u32)left;
-        softpc_sb_pcm_clear();
-    }
-    app_softpc_machine_test_sb_output_active = active;
-    return LIB_STATUS_OK;
-}
-lib_status softpc_sb_pcm_set_gain(lib_u16 gain)
-{
-    assert(app_softpc_machine_test_sb_output_rate != 0);
-    ++app_softpc_machine_test_sb_gain_calls;
-    if (app_softpc_machine_test_sb_gain_status != LIB_STATUS_OK) return app_softpc_machine_test_sb_gain_status;
-    app_softpc_machine_test_sb_output_gain = gain;
-    return LIB_STATUS_OK;
-}
-lib_status softpc_sb_pcm_progress(lib_audio_pcm_progress *progress)
-{
-    progress->epoch = app_softpc_machine_test_sb_pcm_epoch;
-    progress->accepted_frames = progress->submitted_frames = app_softpc_machine_test_sb_pcm_prior + app_softpc_machine_test_sb_pcm_count;
-    progress->consumed_frames = app_softpc_machine_test_sb_pcm_consumed;
-    return app_softpc_machine_test_sb_progress_status;
-}
-lib_status softpc_sb_pcm_write(const lib_u8 *samples, lib_u32 count, lib_u32 *accepted)
-{
-    assert(count != 0 && count <= LIB_AUDIO_PCM_STREAM_MAX_FRAMES_PER_SUBMISSION);
-    *accepted = 0;
-    if (app_softpc_machine_test_sb_pcm_status != LIB_STATUS_OK) return app_softpc_machine_test_sb_pcm_status;
-    if (app_softpc_machine_test_sb_pcm_budget == 0) return LIB_STATUS_LIMIT_EXCEEDED;
-    *accepted = count < app_softpc_machine_test_sb_pcm_budget ? count : app_softpc_machine_test_sb_pcm_budget;
-    assert(app_softpc_machine_test_sb_pcm_count + *accepted <= sizeof(app_softpc_machine_test_sb_pcm_bytes));
-    lib_memory_copy(app_softpc_machine_test_sb_pcm_bytes + app_softpc_machine_test_sb_pcm_count, samples, *accepted);
-    app_softpc_machine_test_sb_pcm_count += *accepted;
-    app_softpc_machine_test_sb_pcm_budget -= *accepted;
-    return LIB_STATUS_OK;
-}
+
 
 static void app_softpc_machine_test_sb_start(unsigned count, int automatic)
 {
@@ -502,9 +386,9 @@ static void app_softpc_machine_test_verify_sb_block(void)
         }
         StopDspTransfer(TRUE); TimeConstant = 0xa6;
         DspNumberDmaQueries = blocks[block].queries;
-        app_softpc_machine_test_sb_pcm_budget = 0;
+        app_softpc_compat_test_sb.pcm_budget = 0;
         app_softpc_machine_test_sb_start(length - 1, 0);
-        assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 0);
+        assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 0);
         assert(DspNumberDmaQueries == 0 && DspVirtualInc == blocks[block].increment);
         /* Modify the source after capture: pending PCM must remain frozen. */
         for (i = 0; i < length; ++i) {
@@ -512,30 +396,30 @@ static void app_softpc_machine_test_verify_sb_block(void)
             unsigned char zero = 0;
             c_sas_PWS(0x20000u + address, &zero, 1);
         }
-        app_softpc_machine_test_sb_pcm_count = 0; app_softpc_machine_test_sb_pcm_budget = 7;
-        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 7 && !bWriteBurstStarted);
+        app_softpc_compat_test_sb.pcm_count = 0; app_softpc_compat_test_sb.pcm_budget = 7;
+        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 7 && !bWriteBurstStarted);
         assert(DspVirtualInc == blocks[block].increment);
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address & 0xffff) == start && actual_count == 0x1234);
-        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 7);
-        app_softpc_machine_test_sb_pcm_budget = length;
+        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 7);
+        app_softpc_compat_test_sb.pcm_budget = length;
         assert(DspServiceTransfer() == LIB_STATUS_OK && bWriteBurstStarted);
-        assert(app_softpc_machine_test_sb_pcm_count == length && DspVirtualInc == blocks[block].increment);
+        assert(app_softpc_compat_test_sb.pcm_count == length && DspVirtualInc == blocks[block].increment);
         for (i = 0; i < length; ++i)
-            assert(app_softpc_machine_test_sb_pcm_bytes[i] == (lib_u8)(i * 7 + 3));
-        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == length);
+            assert(app_softpc_compat_test_sb.pcm_bytes[i] == (lib_u8)(i * 7 + 3));
+        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == length);
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address & 0xffff) == start && actual_count == 0x1234);
         outb(0x0a, 5);
         app_softpc_machine_test_sb_start(length - 1, 0);
-        assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 0);
+        assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 0);
         outb(0x0a, 1);
         /* Neither XP terminal count may start a block after unmasking. */
         outb(0x0c, 0);
         app_softpc_machine_test_dma_word(3, direction ? 0xffff : 0);
-        app_softpc_machine_test_sb_pcm_budget = 7;
+        app_softpc_compat_test_sb.pcm_budget = 7;
         app_softpc_machine_test_sb_start(length - 1, 0);
-        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 0);
+        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 0);
         StopDspTransfer(TRUE);
     }
 }
@@ -546,37 +430,37 @@ static void app_softpc_machine_test_verify_sb_output(void)
     lib_u32 app_softpc_compat_test_opens, calls;
     softpc_device_sb_dsp_state speaker;
     StopDspTransfer(TRUE); ResetMixer();
-    calls = app_softpc_machine_test_sb_gain_calls;
+    calls = app_softpc_compat_test_sb.gain_calls;
     DspWrite(DSP_SPEAKER_OFF);
     assert(softpc_device_snapshot_capture_sb_dsp(&speaker));
     assert(!speaker.DspSpeakerEnabled && !speaker.DspOutputRate);
     DspWrite(DSP_SPEAKER_ON);
     assert(softpc_device_snapshot_restore_sb_dsp(&speaker));
     assert(softpc_device_snapshot_capture_sb_dsp(&speaker));
-    assert(!speaker.DspSpeakerEnabled && app_softpc_machine_test_sb_gain_calls == calls);
+    assert(!speaker.DspSpeakerEnabled && app_softpc_compat_test_sb.gain_calls == calls);
     outb(0x0a, 5); /* Output lifecycle without submitting PCM. */
     TimeConstant = 0xa6;
     app_softpc_machine_test_sb_start(31, 0);
     assert(DspGetStatus() == LIB_STATUS_OK);
-    assert(app_softpc_machine_test_sb_output_rate == 11025 && app_softpc_machine_test_sb_output_gain == 16383);
+    assert(app_softpc_compat_test_sb.output_rate == 11025 && app_softpc_compat_test_sb.output_gain == 16383);
     assert(softpc_device_snapshot_capture_sb_dsp(&speaker) && speaker.DspSpeakerEnabled);
     assert(TimeConstant == 0xffff);
-    app_softpc_compat_test_opens = app_softpc_machine_test_sb_open_calls;
+    app_softpc_compat_test_opens = app_softpc_compat_test_sb.open_calls;
     app_softpc_machine_test_sb_start(31, 0);
-    assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_open_calls == app_softpc_compat_test_opens);
-    DspWrite(DSP_SPEAKER_OFF); assert(app_softpc_machine_test_sb_output_gain == 0);
+    assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.open_calls == app_softpc_compat_test_opens);
+    DspWrite(DSP_SPEAKER_OFF); assert(app_softpc_compat_test_sb.output_gain == 0);
     MixerAddrWrite(MIXER_MASTER_VOLUME); MixerDataWrite(14);
     MixerAddrWrite(MIXER_VOICE_VOLUME); MixerDataWrite(6);
-    assert(app_softpc_machine_test_sb_output_gain == 0);
+    assert(app_softpc_compat_test_sb.output_gain == 0);
     DspWrite(DSP_SPEAKER_ON);
-    assert(app_softpc_machine_test_sb_output_gain == (lib_u64)57343 * 49151 / 65535);
-    MixerDataWrite(0); assert(app_softpc_machine_test_sb_output_gain == 0);
-    DspWrite(DSP_SPEAKER_ON); assert(app_softpc_machine_test_sb_output_gain == 0);
-    ResetMixer(); assert(app_softpc_machine_test_sb_output_gain == 16383);
+    assert(app_softpc_compat_test_sb.output_gain == (lib_u64)57343 * 49151 / 65535);
+    MixerDataWrite(0); assert(app_softpc_compat_test_sb.output_gain == 0);
+    DspWrite(DSP_SPEAKER_ON); assert(app_softpc_compat_test_sb.output_gain == 0);
+    ResetMixer(); assert(app_softpc_compat_test_sb.output_gain == 16383);
     DspWrite(DSP_SET_SAMPLE_RATE); DspWrite(0xa5);
     app_softpc_machine_test_sb_start(31, 0); /* Same rounded rate does not recreate output. */
-    assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_open_calls == app_softpc_compat_test_opens);
-    app_softpc_machine_test_sb_close_status = LIB_STATUS_IO_ERROR;
+    assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.open_calls == app_softpc_compat_test_opens);
+    app_softpc_compat_test_sb.close_status = LIB_STATUS_IO_ERROR;
     DspWrite(DSP_SET_SAMPLE_RATE); DspWrite(0xd3);
     {
         softpc_device_sb_dsp_state pending;
@@ -585,37 +469,37 @@ static void app_softpc_machine_test_verify_sb_output(void)
     }
     app_softpc_machine_test_sb_start(31, 0);
     assert(DspGetStatus() == LIB_STATUS_IO_ERROR);
-    assert(app_softpc_machine_test_sb_output_rate == 11025 && app_softpc_machine_test_sb_open_calls == app_softpc_compat_test_opens);
-    app_softpc_machine_test_sb_close_status = LIB_STATUS_OK;
+    assert(app_softpc_compat_test_sb.output_rate == 11025 && app_softpc_compat_test_sb.open_calls == app_softpc_compat_test_opens);
+    app_softpc_compat_test_sb.close_status = LIB_STATUS_OK;
     StopDspTransfer(TRUE); TimeConstant = 0xd3;
     DspWrite(DSP_SPEAKER_OFF);
     app_softpc_machine_test_sb_start(31, 0);
-    assert(app_softpc_machine_test_sb_output_gain == MixerGetVoiceGain() && app_softpc_machine_test_sb_output_gain != 0);
-    assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_output_rate == 22050 && app_softpc_machine_test_sb_open_calls == app_softpc_compat_test_opens + 1);
+    assert(app_softpc_compat_test_sb.output_gain == MixerGetVoiceGain() && app_softpc_compat_test_sb.output_gain != 0);
+    assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.output_rate == 22050 && app_softpc_compat_test_sb.open_calls == app_softpc_compat_test_opens + 1);
     DspWrite(DSP_SPEAKER_OFF);
     DspResetWrite(1); DspResetWrite(0);
     app_softpc_machine_test_sb_start(31, 0);
     MixerSetVoiceVolume(6);
-    assert(app_softpc_machine_test_sb_output_gain == MixerGetVoiceGain() && app_softpc_machine_test_sb_output_gain != 0);
-    app_softpc_machine_test_sb_gain_status = LIB_STATUS_IO_ERROR;
+    assert(app_softpc_compat_test_sb.output_gain == MixerGetVoiceGain() && app_softpc_compat_test_sb.output_gain != 0);
+    app_softpc_compat_test_sb.gain_status = LIB_STATUS_IO_ERROR;
     DspWrite(DSP_SPEAKER_OFF);
     assert(DspServiceTransfer() == LIB_STATUS_IO_ERROR);
-    calls = app_softpc_machine_test_sb_gain_calls;
+    calls = app_softpc_compat_test_sb.gain_calls;
     MixerSetVoiceVolume(6);
-    assert(app_softpc_machine_test_sb_gain_calls == calls); /* First failure remains terminal. */
+    assert(app_softpc_compat_test_sb.gain_calls == calls); /* First failure remains terminal. */
     app_softpc_machine_test_sb_start(31, 0);
     assert(DspGetStatus() == LIB_STATUS_IO_ERROR);
-    app_softpc_machine_test_sb_gain_status = LIB_STATUS_OK;
+    app_softpc_compat_test_sb.gain_status = LIB_STATUS_OK;
     StopDspTransfer(TRUE); TimeConstant = 0xa6;
-    app_softpc_machine_test_sb_open_status = LIB_STATUS_UNSUPPORTED;
+    app_softpc_compat_test_sb.open_status = LIB_STATUS_UNSUPPORTED;
     app_softpc_machine_test_sb_start(31, 0);
-    assert(DspGetStatus() == LIB_STATUS_UNSUPPORTED && app_softpc_machine_test_sb_output_rate == 0);
-    app_softpc_machine_test_sb_open_status = LIB_STATUS_OK;
+    assert(DspGetStatus() == LIB_STATUS_UNSUPPORTED && app_softpc_compat_test_sb.output_rate == 0);
+    app_softpc_compat_test_sb.open_status = LIB_STATUS_OK;
     app_softpc_machine_test_sb_start(31, 0);
-    assert(SbGetStatus() == LIB_STATUS_UNSUPPORTED && app_softpc_machine_test_sb_output_rate == 0);
+    assert(SbGetStatus() == LIB_STATUS_UNSUPPORTED && app_softpc_compat_test_sb.output_rate == 0);
     StopDspTransfer(TRUE); TimeConstant = 0xa6;
     app_softpc_machine_test_sb_start(31, 0);
-    assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_output_rate == 11025);
+    assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.output_rate == 11025);
     assert(DspCloseOutput() == LIB_STATUS_OK);
     app_softpc_machine_test_sb_start(31, 0);
     assert(DspGetStatus() == LIB_STATUS_INVALID_STATE);
@@ -645,7 +529,7 @@ static void app_softpc_machine_test_verify_sb_interrupt(unsigned delayed)
 
 static void app_softpc_machine_test_sb_progress_to(lib_u32 remaining)
 {
-    app_softpc_machine_test_sb_pcm_consumed = app_softpc_machine_test_sb_pcm_prior + app_softpc_machine_test_sb_pcm_count - remaining;
+    app_softpc_compat_test_sb.pcm_consumed = app_softpc_compat_test_sb.pcm_prior + app_softpc_compat_test_sb.pcm_count - remaining;
     assert(SbService() == LIB_STATUS_OK);
 }
 
@@ -666,10 +550,10 @@ static void app_softpc_machine_test_verify_sb_transfer(void)
             value = (unsigned char)i;
             c_sas_PWS(0x20000 + (direction ? 0x1000 - i : 0x1000 + i), &value, 1);
         }
-        app_softpc_machine_test_sb_pcm_budget = 7; app_softpc_machine_test_sb_pcm_consumed = 0;
+        app_softpc_compat_test_sb.pcm_budget = 7; app_softpc_compat_test_sb.pcm_consumed = 0;
         DspWrite(DSP_SET_BLOCK_SIZE); DspWrite(31); DspWrite(0);
         DspWrite(DSP_WRITE_AUTO);
-        assert(bDspActive && app_softpc_machine_test_sb_pcm_count == 7);
+        assert(bDspActive && app_softpc_compat_test_sb.pcm_count == 7);
         assert(!bWriteBurstStarted && DspServiceTransfer() == LIB_STATUS_OK);
         assert(!(ica_scan_irr(ICA_MASTER) & 0x80));
         value = 0xff;
@@ -678,64 +562,64 @@ static void app_softpc_machine_test_verify_sb_transfer(void)
         app_softpc_machine_test_verify_sb_interrupt(1); /* Unrelated EOI must not recapture the pending bytes. */
         /* Host capacity returning must not resume a guest-paused partial block. */
         DspWrite(DSP_PAUSE_DMA);
-        app_softpc_machine_test_sb_pcm_budget = 4096;
+        app_softpc_compat_test_sb.pcm_budget = 4096;
         for (i = 0; i != 3; ++i) {
             assert(DspServiceTransfer() == LIB_STATUS_OK);
-            assert(bDspPaused && app_softpc_machine_test_sb_pcm_count == 7 && !bWriteBurstStarted);
+            assert(bDspPaused && app_softpc_compat_test_sb.pcm_count == 7 && !bWriteBurstStarted);
             dispatch_q_event();
             assert(!(ica_scan_irr(ICA_MASTER) & 0x80));
             dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
             assert((actual_address & 0xffff) == 0x1000 && actual_count == 63);
         }
         DspWrite(DSP_CONTINUE_DMA);
-        assert(!bDspPaused && app_softpc_machine_test_sb_pcm_count == 7);
-        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 32);
-        for (i = 0; i != 32; ++i) assert(app_softpc_machine_test_sb_pcm_bytes[i] == i);
+        assert(!bDspPaused && app_softpc_compat_test_sb.pcm_count == 7);
+        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 32);
+        for (i = 0; i != 32; ++i) assert(app_softpc_compat_test_sb.pcm_bytes[i] == i);
         app_softpc_machine_test_sb_progress_to(17);
         assert(bWriteBurstStarted);
         app_softpc_machine_test_sb_progress_to(16); /* A small block must be at least half consumed. */
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address & 0xffff) == (direction ? 0x0fe0 : 0x1020) && actual_count == 31);
-        assert(app_softpc_machine_test_sb_pcm_count == 32); /* IRQ alone does not capture another block. */
+        assert(app_softpc_compat_test_sb.pcm_count == 32); /* IRQ alone does not capture another block. */
         host_EOI_hook(SbInterrupt, -1);
-        assert(app_softpc_machine_test_sb_pcm_count == 32 && !bWriteBurstStarted);
+        assert(app_softpc_compat_test_sb.pcm_count == 32 && !bWriteBurstStarted);
         DspWrite(DSP_SET_SAMPLE_RATE); DspWrite(0xd3);
-        assert(app_softpc_machine_test_sb_output_rate == 11025);
+        assert(app_softpc_compat_test_sb.output_rate == 11025);
         app_softpc_machine_test_verify_sb_interrupt(0); /* Actual PIC acknowledge + EOI starts block two. */
-        assert(app_softpc_machine_test_sb_output_rate == 22050);
-        assert(app_softpc_machine_test_sb_pcm_count == 64 && bWriteBurstStarted);
-        for (i = 32; i != 64; ++i) assert(app_softpc_machine_test_sb_pcm_bytes[i] == i);
+        assert(app_softpc_compat_test_sb.output_rate == 22050);
+        assert(app_softpc_compat_test_sb.pcm_count == 64 && bWriteBurstStarted);
+        for (i = 32; i != 64; ++i) assert(app_softpc_compat_test_sb.pcm_bytes[i] == i);
         DspWrite(DSP_PAUSE_DMA);
         app_softpc_machine_test_sb_progress_to(0); app_softpc_machine_test_verify_sb_interrupt(0);
-        assert(app_softpc_machine_test_sb_pcm_count == 64 && !bWriteBurstStarted);
+        assert(app_softpc_compat_test_sb.pcm_count == 64 && !bWriteBurstStarted);
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address & 0xffff) == 0x1000 && actual_count == 63);
         DspWrite(DSP_CONTINUE_DMA);
-        assert(SbService() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 64); /* Continue alone does not invent an EOI. */
+        assert(SbService() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 64); /* Continue alone does not invent an EOI. */
         DspWrite(DSP_WRITE_AUTO);
-        assert(app_softpc_machine_test_sb_pcm_count == 96);
+        assert(app_softpc_compat_test_sb.pcm_count == 96);
         DspWrite(DSP_STOP_AUTO);
         app_softpc_machine_test_sb_progress_to(0); app_softpc_machine_test_verify_sb_interrupt(0);
-        assert(app_softpc_machine_test_sb_pcm_count == 128);
+        assert(app_softpc_compat_test_sb.pcm_count == 128);
         dispatch_q_event(); app_softpc_machine_test_verify_sb_interrupt(0);
-        assert(app_softpc_machine_test_sb_pcm_count == 128); /* Last submitted block retains its IRQ. */
+        assert(app_softpc_compat_test_sb.pcm_count == 128); /* Last submitted block retains its IRQ. */
         DspWrite(DSP_WRITE_AUTO);
         app_softpc_machine_test_sb_progress_to(0);
-        i = app_softpc_machine_test_sb_pcm_count;
+        i = app_softpc_compat_test_sb.pcm_count;
         ica0_post(); ica_outb(0x21, 0xdf); /* Guest discarded the pending IRQ. */
         host_EOI_hook(SbInterrupt, -1); /* Negative notification does not restart DMA. */
         assert(DspServiceTransfer() == LIB_STATUS_OK);
-        assert(app_softpc_machine_test_sb_pcm_count == i && !bWriteBurstStarted);
+        assert(app_softpc_compat_test_sb.pcm_count == i && !bWriteBurstStarted);
         assert(!(ica_scan_irr(ICA_MASTER) & 0x80));
         DspWrite(DSP_WRITE_AUTO); /* Explicit guest restart recovers normally. */
-        assert(app_softpc_machine_test_sb_pcm_count == i + 32);
+        assert(app_softpc_compat_test_sb.pcm_count == i + 32);
         StopDspTransfer(TRUE); TimeConstant = 0xa6;
         app_softpc_machine_test_sb_start(31, 0);
         assert(DspGetStatus() == LIB_STATUS_OK);
-        assert(app_softpc_machine_test_sb_pcm_count == 32);
+        assert(app_softpc_compat_test_sb.pcm_count == 32);
         StopDspTransfer(TRUE);
         dispatch_q_event();
-        assert(!bDspActive && app_softpc_machine_test_sb_output_rate == 0);
+        assert(!bDspActive && app_softpc_compat_test_sb.output_rate == 0);
         assert(!(ica_scan_irr(ICA_MASTER) & 0x80));
     }
 }
@@ -749,54 +633,54 @@ static void app_softpc_machine_test_verify_sb_transfer_failures(void)
     ica0_post(); ica_outb(0x21, 0xdf);
     outb(0x0c, 0); app_softpc_machine_test_dma_word(2, 0x1000); app_softpc_machine_test_dma_word(3, 63);
     outb(0x0b, 0x59); outb(0x0a, 1);
-    app_softpc_machine_test_sb_pcm_budget = 4096;
+    app_softpc_compat_test_sb.pcm_budget = 4096;
     DspWrite(DSP_STOP_AUTO);
     app_softpc_machine_test_sb_start(31, 1);
-    assert(app_softpc_machine_test_sb_pcm_count == 32);
+    assert(app_softpc_compat_test_sb.pcm_count == 32);
     DspWrite(DSP_PAUSE_DMA);
     DspWrite(DSP_WRITE_AUTO);
-    assert(app_softpc_machine_test_sb_pcm_count == 64 && !bDspPaused);
+    assert(app_softpc_compat_test_sb.pcm_count == 64 && !bDspPaused);
     app_softpc_machine_test_sb_start(31, 0);
-    assert(app_softpc_machine_test_sb_pcm_count == 32);
+    assert(app_softpc_compat_test_sb.pcm_count == 32);
     assert(RegisterEOIHook(5, app_softpc_machine_test_record_eoi));
     assert(RemoveEOIHook(5, app_softpc_machine_test_record_eoi));
     StopDspTransfer(TRUE); TimeConstant = 0xa6;
     app_softpc_machine_test_sb_start(31, 1);
     app_softpc_machine_test_sb_progress_to(0);
-    app_softpc_machine_test_sb_gain_status = LIB_STATUS_IO_ERROR;
+    app_softpc_compat_test_sb.gain_status = LIB_STATUS_IO_ERROR;
     SetSpeaker(FALSE);
-    app_softpc_machine_test_sb_gain_status = LIB_STATUS_OK;
+    app_softpc_compat_test_sb.gain_status = LIB_STATUS_OK;
     app_softpc_machine_test_verify_sb_interrupt(0);
-    assert(SbGetStatus() == LIB_STATUS_IO_ERROR && app_softpc_machine_test_sb_pcm_count == 32);
+    assert(SbGetStatus() == LIB_STATUS_IO_ERROR && app_softpc_compat_test_sb.pcm_count == 32);
     StopDspTransfer(TRUE); TimeConstant = 0xa6;
-    app_softpc_machine_test_sb_open_status = LIB_STATUS_UNSUPPORTED;
+    app_softpc_compat_test_sb.open_status = LIB_STATUS_UNSUPPORTED;
     DspWrite(DSP_WRITE_HS_AUTO);
     assert(SbGetStatus() == LIB_STATUS_UNSUPPORTED && bHighSpeedMode);
     DspResetWrite(1); DspResetWrite(0);
     assert(SbGetStatus() == LIB_STATUS_OK && !bHighSpeedMode);
     app_softpc_machine_test_sb_start(31, 1);
     assert(DspServiceTransfer() == LIB_STATUS_UNSUPPORTED);
-    assert(!bDspActive && app_softpc_machine_test_sb_output_rate == 0);
-    app_softpc_machine_test_sb_open_status = LIB_STATUS_OK;
+    assert(!bDspActive && app_softpc_compat_test_sb.output_rate == 0);
+    app_softpc_compat_test_sb.open_status = LIB_STATUS_OK;
     StopDspTransfer(TRUE); TimeConstant = 0xa6;
     app_softpc_machine_test_sb_start(31, 0);
     assert(DspGetStatus() == LIB_STATUS_OK);
     StopDspTransfer(TRUE); TimeConstant = 0xa6;
-    app_softpc_machine_test_sb_pcm_budget = 7;
+    app_softpc_compat_test_sb.pcm_budget = 7;
     app_softpc_machine_test_sb_start(31, 0);
-    assert(app_softpc_machine_test_sb_pcm_count == 7);
-    app_softpc_machine_test_sb_pcm_status = LIB_STATUS_IO_ERROR;
-    assert(DspServiceTransfer() == LIB_STATUS_IO_ERROR && app_softpc_machine_test_sb_pcm_count == 7);
-    app_softpc_machine_test_sb_pcm_status = LIB_STATUS_OK; app_softpc_machine_test_sb_pcm_budget = 4096;
-    assert(DspServiceTransfer() == LIB_STATUS_IO_ERROR && app_softpc_machine_test_sb_pcm_count == 7);
+    assert(app_softpc_compat_test_sb.pcm_count == 7);
+    app_softpc_compat_test_sb.pcm_status = LIB_STATUS_IO_ERROR;
+    assert(DspServiceTransfer() == LIB_STATUS_IO_ERROR && app_softpc_compat_test_sb.pcm_count == 7);
+    app_softpc_compat_test_sb.pcm_status = LIB_STATUS_OK; app_softpc_compat_test_sb.pcm_budget = 4096;
+    assert(DspServiceTransfer() == LIB_STATUS_IO_ERROR && app_softpc_compat_test_sb.pcm_count == 7);
     StopDspTransfer(TRUE); TimeConstant = 0xa6;
     app_softpc_machine_test_sb_start(31, 0);
-    app_softpc_machine_test_sb_gain_status = LIB_STATUS_IO_ERROR;
+    app_softpc_compat_test_sb.gain_status = LIB_STATUS_IO_ERROR;
     SetSpeaker(FALSE);
     dispatch_q_event();
     assert(DspServiceTransfer() == LIB_STATUS_IO_ERROR);
     assert(!(ica_scan_irr(ICA_MASTER) & 0x80));
-    app_softpc_machine_test_sb_gain_status = LIB_STATUS_OK;
+    app_softpc_compat_test_sb.gain_status = LIB_STATUS_OK;
     StopDspTransfer(TRUE);
     GenerateInterrupt(2);
     assert(DelayIrqLine & 0x20);
@@ -822,24 +706,24 @@ static void app_softpc_machine_test_verify_sb_ports(app_softpc_machine *machine)
     io_connect_port(0x330, DMA_ADAPTOR, IO_READ_WRITE);
     assert(SbInitialize()); /* An occupied optional MPU does not disable DSP/FM. */
     assert(Ios_in_adapter_table[0x330] == DMA_ADAPTOR);
-    assert(Ios_in_adapter_table[0x331] == EMPTY_ADAPTOR && !app_softpc_machine_test_sb_midi_opened);
+    assert(Ios_in_adapter_table[0x331] == EMPTY_ADAPTOR && !app_softpc_compat_test_sb.midi_opened);
     assert(SbTerminate());
     assert(Ios_in_adapter_table[0x330] == DMA_ADAPTOR);
     assert(Ios_out_adapter_table[0x330] == DMA_ADAPTOR);
     io_disconnect_port(0x330, DMA_ADAPTOR);
-    app_softpc_machine_test_sb_midi_open_status = LIB_STATUS_IO_ERROR;
+    app_softpc_compat_test_sb.midi_open_status = LIB_STATUS_IO_ERROR;
     assert(!SbInitialize() && SbGetStatus() == LIB_STATUS_IO_ERROR);
-    assert(!SbInitialize() && !app_softpc_machine_test_sb_midi_opened);
+    assert(!SbInitialize() && !app_softpc_compat_test_sb.midi_opened);
     assert(SbTerminate());
     assert(Ios_in_adapter_table[0x224] == EMPTY_ADAPTOR);
-    app_softpc_machine_test_sb_midi_open_status = LIB_STATUS_UNSUPPORTED;
+    app_softpc_compat_test_sb.midi_open_status = LIB_STATUS_UNSUPPORTED;
     assert(SbInitialize());
     assert(Ios_in_adapter_table[0x330] == EMPTY_ADAPTOR);
-    assert(Ios_in_adapter_table[0x331] == EMPTY_ADAPTOR && !app_softpc_machine_test_sb_midi_opened);
+    assert(Ios_in_adapter_table[0x331] == EMPTY_ADAPTOR && !app_softpc_compat_test_sb.midi_opened);
     assert(!softpc_device_snapshot_prepare_sb(&saved));
     assert(softpc_device_snapshot_capture_sb(&saved) && saved.resources == 0);
     assert(SbTerminate());
-    app_softpc_machine_test_sb_midi_open_status = LIB_STATUS_OK;
+    app_softpc_compat_test_sb.midi_open_status = LIB_STATUS_OK;
     for (i = 0; i < sizeof(ports) / sizeof(ports[0]); ++i) {
         unsigned j;
         io_connect_port(ports[i], DMA_ADAPTOR, IO_READ_WRITE);
@@ -863,10 +747,10 @@ static void app_softpc_machine_test_verify_sb_ports(app_softpc_machine *machine)
     }
     inb(0x224, &value); assert(value == 0xff);
     assert(Ios_in_adapter_table[0x330] == SNDBLST_ADAPTER);
-    assert(Ios_out_adapter_table[0x331] == SNDBLST_ADAPTER && app_softpc_machine_test_sb_midi_opened);
-    app_softpc_machine_test_sb_midi_writes = 0;
+    assert(Ios_out_adapter_table[0x331] == SNDBLST_ADAPTER && app_softpc_compat_test_sb.midi_opened);
+    app_softpc_compat_test_sb.midi_writes = 0;
     outb(0x330, 0x90); outb(0x330, 60); outb(0x330, 127);
-    assert(app_softpc_machine_test_sb_midi_writes == 0); /* XP ignores intelligent-mode MIDI data. */
+    assert(app_softpc_compat_test_sb.midi_writes == 0); /* XP ignores intelligent-mode MIDI data. */
     inb(0x331, &value); assert(value == 0x80);
     outb(0x331, 0xff);
     assert(DisplayFlags == (USHORT)~DISPLAY_MIDI);
@@ -880,26 +764,26 @@ static void app_softpc_machine_test_verify_sb_ports(app_softpc_machine *machine)
     inb(0x330, &value); assert(value == 0xfe);
     outb(0x330, 0x90); outb(0x330, 60);
     outb(0x22c, 0x38); outb(0x22c, 34); /* DSP data must not finish an MPU note. */
-    assert(app_softpc_machine_test_sb_midi_writes == 0);
+    assert(app_softpc_compat_test_sb.midi_writes == 0);
     outb(0x330, 127);
-    assert(app_softpc_machine_test_sb_midi_writes == 1 && app_softpc_machine_test_sb_midi_length == 3);
-    assert(app_softpc_machine_test_sb_midi_message[0] == 0x90 && app_softpc_machine_test_sb_midi_message[1] == 60 && app_softpc_machine_test_sb_midi_message[2] == 127);
+    assert(app_softpc_compat_test_sb.midi_writes == 1 && app_softpc_compat_test_sb.midi_length == 3);
+    assert(app_softpc_compat_test_sb.midi_message[0] == 0x90 && app_softpc_compat_test_sb.midi_message[1] == 60 && app_softpc_compat_test_sb.midi_message[2] == 127);
     outb(0x330, 61); outb(0x330, 100);
-    assert(app_softpc_machine_test_sb_midi_writes == 2 && app_softpc_machine_test_sb_midi_message[0] == 0x90);
+    assert(app_softpc_compat_test_sb.midi_writes == 2 && app_softpc_compat_test_sb.midi_message[0] == 0x90);
     outb(0x330, 62); outb(0x331, 0xff); /* Reset cancels incomplete data. */
     inb(0x330, &value); assert(value == 0xfe);
-    outb(0x330, 100); assert(app_softpc_machine_test_sb_midi_writes == 2);
+    outb(0x330, 100); assert(app_softpc_compat_test_sb.midi_writes == 2);
     outb(0x331, MPU_PASSTHROUGH_MODE); inb(0x330, &value);
     outb(0x330, 100);
-    assert(app_softpc_machine_test_sb_midi_writes == 2);
+    assert(app_softpc_compat_test_sb.midi_writes == 2);
     outb(0x330, 0xf0);
     for (i = 0; i < LIB_AUDIO_MIDI_SYSEX_MAX_BYTES; ++i) outb(0x330, 1);
-    assert(app_softpc_machine_test_sb_midi_oversize_reports == 0 && app_softpc_machine_test_sb_midi_writes == 2);
+    assert(app_softpc_compat_test_sb.midi_oversize_reports == 0 && app_softpc_compat_test_sb.midi_writes == 2);
     outb(0x330, 0xf7);
-    assert(app_softpc_machine_test_sb_midi_oversize_reports == 1 && app_softpc_machine_test_sb_midi_writes == 2);
+    assert(app_softpc_compat_test_sb.midi_oversize_reports == 1 && app_softpc_compat_test_sb.midi_writes == 2);
     assert(SbGetStatus() == LIB_STATUS_OK);
     outb(0x331, 0x3f); inb(0x330, &value); assert(value == 0xfe);
-    outb(0x330, 100); assert(app_softpc_machine_test_sb_midi_writes == 2);
+    outb(0x330, 100); assert(app_softpc_compat_test_sb.midi_writes == 2);
     inb(0x22c, &value); assert(value == 0x7f);
     inb(0x388, &value); assert(value == 6);
     outb(0x228, 4); outb(0x389, 1); /* Alias selects the same register. */
@@ -914,30 +798,30 @@ static void app_softpc_machine_test_verify_sb_ports(app_softpc_machine *machine)
     inb(0x388, &value); assert(value == 0xa0);
     outb(0x224, MIXER_MASTER_VOLUME); outb(0x225, 0x0e);
     assert(DisplayFlags == (USHORT)~DISPLAY_MIXER);
-    assert(app_softpc_machine_test_sb_midi_gain == MixerGetMidiGain());
+    assert(app_softpc_compat_test_sb.midi_gain == MixerGetMidiGain());
     outb(0x224, MIXER_FM_VOLUME); outb(0x225, 0x06);
-    assert(app_softpc_machine_test_sb_midi_gain == MixerGetMidiGain());
+    assert(app_softpc_compat_test_sb.midi_gain == MixerGetMidiGain());
     {
-        lib_u32 calls = app_softpc_machine_test_sb_midi_gain_calls;
+        lib_u32 calls = app_softpc_compat_test_sb.midi_gain_calls;
         outb(0x22c, DSP_SPEAKER_OFF);
         outb(0x22c, DSP_SPEAKER_ON);
         MixerSetVoiceVolume(4);
-        assert(app_softpc_machine_test_sb_midi_gain_calls == calls);
+        assert(app_softpc_compat_test_sb.midi_gain_calls == calls);
     }
     outb(0x224, MIXER_MASTER_VOLUME);
     outb(0x331, MPU_PASSTHROUGH_MODE);
     inb(0x330, &value); assert(value == 0xfe);
     outb(0x330, 0x90); outb(0x330, 60); outb(0x330, 100);
     {
-        lib_u32 before = app_softpc_machine_test_sb_midi_writes;
+        lib_u32 before = app_softpc_compat_test_sb.midi_writes;
         app_softpc_machine_set_heartbeat(machine, 0);
-        assert(app_softpc_machine_test_sb_midi_writes == before);
+        assert(app_softpc_compat_test_sb.midi_writes == before);
         assert(SbService() == LIB_STATUS_OK && SbGetStatus() == LIB_STATUS_OK);
-        assert(app_softpc_machine_test_sb_midi_writes == before); /* Stop handoff may still service a paused device. */
+        assert(app_softpc_compat_test_sb.midi_writes == before); /* Stop handoff may still service a paused device. */
         app_softpc_machine_set_heartbeat(machine, 1);
-        assert(app_softpc_machine_test_sb_midi_writes == before + 33); /* Pedals reset, one held note restored. */
+        assert(app_softpc_compat_test_sb.midi_writes == before + 33); /* Pedals reset, one held note restored. */
         app_softpc_machine_set_heartbeat(machine, 1);
-        assert(app_softpc_machine_test_sb_midi_writes == before + 33);
+        assert(app_softpc_compat_test_sb.midi_writes == before + 33);
     }
     assert(SbInitialize()); /* Repeated attach must not reset mixer state. */
     inb(0x225, &value); assert(value == 0x0e);
@@ -945,36 +829,36 @@ static void app_softpc_machine_test_verify_sb_ports(app_softpc_machine *machine)
     outb(0x331, MPU_PASSTHROUGH_MODE);
     outb(0x330, 0x90); outb(0x330, 64);
     {
-        lib_u32 before = app_softpc_machine_test_sb_midi_writes;
-        app_softpc_machine_test_sb_midi_write_status = LIB_STATUS_INVALID_STATE;
+        lib_u32 before = app_softpc_compat_test_sb.midi_writes;
+        app_softpc_compat_test_sb.midi_write_status = LIB_STATUS_INVALID_STATE;
         assert(BufferMidi(95) == LIB_STATUS_INVALID_STATE);
-        assert(SbGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_midi_writes == before);
+        assert(SbGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.midi_writes == before);
         assert(softpc_device_snapshot_capture_sb(&saved));
-        app_softpc_machine_test_sb_midi_write_status = LIB_STATUS_OK;
+        app_softpc_compat_test_sb.midi_write_status = LIB_STATUS_OK;
         assert(softpc_device_snapshot_prepare_sb(&saved));
         assert(softpc_device_snapshot_restore_sb(&saved));
-        assert(SbService() == LIB_STATUS_OK && app_softpc_machine_test_sb_midi_writes == before);
+        assert(SbService() == LIB_STATUS_OK && app_softpc_compat_test_sb.midi_writes == before);
         SbSetRunning(TRUE);
-        assert(app_softpc_machine_test_sb_midi_writes == before + 33 && app_softpc_machine_test_sb_midi_length == 3);
-        assert(app_softpc_machine_test_sb_midi_message[0] == 0x90 && app_softpc_machine_test_sb_midi_message[1] == 64 && app_softpc_machine_test_sb_midi_message[2] == 95);
-        assert(SbService() == LIB_STATUS_OK && app_softpc_machine_test_sb_midi_writes == before + 33);
+        assert(app_softpc_compat_test_sb.midi_writes == before + 33 && app_softpc_compat_test_sb.midi_length == 3);
+        assert(app_softpc_compat_test_sb.midi_message[0] == 0x90 && app_softpc_compat_test_sb.midi_message[1] == 64 && app_softpc_compat_test_sb.midi_message[2] == 95);
+        assert(SbService() == LIB_STATUS_OK && app_softpc_compat_test_sb.midi_writes == before + 33);
     }
     {
-        lib_u32 before = app_softpc_machine_test_sb_midi_writes;
-        lib_u32 resets = app_softpc_machine_test_sb_midi_resets;
+        lib_u32 before = app_softpc_compat_test_sb.midi_writes;
+        lib_u32 resets = app_softpc_compat_test_sb.midi_resets;
         /* DSP reset must preserve the pending MPU acknowledgement and partial note. */
         outb(0x330, 0x90); outb(0x330, 60);
         outb(0x226, 1);
         inb(0x225, &value); assert(value == 0x0e);
         outb(0x226, 0);
-        assert(app_softpc_machine_test_sb_midi_resets == resets);
+        assert(app_softpc_compat_test_sb.midi_resets == resets);
         inb(0x330, &value); assert(value == 0xfe);
         inb(0x330, &value); assert(value == 0xff);
         outb(0x330, 100);
-        assert(app_softpc_machine_test_sb_midi_writes == before + 1);
-        assert(app_softpc_machine_test_sb_midi_message[0] == 0x90);
-        assert(app_softpc_machine_test_sb_midi_message[1] == 60);
-        assert(app_softpc_machine_test_sb_midi_message[2] == 100);
+        assert(app_softpc_compat_test_sb.midi_writes == before + 1);
+        assert(app_softpc_compat_test_sb.midi_message[0] == 0x90);
+        assert(app_softpc_compat_test_sb.midi_message[1] == 60);
+        assert(app_softpc_compat_test_sb.midi_message[2] == 100);
     }
     inb(0x22e, &value); assert(value == 0xff);
     inb(0x388, &value); assert(value == 6);
@@ -1004,17 +888,17 @@ static void app_softpc_machine_test_verify_sb_ports(app_softpc_machine *machine)
     inb(0x22a, &value); assert(value == 1);
     outb(0x22c, DSP_SET_SAMPLE_RATE); outb(0x22c, 0xd3);
     outb(0x226, 1); /* Leave a partial reset pulse in the old lifetime. */
-    app_softpc_machine_test_sb_close_status = LIB_STATUS_IO_ERROR;
-    app_softpc_machine_test_sb_close_calls = 0;
+    app_softpc_compat_test_sb.close_status = LIB_STATUS_IO_ERROR;
+    app_softpc_compat_test_sb.close_calls = 0;
     assert(app_softpc_machine_destroy(machine) == APP_SOFTPC_MACHINE_IO_ERROR);
-    assert(app_softpc_machine_test_sb_close_calls == 1 && !app_softpc_machine_test_sb_midi_opened);
-    assert(app_softpc_machine_test_sb_output_rate != 0);
+    assert(app_softpc_compat_test_sb.close_calls == 1 && !app_softpc_compat_test_sb.midi_opened);
+    assert(app_softpc_compat_test_sb.output_rate != 0);
     assert(app_softpc_machine_read_physical(machine, 0x20000, &value, 1) ==
         APP_SOFTPC_MACHINE_OK); /* Failed destruction retains the machine and RAM. */
-    app_softpc_machine_test_sb_close_status = LIB_STATUS_OK;
+    app_softpc_compat_test_sb.close_status = LIB_STATUS_OK;
     assert(SbTerminate()); assert(SbTerminate());
-    assert(!bDspActive && app_softpc_machine_test_sb_output_rate == 0);
-    assert(!app_softpc_machine_test_sb_midi_opened && Ios_in_adapter_table[0x330] == EMPTY_ADAPTOR);
+    assert(!bDspActive && app_softpc_compat_test_sb.output_rate == 0);
+    assert(!app_softpc_compat_test_sb.midi_opened && Ios_in_adapter_table[0x330] == EMPTY_ADAPTOR);
     assert(Ios_out_adapter_table[0x331] == EMPTY_ADAPTOR);
     for (i = 0; i < sizeof(ports) / sizeof(ports[0]); ++i) {
         assert(Ios_in_adapter_table[ports[i]] == EMPTY_ADAPTOR);
@@ -1039,30 +923,30 @@ static void app_softpc_machine_test_verify_sb_ports(app_softpc_machine *machine)
     inb(0x22e, &value); assert(value == 0x7f);
     for (i = 0; i < sizeof(ports) / sizeof(ports[0]); ++i)
         assert(Ios_in_adapter_table[ports[i]] == SNDBLST_ADAPTER);
-    app_softpc_machine_test_sb_midi_cancel_failure = LIB_STATUS_IO_ERROR;
+    app_softpc_compat_test_sb.midi_cancel_failure = LIB_STATUS_IO_ERROR;
     assert(SbGetStatus() == LIB_STATUS_IO_ERROR);
     assert(!SbInitialize()); /* Repeated admission cannot hide a host fault. */
     assert(app_softpc_machine_run(machine) == APP_SOFTPC_MACHINE_IO_ERROR);
     {
-        lib_u32 before = app_softpc_machine_test_sb_midi_writes;
+        lib_u32 before = app_softpc_compat_test_sb.midi_writes;
         app_softpc_machine_set_heartbeat(machine, 0);
-        assert(!app_softpc_machine_test_sb_midi_opened); /* A fault must not bypass host stop/close. */
+        assert(!app_softpc_compat_test_sb.midi_opened); /* A fault must not bypass host stop/close. */
         app_softpc_machine_set_heartbeat(machine, 1);
-        assert(app_softpc_machine_test_sb_midi_writes == before && !app_softpc_machine_test_sb_midi_opened);
+        assert(app_softpc_compat_test_sb.midi_writes == before && !app_softpc_compat_test_sb.midi_opened);
         assert(SbGetStatus() == LIB_STATUS_IO_ERROR);
     }
-    app_softpc_machine_test_sb_midi_cancel_failure = LIB_STATUS_OK;
+    app_softpc_compat_test_sb.midi_cancel_failure = LIB_STATUS_OK;
     assert(SbTerminate());
     assert(SbInitialize());
     outb(0x331, MPU_PASSTHROUGH_MODE);
-    app_softpc_machine_test_sb_midi_write_status = LIB_STATUS_IO_ERROR;
+    app_softpc_compat_test_sb.midi_write_status = LIB_STATUS_IO_ERROR;
     outb(0x330, 0x90); outb(0x330, 60); outb(0x330, 100);
     assert(SbGetStatus() == LIB_STATUS_IO_ERROR);
     app_softpc_machine_set_heartbeat(machine, 0);
-    assert(!app_softpc_machine_test_sb_midi_opened);
-    app_softpc_machine_test_sb_midi_write_status = LIB_STATUS_OK;
+    assert(!app_softpc_compat_test_sb.midi_opened);
+    app_softpc_compat_test_sb.midi_write_status = LIB_STATUS_OK;
     app_softpc_machine_set_heartbeat(machine, 1);
-    assert(!app_softpc_machine_test_sb_midi_opened && SbGetStatus() == LIB_STATUS_IO_ERROR);
+    assert(!app_softpc_compat_test_sb.midi_opened && SbGetStatus() == LIB_STATUS_IO_ERROR);
     assert(SbTerminate());
 }
 
@@ -1080,23 +964,23 @@ static void app_softpc_machine_test_verify_sb_executor(app_softpc_machine *machi
             assert(app_softpc_machine_write_physical(machine, 0x21000 + i,
                 &value, 1) == APP_SOFTPC_MACHINE_OK);
         }
-        app_softpc_machine_test_sb_pcm_budget = 7;
+        app_softpc_compat_test_sb.pcm_budget = 7;
         outb(0x22c, DSP_WRITE); outb(0x22c, 63); outb(0x22c, 0);
-        assert(app_softpc_machine_test_sb_pcm_count == 7 && !bWriteBurstStarted);
-        app_softpc_machine_test_sb_pcm_budget = 4096;
+        assert(app_softpc_compat_test_sb.pcm_count == 7 && !bWriteBurstStarted);
+        app_softpc_compat_test_sb.pcm_budget = 4096;
         if (fail) {
-            app_softpc_machine_test_sb_pcm_status = LIB_STATUS_IO_ERROR;
+            app_softpc_compat_test_sb.pcm_status = LIB_STATUS_IO_ERROR;
             app_softpc_compat_platform_request_executor_wake();
             assert(app_softpc_machine_run(machine) == APP_SOFTPC_MACHINE_IO_ERROR);
-            assert(DspGetStatus() == LIB_STATUS_IO_ERROR && app_softpc_machine_test_sb_pcm_count == 7);
-            app_softpc_machine_test_sb_pcm_status = LIB_STATUS_OK;
+            assert(DspGetStatus() == LIB_STATUS_IO_ERROR && app_softpc_compat_test_sb.pcm_count == 7);
+            app_softpc_compat_test_sb.pcm_status = LIB_STATUS_OK;
         } else {
             softpc_device_sb_dsp_state sound;
             half_word reply;
             app_softpc_compat_platform_executor_event();
-            assert(app_softpc_machine_test_sb_pcm_count == 64 && bWriteBurstStarted);
+            assert(app_softpc_compat_test_sb.pcm_count == 64 && bWriteBurstStarted);
             assert(DspGetStatus() == LIB_STATUS_OK);
-            for (i = 0; i != 64; ++i) assert(app_softpc_machine_test_sb_pcm_bytes[i] == i);
+            for (i = 0; i != 64; ++i) assert(app_softpc_compat_test_sb.pcm_bytes[i] == i);
             assert(softpc_device_snapshot_capture_sb_dsp(&sound));
             app_softpc_machine_test_verify_sb_deadline(1, 0);
             /* Guest BIOS restart must retire the old completion before its
@@ -1136,36 +1020,36 @@ static void app_softpc_machine_test_verify_sb_machine_pause(app_softpc_machine *
             assert(app_softpc_machine_write_physical(machine, 0x21000 + i,
                 &value, 1) == APP_SOFTPC_MACHINE_OK);
         }
-        app_softpc_machine_test_sb_pcm_budget = partial ? 7 : 64;
+        app_softpc_compat_test_sb.pcm_budget = partial ? 7 : 64;
         outb(0x22c, DSP_WRITE); outb(0x22c, 63); outb(0x22c, 0);
-        app_softpc_machine_test_sb_pcm_consumed = played;
+        app_softpc_compat_test_sb.pcm_consumed = played;
         dma_enquire((half_word)SbDmaChannel, &before_address, &before_count);
         app_softpc_machine_set_heartbeat(machine, 0);
-        assert(DspGetStatus() == LIB_STATUS_OK && !app_softpc_machine_test_sb_output_active);
-        assert(app_softpc_machine_test_sb_pcm_count == 0 && !bWriteBurstStarted);
-        epoch = app_softpc_machine_test_sb_pcm_epoch;
+        assert(DspGetStatus() == LIB_STATUS_OK && !app_softpc_compat_test_sb.output_active);
+        assert(app_softpc_compat_test_sb.pcm_count == 0 && !bWriteBurstStarted);
+        epoch = app_softpc_compat_test_sb.pcm_epoch;
         app_softpc_machine_set_heartbeat(machine, 0);
-        assert(app_softpc_machine_test_sb_pcm_epoch == epoch); /* Repeated park cannot discard twice. */
-        app_softpc_machine_test_sb_pcm_budget = 4096;
+        assert(app_softpc_compat_test_sb.pcm_epoch == epoch); /* Repeated park cannot discard twice. */
+        app_softpc_compat_test_sb.pcm_budget = 4096;
         app_softpc_compat_platform_executor_event();
-        assert(SbGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 0 && !bWriteBurstStarted);
-        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 0);
+        assert(SbGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 0 && !bWriteBurstStarted);
+        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 0);
         dma_enquire((half_word)SbDmaChannel, &after_address, &after_count);
         assert((after_address & 0xffff) == (before_address & 0xffff) && after_count == before_count);
         app_softpc_machine_set_heartbeat(machine, 1);
-        assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_output_active && bWriteBurstStarted);
-        assert(app_softpc_machine_test_sb_pcm_count == 64 - played);
-        for (i = 0; i < app_softpc_machine_test_sb_pcm_count; ++i) assert(app_softpc_machine_test_sb_pcm_bytes[i] == i + played);
+        assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.output_active && bWriteBurstStarted);
+        assert(app_softpc_compat_test_sb.pcm_count == 64 - played);
+        for (i = 0; i < app_softpc_compat_test_sb.pcm_count; ++i) assert(app_softpc_compat_test_sb.pcm_bytes[i] == i + played);
         app_softpc_machine_set_heartbeat(machine, 1);
-        assert(app_softpc_machine_test_sb_pcm_count == 64 - played);
+        assert(app_softpc_compat_test_sb.pcm_count == 64 - played);
         if (played < 64) {
-            app_softpc_machine_test_sb_pcm_consumed = 2;
+            app_softpc_compat_test_sb.pcm_consumed = 2;
             app_softpc_machine_set_heartbeat(machine, 0);
-            assert(DspGetStatus() == LIB_STATUS_OK && !app_softpc_machine_test_sb_output_active);
+            assert(DspGetStatus() == LIB_STATUS_OK && !app_softpc_compat_test_sb.output_active);
             played += 2;
             app_softpc_machine_set_heartbeat(machine, 1);
-            assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 64 - played);
-            for (i = 0; i < app_softpc_machine_test_sb_pcm_count; ++i) assert(app_softpc_machine_test_sb_pcm_bytes[i] == i + played);
+            assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 64 - played);
+            for (i = 0; i < app_softpc_compat_test_sb.pcm_count; ++i) assert(app_softpc_compat_test_sb.pcm_bytes[i] == i + played);
         }
         dma_enquire((half_word)SbDmaChannel, &after_address, &after_count);
         assert((after_address & 0xffff) == (before_address & 0xffff) && after_count == before_count);
@@ -1174,10 +1058,10 @@ static void app_softpc_machine_test_verify_sb_machine_pause(app_softpc_machine *
         dma_enquire((half_word)SbDmaChannel, &after_address, &after_count);
         assert((after_address & 0xffff) == 0x1040 && after_count == 0xffff);
     }
-    app_softpc_machine_test_sb_active_status = LIB_STATUS_IO_ERROR;
+    app_softpc_compat_test_sb.active_status = LIB_STATUS_IO_ERROR;
     app_softpc_machine_set_heartbeat(machine, 0);
-    assert(DspGetStatus() == LIB_STATUS_IO_ERROR && app_softpc_machine_test_sb_output_active);
-    app_softpc_machine_test_sb_active_status = LIB_STATUS_OK;
+    assert(DspGetStatus() == LIB_STATUS_IO_ERROR && app_softpc_compat_test_sb.output_active);
+    app_softpc_compat_test_sb.active_status = LIB_STATUS_OK;
     assert(app_softpc_machine_reset(machine) == APP_SOFTPC_MACHINE_OK);
 }
 
@@ -1202,7 +1086,7 @@ static void app_softpc_machine_test_verify_sb_midi_framing(void)
         assert(host_DelayHwInterrupt(5, 0, 0xfffffffful));
         ica0_post(); ica_outb(0x21, 0xdf);
         dma_enquire((half_word)SbDmaChannel, &before_address, &before_count);
-        lib_u32 midi = app_softpc_machine_test_sb_midi_writes, pcm = app_softpc_machine_test_sb_open_calls;
+        lib_u32 midi = app_softpc_compat_test_sb.midi_writes, pcm = app_softpc_compat_test_sb.open_calls;
         outb(0x22c, commands[command]);
         outb(0x22c, DSP_GET_VERSION);
         inb(0x22e, &value); assert(value == 0x7f);
@@ -1244,7 +1128,7 @@ static void app_softpc_machine_test_verify_sb_midi_framing(void)
             assert(actual.bDspPaused == pending.bDspPaused && actual.bExitAuto == pending.bExitAuto);
             assert(actual.DspTransferSize == pending.DspTransferSize);
             app_softpc_machine_test_verify_sb_deadline(0, 0);
-            assert(app_softpc_machine_test_sb_midi_writes == midi && app_softpc_machine_test_sb_open_calls == pcm);
+            assert(app_softpc_compat_test_sb.midi_writes == midi && app_softpc_compat_test_sb.open_calls == pcm);
             ica_outb(0x20, 0x0a); ica_inb(0x20, &value);
             assert(!(value & 0x20) && !(DelayIrqLine & (1ul << 5)));
             if (!command) {
@@ -1333,7 +1217,7 @@ static void app_softpc_machine_test_verify_sb_commands(void)
     DspResetWrite(1); DspResetWrite(2);
     assert(app_softpc_machine_test_sb_status() == 0x7f);
     DspResetWrite(0);
-    assert(!bDspActive && app_softpc_machine_test_sb_output_rate == 0);
+    assert(!bDspActive && app_softpc_compat_test_sb.output_rate == 0);
     assert(app_softpc_machine_test_sb_status() == 0xff && app_softpc_machine_test_sb_read() == 0xaa && app_softpc_machine_test_sb_status() == 0x7f);
     DspWrite(DSP_GET_VERSION);
     assert(app_softpc_machine_test_sb_status() == 0xff && app_softpc_machine_test_sb_read() == 2 && app_softpc_machine_test_sb_status() == 0xff);
@@ -1367,7 +1251,7 @@ static void app_softpc_machine_test_verify_sb_commands(void)
     assert(bDspActive && bHighSpeedMode);
     DspResetWrite(1); DspResetWrite(0);
     assert(bDspActive && !bHighSpeedMode);
-    assert(TimeConstant == 0xffff && app_softpc_machine_test_sb_output_rate == 11025);
+    assert(TimeConstant == 0xffff && app_softpc_compat_test_sb.output_rate == 11025);
     assert(SBBlockSize == 0x7ff && app_softpc_machine_test_sb_read() == 0xaa);
     {
         softpc_device_sb_dsp_state idle;
@@ -1384,7 +1268,7 @@ static void app_softpc_machine_test_verify_sb_commands(void)
     assert(bDspActive && bHighSpeedMode);
     DspResetWrite(1); DspResetWrite(0); (void)app_softpc_machine_test_sb_read();
     DspResetWrite(1); DspResetWrite(0); (void)app_softpc_machine_test_sb_read();
-    assert(!bDspActive && app_softpc_machine_test_sb_output_rate == 0 && TimeConstant == 0xa6);
+    assert(!bDspActive && app_softpc_compat_test_sb.output_rate == 0 && TimeConstant == 0xa6);
     for (i = 0; i != 2; ++i) {
         app_softpc_machine_test_sb_start(31, i);
         DspWrite(DSP_PAUSE_DMA); assert(bDspPaused);
@@ -1396,9 +1280,9 @@ static void app_softpc_machine_test_verify_sb_commands(void)
         assert(!bDspPaused && !bDspActive);
     }
     {
-        lib_u32 calls = app_softpc_machine_test_sb_gain_calls;
+        lib_u32 calls = app_softpc_compat_test_sb.gain_calls;
         DspWrite(DSP_SPEAKER_ON); DspWrite(DSP_SPEAKER_OFF);
-        assert(app_softpc_machine_test_sb_gain_calls == calls); /* Closed output receives no gain writes. */
+        assert(app_softpc_compat_test_sb.gain_calls == calls); /* Closed output receives no gain writes. */
     }
     DspWrite(DSP_STOP_AUTO); assert(bExitAuto);
     DspWrite(DSP_GENERATE_INT); app_softpc_machine_test_verify_sb_interrupt(1);
@@ -1439,33 +1323,33 @@ static void app_softpc_machine_test_verify_sb_completion(void)
         outb(0x83, 2); outb(0x0b, (half_word)(0x49 | direction * 0x20 | automatic * 0x10));
         outb(0x0a, 1);
         StopDspTransfer(TRUE); TimeConstant = 0xa6;
-        app_softpc_machine_test_sb_pcm_consumed = 0; app_softpc_machine_test_sb_pcm_budget = 0;
+        app_softpc_compat_test_sb.pcm_consumed = 0; app_softpc_compat_test_sb.pcm_budget = 0;
         app_softpc_machine_test_sb_start(0x400, 0);
-        assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 0);
+        assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 0);
         app_softpc_machine_test_verify_sb_deadline(0, 93000);
         /* Prior submitted audio can straddle the 32-bit counter boundary. */
-        app_softpc_machine_test_sb_pcm_prior = direction ? 0x100000007ull : 0;
-        app_softpc_machine_test_sb_pcm_budget = 13;
+        app_softpc_compat_test_sb.pcm_prior = direction ? 0x100000007ull : 0;
+        app_softpc_compat_test_sb.pcm_budget = 13;
         assert(DspServiceTransfer() == LIB_STATUS_OK && !bWriteBurstStarted);
         app_softpc_machine_test_verify_sb_deadline(0, 93000);
         if (direction) {
             softpc_device_sb_dsp_state partial;
-            app_softpc_machine_test_sb_pcm_consumed = app_softpc_machine_test_sb_pcm_prior - 7;
+            app_softpc_compat_test_sb.pcm_consumed = app_softpc_compat_test_sb.pcm_prior - 7;
             assert(softpc_device_snapshot_capture_sb_dsp(&partial));
             assert(partial.DspTransferConsumed == 0);
-            app_softpc_machine_test_sb_pcm_consumed = app_softpc_machine_test_sb_pcm_prior + 3;
+            app_softpc_compat_test_sb.pcm_consumed = app_softpc_compat_test_sb.pcm_prior + 3;
             assert(softpc_device_snapshot_capture_sb_dsp(&partial));
             assert(partial.DspTransferConsumed == 3);
         }
-        app_softpc_machine_test_sb_pcm_budget = 1025;
+        app_softpc_compat_test_sb.pcm_budget = 1025;
         if (scenario == 6) {
             /* Last enqueue succeeds, then the output worker reports failure. */
-            app_softpc_machine_test_sb_progress_status = LIB_STATUS_IO_ERROR;
+            app_softpc_compat_test_sb.progress_status = LIB_STATUS_IO_ERROR;
             assert(DspServiceTransfer() == LIB_STATUS_IO_ERROR);
-            assert(app_softpc_machine_test_sb_pcm_count == 1025);
+            assert(app_softpc_compat_test_sb.pcm_count == 1025);
             app_softpc_machine_test_verify_sb_deadline(0, 93000);
-            app_softpc_machine_test_sb_progress_status = LIB_STATUS_OK;
-            app_softpc_machine_test_sb_pcm_prior = app_softpc_machine_test_sb_pcm_consumed = 0;
+            app_softpc_compat_test_sb.progress_status = LIB_STATUS_OK;
+            app_softpc_compat_test_sb.pcm_prior = app_softpc_compat_test_sb.pcm_consumed = 0;
             StopDspTransfer(TRUE);
             continue;
         }
@@ -1474,7 +1358,7 @@ static void app_softpc_machine_test_verify_sb_completion(void)
         DspWrite(DSP_PAUSE_DMA); assert(bDspPaused);
         DspWrite(DSP_CONTINUE_DMA); assert(!bDspPaused);
         app_softpc_machine_test_verify_sb_deadline(1, 93000);
-        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 1025);
+        assert(DspServiceTransfer() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 1025);
         app_softpc_machine_test_verify_sb_deadline(1, 93000); /* Servicing a live deadline must not recapture. */
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address & 0xffff) == 0x1000 && actual_count == 0x400);
@@ -1485,28 +1369,28 @@ static void app_softpc_machine_test_verify_sb_completion(void)
                 dispatch_q_event();
                 assert(!(ica_scan_irr(ICA_MASTER) & 0x80));
             }
-            if (scenario == 1) app_softpc_machine_test_sb_pcm_consumed = app_softpc_machine_test_sb_pcm_prior + (direction ? 1021 : 1025);
+            if (scenario == 1) app_softpc_compat_test_sb.pcm_consumed = app_softpc_compat_test_sb.pcm_prior + (direction ? 1021 : 1025);
         }
         if (scenario == 3) {
             softpc_device_sb_dsp_state paused;
-            lib_u64 epoch = app_softpc_machine_test_sb_pcm_epoch;
-            app_softpc_machine_test_sb_pcm_consumed = app_softpc_machine_test_sb_pcm_prior + 221;
-            app_softpc_machine_test_sb_progress_status = LIB_STATUS_IO_ERROR; /* No pre-stop progress query. */
+            lib_u64 epoch = app_softpc_compat_test_sb.pcm_epoch;
+            app_softpc_compat_test_sb.pcm_consumed = app_softpc_compat_test_sb.pcm_prior + 221;
+            app_softpc_compat_test_sb.progress_status = LIB_STATUS_IO_ERROR; /* No pre-stop progress query. */
             DspSetRunning(FALSE);
-            app_softpc_machine_test_sb_progress_status = LIB_STATUS_OK;
+            app_softpc_compat_test_sb.progress_status = LIB_STATUS_OK;
             assert(softpc_device_snapshot_capture_sb_dsp(&paused));
             assert(paused.DspTransferConsumed == 221);
-            assert(app_softpc_machine_test_sb_pcm_epoch == epoch + 1 && !app_softpc_machine_test_sb_output_active && !app_softpc_machine_test_sb_pcm_count);
+            assert(app_softpc_compat_test_sb.pcm_epoch == epoch + 1 && !app_softpc_compat_test_sb.output_active && !app_softpc_compat_test_sb.pcm_count);
             app_softpc_machine_test_verify_sb_deadline(0, 93000);
         }
         if (scenario == 7) {
-            app_softpc_machine_test_sb_active_status = LIB_STATUS_IO_ERROR;
+            app_softpc_compat_test_sb.active_status = LIB_STATUS_IO_ERROR;
             DspSetRunning(FALSE);
-            app_softpc_machine_test_sb_active_status = LIB_STATUS_OK;
-            assert(DspGetStatus() == LIB_STATUS_IO_ERROR && app_softpc_machine_test_sb_output_active);
+            app_softpc_compat_test_sb.active_status = LIB_STATUS_OK;
+            assert(DspGetStatus() == LIB_STATUS_IO_ERROR && app_softpc_compat_test_sb.output_active);
             app_softpc_machine_test_verify_sb_deadline(1, 93000);
         }
-        if (scenario == 4) app_softpc_machine_test_sb_progress_status = LIB_STATUS_IO_ERROR;
+        if (scenario == 4) app_softpc_compat_test_sb.progress_status = LIB_STATUS_IO_ERROR;
         if (scenario == 5) StopDspTransfer(TRUE);
         dispatch_q_event();
         if (scenario >= 3) {
@@ -1523,27 +1407,27 @@ static void app_softpc_machine_test_verify_sb_completion(void)
             assert(!SbAnswerDMAPosition && !bWriteBurstStarted);
             app_softpc_machine_test_verify_sb_interrupt(0);
             assert(DspServiceTransfer() == LIB_STATUS_OK);
-            assert(app_softpc_machine_test_sb_pcm_count == 1025); /* Completion cannot queue the block again. */
+            assert(app_softpc_compat_test_sb.pcm_count == 1025); /* Completion cannot queue the block again. */
             if (scenario == 2) {
-                lib_u64 epoch = app_softpc_machine_test_sb_pcm_epoch;
+                lib_u64 epoch = app_softpc_compat_test_sb.pcm_epoch;
                 outb(0x0c, 0); app_softpc_machine_test_dma_word(2, 0x1000); app_softpc_machine_test_dma_word(3, 0x400);
                 outb(0x0a, 1);
-                app_softpc_machine_test_sb_pcm_budget = 1025;
+                app_softpc_compat_test_sb.pcm_budget = 1025;
                 app_softpc_machine_test_sb_start(0x400, automatic);
-                assert(app_softpc_machine_test_sb_pcm_count == 1025 && app_softpc_machine_test_sb_pcm_epoch == epoch + 1);
+                assert(app_softpc_compat_test_sb.pcm_count == 1025 && app_softpc_compat_test_sb.pcm_epoch == epoch + 1);
             }
         }
-        app_softpc_machine_test_sb_pcm_prior = app_softpc_machine_test_sb_pcm_consumed = 0;
-        app_softpc_machine_test_sb_progress_status = LIB_STATUS_OK;
+        app_softpc_compat_test_sb.pcm_prior = app_softpc_compat_test_sb.pcm_consumed = 0;
+        app_softpc_compat_test_sb.progress_status = LIB_STATUS_OK;
         StopDspTransfer(TRUE);
     }
     /* Win95 and Me use 1376-frame auto-init blocks at 22050 Hz. */
     ica0_post(); ica_outb(0x21, 0xdf);
     outb(0x0c, 0); app_softpc_machine_test_dma_word(2, 0x1000); app_softpc_machine_test_dma_word(3, 1375);
     outb(0x0b, 0x59); outb(0x0a, 1);
-    TimeConstant = 0xd3; app_softpc_machine_test_sb_pcm_budget = 1376;
+    TimeConstant = 0xd3; app_softpc_compat_test_sb.pcm_budget = 1376;
     app_softpc_machine_test_sb_start(1375, 1);
-    assert(app_softpc_machine_test_sb_output_rate == 22050 && app_softpc_machine_test_sb_pcm_count == 1376);
+    assert(app_softpc_compat_test_sb.output_rate == 22050 && app_softpc_compat_test_sb.pcm_count == 1376);
     app_softpc_machine_test_verify_sb_deadline(0, 0);
     app_softpc_machine_test_sb_progress_to(442);
     assert(bWriteBurstStarted && !(ica_scan_irr(ICA_MASTER) & 0x80));
@@ -1552,14 +1436,14 @@ static void app_softpc_machine_test_verify_sb_completion(void)
     assert(!bWriteBurstStarted);
     app_softpc_machine_test_verify_sb_interrupt(0);
     app_softpc_machine_test_sb_progress_to(0);
-    assert(app_softpc_machine_test_sb_pcm_count == 1376 && !(ica_scan_irr(ICA_MASTER) & 0x80));
+    assert(app_softpc_compat_test_sb.pcm_count == 1376 && !(ica_scan_irr(ICA_MASTER) & 0x80));
     StopDspTransfer(TRUE);
     {
         softpc_device_sb_dsp_state state;
         ica0_post(); ica_outb(0x21, 0xdf);
         outb(0x0c, 0); app_softpc_machine_test_dma_word(2, 0x1000); app_softpc_machine_test_dma_word(3, 511);
         outb(0x0b, 0x59); outb(0x0a, 1);
-        TimeConstant = 0xa6; app_softpc_machine_test_sb_pcm_budget = 2048;
+        TimeConstant = 0xa6; app_softpc_compat_test_sb.pcm_budget = 2048;
         app_softpc_machine_test_sb_start(511, 1);
         DspWrite(DSP_STOP_AUTO);
         app_softpc_machine_test_sb_progress_to(0); app_softpc_machine_test_verify_sb_interrupt(0);
@@ -1592,7 +1476,7 @@ static void app_softpc_machine_test_verify_sb_dma_read_ports(void)
         outb(0x0a, (half_word)SbDmaChannel);
         TimeConstant = 0xa6;
         DspNumberDmaQueries = 0;
-        app_softpc_machine_test_sb_pcm_budget = 1025;
+        app_softpc_compat_test_sb.pcm_budget = 1025;
         app_softpc_machine_test_sb_start(0x400, 0);
         assert(bDspActive && SbAnswerDMAPosition && bWriteBurstStarted);
         outb(0x0c, 0);
@@ -1632,7 +1516,7 @@ static void app_softpc_machine_test_verify_sb_position(void)
     outb(0x0c, 0); app_softpc_machine_test_dma_word(2, 0x1234); app_softpc_machine_test_dma_word(3, 0x1000);
     outb(0x83, 2); outb(0x0b, 0x59);
     outb(0x0a, 5);
-    app_softpc_machine_test_sb_pcm_budget = 1025;
+    app_softpc_compat_test_sb.pcm_budget = 1025;
     DspNumberDmaQueries = 0;
     app_softpc_machine_test_sb_start(0x400, 1);
     SbGetDMAPosition();
@@ -1651,7 +1535,7 @@ static void app_softpc_machine_test_verify_sb_position(void)
        Repeated low/high count reads must stop eight bytes short of SBBlockSize. */
     TimeConstant = 0xa6;
     DspNumberDmaQueries = 2;
-    app_softpc_machine_test_sb_pcm_budget = 1376;
+    app_softpc_compat_test_sb.pcm_budget = 1376;
     app_softpc_machine_test_sb_start(1375, 1);
     assert(DspVirtualInc == 512);
     outb(0x0c, 0);
@@ -1672,12 +1556,12 @@ static void app_softpc_machine_test_verify_sb_position(void)
         outb(0x0a, (half_word)SbDmaChannel);
         StopDspTransfer(TRUE); TimeConstant = 0xa6;
         DspNumberDmaQueries = 0;
-        app_softpc_machine_test_sb_pcm_budget = 256;
+        app_softpc_compat_test_sb.pcm_budget = 256;
         app_softpc_machine_test_sb_start(0xff, automatic);
         assert(bWriteBurstStarted && !SbAnswerDMAPosition);
         SbGetDMAPosition();
         assert(DspNumberDmaQueries == 0);
-        app_softpc_machine_test_sb_pcm_budget = 7;
+        app_softpc_compat_test_sb.pcm_budget = 7;
         app_softpc_machine_test_sb_start(small ? 0x100 : 0x400, automatic);
         assert(SbAnswerDMAPosition && !bWriteBurstStarted);
         {
@@ -1691,7 +1575,7 @@ static void app_softpc_machine_test_verify_sb_position(void)
         assert(DspNumberDmaQueries == 0);
         dma_enquire((half_word)SbDmaChannel, &actual_address, &actual_count);
         assert((actual_address & 0xffff) == start && actual_count == 0x1000);
-        app_softpc_machine_test_sb_pcm_budget = 1025;
+        app_softpc_compat_test_sb.pcm_budget = 1025;
         assert(DspServiceTransfer() == LIB_STATUS_OK && bWriteBurstStarted);
         SbGetDMAPosition();
         SbGetDMAPosition();
@@ -1705,7 +1589,7 @@ static void app_softpc_machine_test_verify_sb_position(void)
             SbGetDMAPosition();
             StopDspTransfer(TRUE);
             assert(softpc_device_snapshot_restore_sb_dsp(&state));
-            app_softpc_machine_test_sb_pcm_budget = 1025;
+            app_softpc_compat_test_sb.pcm_budget = 1025;
             DspSetRunning(TRUE);
         }
         for (i = 2; i != 100; ++i) SbGetDMAPosition();
@@ -1758,13 +1642,13 @@ static void app_softpc_machine_test_verify_sb_dma(void)
             IU8 sample = (IU8)(i + 17);
             c_sas_PWS(0xab0000u + (decrement ? 0x9234 - i : 0x9234 + i), &sample, 1);
         }
-        app_softpc_machine_test_sb_pcm_budget = 32;
+        app_softpc_compat_test_sb.pcm_budget = 32;
         app_softpc_machine_test_sb_start(31, 0);
-        assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 0);
+        assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 0);
         outb(0x0a, (half_word)channel);
         app_softpc_machine_test_sb_start(31, 0);
-        assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_machine_test_sb_pcm_count == 32);
-        for (i = 0; i != 32; ++i) assert(app_softpc_machine_test_sb_pcm_bytes[i] == i + 17);
+        assert(DspGetStatus() == LIB_STATUS_OK && app_softpc_compat_test_sb.pcm_count == 32);
+        for (i = 0; i != 32; ++i) assert(app_softpc_compat_test_sb.pcm_bytes[i] == i + 17);
         dispatch_q_event();
         dma_enquire((half_word)channel, &info_address, &info_count);
         assert(info_address == (automatic ? 0xab9234u : decrement ? 0xab9214u : 0xab9254u));
@@ -2148,7 +2032,7 @@ static void app_softpc_machine_test_verify_invalid_delayed_irq(FILE *file)
     assert(fseek(file, 0, SEEK_SET) == 0);
     assert(app_softpc_compat_devices_device_archive_read(&invalid, app_softpc_machine_test_sb_archive_read, file) == LIB_STATUS_OK);
     assert(!app_softpc_compat_devices_device_archive_restore(invalid));
-    assert(DelayIrqLine == pending && app_softpc_machine_test_sb_output_active);
+    assert(DelayIrqLine == pending && app_softpc_compat_test_sb.output_active);
     app_softpc_compat_devices_device_archive_dispose(invalid);
     assert(fseek(file, param, SEEK_SET) == 0);
     assert(fwrite(&event[3], sizeof(event[3]), 1, file) == 1 && fflush(file) == 0);
@@ -2169,16 +2053,16 @@ static void app_softpc_machine_test_write_sb_archive_case(app_softpc_machine *ma
         sample = (IU8)(i + 17);
         assert(app_softpc_machine_write_physical(machine, 0x21000 + i, &sample, 1) == APP_SOFTPC_MACHINE_OK);
     }
-    app_softpc_machine_test_sb_pcm_budget = prefix == 0 || automatic == 2 ? 7 : 64;
+    app_softpc_compat_test_sb.pcm_budget = prefix == 0 || automatic == 2 ? 7 : 64;
     app_softpc_machine_test_sb_start(63, automatic);
     if (automatic == 2) {
         DspWrite(DSP_STOP_AUTO);
-        app_softpc_machine_test_sb_pcm_budget = 64;
+        app_softpc_compat_test_sb.pcm_budget = 64;
         assert(DspServiceTransfer() == LIB_STATUS_OK && bWriteBurstStarted);
     }
     assert(DspGetStatus() == LIB_STATUS_OK);
     DspWrite(prefix ? DSP_SPEAKER_ON : DSP_SPEAKER_OFF);
-    app_softpc_machine_test_sb_pcm_consumed = prefix == 2 ? 64 : 3;
+    app_softpc_compat_test_sb.pcm_consumed = prefix == 2 ? 64 : 3;
     outb(0x224, MIXER_VOICE_VOLUME); outb(0x225, 0xa6);
     outb(0x388, 4); outb(0x389, 1);
     outb(0x331, MPU_PASSTHROUGH_MODE); /* Retain unread ACK and partial note. */
@@ -2209,12 +2093,12 @@ static void app_softpc_machine_test_verify_sb_archive_case(app_softpc_machine *m
     if (writing) app_softpc_machine_test_verify_invalid_delayed_irq(file);
     assert(app_softpc_compat_platform_set_clock_running(0));
     ResetAll();
-    app_softpc_machine_test_sb_pcm_budget = 65536;
+    app_softpc_compat_test_sb.pcm_budget = 65536;
     assert(app_softpc_compat_devices_device_archive_restore(decoded));
     app_softpc_machine_test_verify_sb_deadline(0, 0);
     assert(softpc_device_snapshot_capture_sb(&sound));
     assert(sound.dsp.DspTransferConsumed == (prefix == 2 ? 64u : 3u));
-    assert(app_softpc_machine_test_sb_output_gain == (prefix ? MixerGetVoiceGain() : 0));
+    assert(app_softpc_compat_test_sb.output_gain == (prefix ? MixerGetVoiceGain() : 0));
     {
         softpc_device_sb_dsp_state invalid = sound.dsp;
         invalid.DspTransferSize = 65537;
@@ -2226,7 +2110,7 @@ static void app_softpc_machine_test_verify_sb_archive_case(app_softpc_machine *m
         invalid = sound.dsp; invalid.DspOutputRate = 0;
         assert(!softpc_device_snapshot_restore_sb_dsp(&invalid));
     }
-    assert(!app_softpc_machine_test_sb_output_active && app_softpc_machine_test_sb_pcm_count == 0);
+    assert(!app_softpc_compat_test_sb.output_active && app_softpc_compat_test_sb.pcm_count == 0);
     DspReadData(&value); assert(value == 1);
     inb(0x225, &value); assert(value == 0xa6);
     inb(0x388, &value); assert(value == 0xc6);
@@ -2234,11 +2118,11 @@ static void app_softpc_machine_test_verify_sb_archive_case(app_softpc_machine *m
     assert(DelayIrqLine & (1u << SbInterrupt));
     assert(app_softpc_compat_platform_set_clock_running(1));
     assert(SbGetStatus() == LIB_STATUS_OK);
-    assert(app_softpc_machine_test_sb_pcm_count == (prefix == 2 ? 0u : 61u));
-    for (i = 0; i < app_softpc_machine_test_sb_pcm_count; ++i) assert(app_softpc_machine_test_sb_pcm_bytes[i] == i + 20);
+    assert(app_softpc_compat_test_sb.pcm_count == (prefix == 2 ? 0u : 61u));
+    for (i = 0; i < app_softpc_compat_test_sb.pcm_count; ++i) assert(app_softpc_compat_test_sb.pcm_bytes[i] == i + 20);
     outb(0x330, 100);
-    assert(app_softpc_machine_test_sb_midi_length == 3 && app_softpc_machine_test_sb_midi_message[0] == 0x90 &&
-        app_softpc_machine_test_sb_midi_message[1] == 60 && app_softpc_machine_test_sb_midi_message[2] == 100);
+    assert(app_softpc_compat_test_sb.midi_length == 3 && app_softpc_compat_test_sb.midi_message[0] == 0x90 &&
+        app_softpc_compat_test_sb.midi_message[1] == 60 && app_softpc_compat_test_sb.midi_message[2] == 100);
     if (automatic == 1) app_softpc_machine_test_sb_progress_to(0);
     for (i = 0; i < 100 && bWriteBurstStarted; ++i) dispatch_q_event();
     assert(!bWriteBurstStarted);
@@ -2246,15 +2130,15 @@ static void app_softpc_machine_test_verify_sb_archive_case(app_softpc_machine *m
     assert((dma_address & 0xffff) == (automatic ? 0x1000 : 0x1040));
     assert(dma_count == (automatic ? 63 : 0xffff));
     if (automatic == 1) {
-        lib_u32 previous = app_softpc_machine_test_sb_pcm_count;
+        lib_u32 previous = app_softpc_compat_test_sb.pcm_count;
         IU32 hook = 0;
         for (i = 0; i < 100 && (DelayIrqLine & (1u << SbInterrupt)); ++i) dispatch_q_event();
         assert(!(DelayIrqLine & (1u << SbInterrupt)));
         assert(ica_scan_irr(ICA_MASTER) & 0x80);
         assert(ica_intack(&hook) == 0x0d);
         ica_outb(0x20, 0x65);
-        assert(bWriteBurstStarted && app_softpc_machine_test_sb_pcm_count == previous + 64);
-        for (i = 0; i < 64; ++i) assert(app_softpc_machine_test_sb_pcm_bytes[previous + i] == i + 17);
+        assert(bWriteBurstStarted && app_softpc_compat_test_sb.pcm_count == previous + 64);
+        for (i = 0; i < 64; ++i) assert(app_softpc_compat_test_sb.pcm_bytes[previous + i] == i + 17);
     }
     if (automatic == 2) {
         assert(RegisterEOIHook(SbInterrupt, app_softpc_machine_test_record_eoi));

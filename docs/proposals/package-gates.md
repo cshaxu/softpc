@@ -79,3 +79,29 @@ Compare the removed assertions, reachable failure contracts and replacements in 
 - Registration, symmetry and efficiency. Use existing package paths, exact fixture and target authorizations, reusable Machine objects, four slots, one isolated desktop and the complete selected inventory. The new assertions replace lost checks within existing cases. No line or branch coverage percentage was measured.
 
 P9 evidence on the final candidate, measured from Lib through App. Small 10116-12008 passed 215/215 in 21.28 s including configure. Full 1626-4056 and 31183-18118 passed 235/235 in 28.54 and 27.34 s. Both warm runs exercised 136 public tests, 72 local units, seven repository checks and 20 integrations. Ten unchanged checks were excluded by the existing selector. The test stages took 22.71 and 21.91 s respectively. Total technical time still exceeds the 25 s target. The second queue consumed 85.70 slot seconds, implying at least 21.43 s at four slots for those durations, plus 5.43 s outside tests. Scheduling alone cannot meet the end-to-end target. Preserve the DOS idle observation, two PIF journeys, restarts and publication checks. The earlier 50.48 s baseline included 9.49 s inventory and is not a matched speed comparison.
+
+## P10 App test ownership
+
+Owner authorized App test cleanup after P9. Freeze all twelve shared trees and production at 2ed0fa96. Use real lower components, retain provider isolation and independent App failure checks. Qualify with four slots on an isolated desktop. Measure small, full and warm test time separately.
+
+Host boundaries and coverage
+
+- Product Config now binds and destroys the real driver, verifies a rejected concurrent owner, invalid memory, a clean result and subsequent reuse. Drop fixture_vm and its manufactured statuses.
+- Machine snapshots now use the real Base clock and Compat timer. The Win32 provider controls counter, frequency and timer deletion. Exercise exact expiry at both depths, clock faults, recovery, and no restart on finish.
+- Device contracts retain deterministic XP port progress, partial uptake, cancellation, guest DMA, MIDI framing and archive assertions. Only XP outbound ports go through the Compat probe. Machine preparation, cancellation and disposal use the production implementation. No shared API is replaced.
+- HDD and GFI use real small files, late CRT close errors and sparse overlays for 2 GiB boundaries. Archive checks count bytes read, not calls to the digest API. Lib Types owns allocation injection. The existing archive slots model Compat's own media state.
+- First delivery observes delivered samples. Speaker exercises real PCM, provider-owned sync failures and real task retirement. SB PCM checks converted samples, a three-frame prefix, saturation, progress, suspend, reuse, latched errors and teardown. A failed progress query clears the result. Lib owns backend-only and task disposal faults.
+- SB MIDI uses native WinMM input and output controls below real Lib Audio, locks and CCPU exit state. Check cancellation with actual executor depth, external gain changes, backpressure, failure retention and recovery. No host synthesizer in this unit.
+- Exit runs the real product and Session on the launcher's isolated console with native line input and close control. Check exit, reader failure and release failure. Session monitor tests own synthetic delivery failures and stale identities. Keep the product integration case separate from public units.
+- Remove superseded binding grants. Exercise ownership rejection for an App macro, public function definition and integration wrapper. Shared platform fixtures stay in their package. No production, public ABI or mirror change.
+
+### P10 review and evidence
+
+1. Performance. Warm full test stages took 24.131 and 23.444 s. Both meet 25 s for tests. Neither meets the 20 s aspiration or 25 s including build and release. L0 occupied 20.416 and 18.667 slot seconds against a 15.338 reference. Both triggered the 20 percent warning. The test lists contain no duplicate names. The timings alone do not establish the cause.
+2. Complexity. A local lexical estimate over touched C and header paths gives 215 to 160 functions and 1064 to 898 total complexity. Peak stays 39 in the SB completion and DMA transfer scenarios.
+3. Boundaries. App tests use provider fixtures for OS failures. The Compat probe controls XP device ports for deterministic guest transactions.
+4. Simplicity. Affected test sources shrink from 5162 to 4503 lines. No new test executables.
+5. Dependencies. No changes under src or any public test tree since 2ed0fa96. Link checks reject App definitions of shared API functions.
+6. Coverage. Session owns delivery failure event checks. Lib PCM covers platform disposal and failed joins. App verifies reachable failure and recovery with real dependencies. The former fabricated combination of failed PCM startup and retained destruction is not independently forced through App.
+7. Execution. Four slots and isolated desktop. Small run 20601-20437 passed 225/225 in 24.791 s including 13.688 s of tests. Full runs 20719-14163 and 20866-6321 each passed 245/245 in 29.845 and 28.855 s before Git. Each included 136 public tests, 72 App tests, 17 checks and 20 integrations. Latest slot seconds / elapsed seconds were build 3.439 / 1.816, setup 0.419 / 0.419, L0 18.667 / 6.245, L1 14.800 / 5.054, checks 17.389 / 12.595 and L2 41.018 / 17.495. Stages overlap.
+8. Consistency. Win32 bindings stay in platform fixtures. App binding declarations and boundary negative cases follow the same ownership rule.
